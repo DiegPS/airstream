@@ -65,7 +65,7 @@ class RecentAlertsCard extends ConsumerWidget {
                   : hasPending
                       ? l.alertQueueClear
                       : l.alertQueueNoPending,
-              color: const Color(0xFFFF6B6B),
+              color: settingsErrorColor,
               onPressed: hasPending
                   ? () async {
                       final confirmed = await confirmLiveAction(
@@ -92,6 +92,7 @@ class RecentAlertsCard extends ConsumerWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
+              style: destructiveSettingsTextStyle,
               onPressed: controller.removeFeaturedMessage,
               child: Text(l.featuredRemove),
             ),
@@ -133,7 +134,7 @@ class RecentAlertsCard extends ConsumerWidget {
                           color: switch (alert['platform']) {
                             'youtube' => const Color(0xFFFF4E45),
                             'twitch' => const Color(0xFF9146FF),
-                            _ => const Color(0xFF53FC18),
+                            _ => settingsSuccessColor,
                           },
                         )),
                     const SizedBox(width: 8),

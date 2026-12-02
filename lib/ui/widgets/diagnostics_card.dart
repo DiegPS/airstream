@@ -65,9 +65,9 @@ class _DiagnosticsCardState extends ConsumerState<DiagnosticsCard> {
                       decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: switch (item.status) {
-                            DiagnosticStatus.ok => const Color(0xFF53FC18),
-                            DiagnosticStatus.warning => const Color(0xFFFFB15C),
-                            DiagnosticStatus.error => const Color(0xFFFF6B6B),
+                            DiagnosticStatus.ok => settingsSuccessColor,
+                            DiagnosticStatus.warning => settingsWarningColor,
+                            DiagnosticStatus.error => settingsErrorColor,
                             DiagnosticStatus.off => Colors.white24,
                           }))),
               Expanded(
@@ -86,8 +86,8 @@ class _DiagnosticsCardState extends ConsumerState<DiagnosticsCard> {
                           overflow: TextOverflow.ellipsis,
                           style: settingsHintStyle.copyWith(
                               color: switch (item.status) {
-                            DiagnosticStatus.warning => const Color(0xFFFFB15C),
-                            DiagnosticStatus.error => const Color(0xFFFF6B6B),
+                            DiagnosticStatus.warning => settingsWarningColor,
+                            DiagnosticStatus.error => settingsErrorColor,
                             _ => Colors.white54,
                           })),
                     ),

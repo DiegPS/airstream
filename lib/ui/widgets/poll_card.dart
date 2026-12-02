@@ -14,7 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _accent = Color(0xFF53FC18);
+const _accent = settingsAccentColor;
 
 /// Creates a poll viewers answer from every chat, and shows its results.
 class PollCard extends ConsumerStatefulWidget {
@@ -120,7 +120,7 @@ class _PollCardState extends ConsumerState<PollCard> {
               key: const Key('poll-setup-name'),
               initialValue: input,
               autofocus: true,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: settingsFieldStyle,
               inputFormatters: [LengthLimitingTextInputFormatter(60)],
               decoration: settingsInput(
                 hint: l.pollSetupName,
@@ -254,7 +254,7 @@ class _PollCardState extends ConsumerState<PollCard> {
                         ),
                         IconButton(
                           tooltip: l.pollDeleteSetup,
-                          color: const Color(0xFFFF6B6B),
+                          color: settingsErrorColor,
                           onPressed: () async {
                             if (!await confirmLiveAction(context,
                                     title: l.pollDeleteSetupConfirm(poll.name),
@@ -332,7 +332,7 @@ class _PollCardState extends ConsumerState<PollCard> {
       children: [
         if (snapshot.hasError)
           Text(l.liveLoadFailed,
-              style: settingsBodyStyle.copyWith(color: const Color(0xFFFF6B6B)))
+              style: settingsBodyStyle.copyWith(color: settingsErrorColor))
         else if (snapshot.isLoading && !snapshot.hasValue)
           Text(l.loading, style: settingsBodyStyle)
         else ...[
@@ -478,8 +478,7 @@ class _PollCardState extends ConsumerState<PollCard> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(_errorLabel(l, error),
                 key: const Key('poll-error'),
-                style:
-                    settingsBodyStyle.copyWith(color: const Color(0xFFFF6B6B))),
+                style: settingsBodyStyle.copyWith(color: settingsErrorColor)),
           ),
         if (!_canStart && _error == null)
           Text(l.pollInvalidInput, style: settingsHintStyle),
@@ -551,7 +550,7 @@ class _PollCardState extends ConsumerState<PollCard> {
         key: const Key('poll-status'),
         children: [
           settingsStatus(poll.closed ? l.pollClosed : l.pollOpen,
-              poll.closed ? const Color(0xFFFFB15C) : _accent),
+              poll.closed ? settingsWarningColor : settingsSuccessColor),
           if (!poll.closed && endsAt != null)
             Text(
               l.pollSecondsLeft(
@@ -571,8 +570,7 @@ class _PollCardState extends ConsumerState<PollCard> {
       if (!poll.closed && poll.hideResults)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: Text(l.pollResultsHiddenOnPages,
-              style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          child: Text(l.pollResultsHiddenOnPages, style: settingsBodyStyle),
         ),
       const SizedBox(height: 10),
       Row(
@@ -625,7 +623,7 @@ class _PollCardState extends ConsumerState<PollCard> {
           _resultRow('${index + 1}.', answer.text, '${answer.votes}'),
         if (answers.distinct > 0)
           Text('${l.pollDistinctAnswers}: ${answers.distinct}',
-              style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              style: settingsBodyStyle),
         const SizedBox(height: 8),
       ];
     }
@@ -738,7 +736,7 @@ class _PollCardState extends ConsumerState<PollCard> {
         key: key,
         controller: controller,
         onChanged: (_) => setState(() => _error = null),
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: settingsFieldStyle,
         decoration: settingsInput(hint: hint.isEmpty ? null : hint),
       );
 }

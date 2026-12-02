@@ -59,10 +59,10 @@ class _ConnectionDots extends ConsumerWidget {
               serviceStatus == ServiceStatus.connected &&
               s?.$2 != null;
           final color = switch (serviceStatus) {
-            ServiceStatus.connected when partial => const Color(0xFFFFB15C),
-            ServiceStatus.connected => const Color(0xFF53FC18),
-            ServiceStatus.connecting => const Color(0xFFFFB15C),
-            ServiceStatus.error => const Color(0xFFFF6B6B),
+            ServiceStatus.connected when partial => settingsWarningColor,
+            ServiceStatus.connected => settingsSuccessColor,
+            ServiceStatus.connecting => settingsWarningColor,
+            ServiceStatus.error => settingsErrorColor,
             ServiceStatus.idle || ServiceStatus.ended => Colors.white24,
           };
           final icon = switch (serviceStatus) {

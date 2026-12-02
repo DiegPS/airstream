@@ -52,8 +52,8 @@ class QueueCard extends ConsumerWidget {
         };
         final statusColor = switch (state.status) {
           QueueStatus.closed => Colors.white70,
-          QueueStatus.open => const Color(0xFF53FC18),
-          QueueStatus.paused => const Color(0xFFFFB15C),
+          QueueStatus.open => settingsSuccessColor,
+          QueueStatus.paused => settingsWarningColor,
         };
         final hint = state.status == QueueStatus.open
             ? l.queueJoinHint(command)
@@ -112,7 +112,7 @@ class QueueCard extends ConsumerWidget {
             if (playingFull && state.entries.isNotEmpty) ...[
               Text(l.queuePlayingFull,
                   key: const Key('queue-playing-full'),
-                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                  style: settingsBodyStyle),
               const SizedBox(height: 6),
             ],
             Row(
@@ -243,7 +243,7 @@ class QueueCard extends ConsumerWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text(l.queueChatMods, style: settingsBodyStyle),
                     subtitle: Text(l.queueChatModsHint,
-                        style: const TextStyle(color: Color(0xFFFFB15C))),
+                        style: const TextStyle(color: settingsWarningColor)),
                     value: options.moderatorCommands,
                     onChanged: (value) =>
                         save((s) => s.copyWith(moderatorCommands: value)),
@@ -330,7 +330,7 @@ class _QueueCommandFieldState extends State<_QueueCommandField> {
               Expanded(
                 child: TextFormField(
                   initialValue: widget.command,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: settingsFieldStyle,
                   decoration: settingsInput().copyWith(errorMaxLines: 3),
                   validator: (value) {
                     final command = value?.trim() ?? '';
@@ -441,7 +441,7 @@ class _QueueRows extends StatelessWidget {
                   IconButton(
                     key: Key('queue-$actionId-${entry.id}'),
                     tooltip: actionLabel,
-                    color: const Color(0xFFFF6B6B),
+                    color: settingsErrorColor,
                     onPressed: () => action(entry.id),
                     icon: const Icon(Icons.close, size: 18),
                   ),

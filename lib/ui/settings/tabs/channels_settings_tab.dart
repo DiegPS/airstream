@@ -92,14 +92,14 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                 ref.read(appControllerProvider).retryChatPlatform(id),
           ),
         ServiceStatus.connected => settingsStatus(
-            l.platformStatusConnected(label), const Color(0xFF53FC18)),
+            l.platformStatusConnected(label), settingsSuccessColor),
         ServiceStatus.ended =>
           settingsStatus(l.youtubeBroadcastEnded, Colors.white54),
         ServiceStatus.connecting || ServiceStatus.idle => settingsStatus(
             detail == youtubeWaitingForLiveStatus
                 ? l.youtubeWaitingForLiveDetail
                 : l.platformStatusConnecting(label),
-            const Color(0xFFFFB15C),
+            settingsWarningColor,
           ),
       };
     }
@@ -136,7 +136,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                           ? (value) =>
                               _saveSetting(s.copyWith(youtubeEnabled: value))
                           : null,
-                      activeThumbColor: const Color(0xFF53FC18),
+                      activeThumbColor: settingsAccentColor,
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                   ),
@@ -170,7 +170,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                         ? (value) =>
                             _saveSetting(s.copyWith(twitchEnabled: value))
                         : null,
-                    activeThumbColor: const Color(0xFF53FC18),
+                    activeThumbColor: settingsAccentColor,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
@@ -204,7 +204,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                         ? (value) =>
                             _saveSetting(s.copyWith(kickEnabled: value))
                         : null,
-                    activeThumbColor: const Color(0xFF53FC18),
+                    activeThumbColor: settingsAccentColor,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
@@ -330,7 +330,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   const Expanded(
                     child: Text(
                       'YouTube',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                      style: settingsBodyStyle,
                     ),
                   ),
                   Switch(
@@ -340,7 +340,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                               s.copyWith(youtubeEnabled: value),
                             )
                         : null,
-                    activeThumbColor: const Color(0xFF53FC18),
+                    activeThumbColor: settingsAccentColor,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ],
@@ -489,7 +489,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                 visualDensity: VisualDensity.compact,
                 title: Text(
                   _providerEventLabel(l, kind),
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  style: settingsBodyStyle,
                 ),
                 value: s.providerEventBannerKinds.contains(kind.name),
                 onChanged: (enabled) {
@@ -501,7 +501,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   }
                   _saveSetting(s.copyWith(providerEventBannerKinds: kinds));
                 },
-                activeThumbColor: const Color(0xFF53FC18),
+                activeThumbColor: settingsAccentColor,
               ),
           ],
         ),

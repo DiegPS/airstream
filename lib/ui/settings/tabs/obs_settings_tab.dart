@@ -59,7 +59,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                     (latest) => latest.copyWith(obsEnabled: v),
                   ));
             },
-            activeThumbColor: const Color(0xFF53FC18),
+            activeThumbColor: settingsAccentColor,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           children: [
@@ -95,7 +95,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                         child: Text(
                           l.obsPasswordNotSaved,
                           style: settingsHintStyle.copyWith(
-                            color: const Color(0xFFFFB15C),
+                            color: settingsWarningColor,
                           ),
                         ),
                       ),
@@ -149,20 +149,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                                 ? l.reconnectObs
                                 : l.connectObs,
                   ),
-                  // OBS keeps its blue (as in its status badge) but the
-                  // shape and height of every other main button.
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: connected
-                        ? const Color(0xFFFF6B6B)
-                        : const Color(0xFF5B9CFF),
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: const Color(0xFF262626),
-                    elevation: 0,
-                    minimumSize: const Size(double.infinity, 40),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
+                  style: primarySettingsStyle(destructive: connected),
                 ),
               ),
               _switchRow(
@@ -246,7 +233,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
           trailing: Switch(
             value: s.overlayEnabled,
             onChanged: (v) => _saveSetting(s.copyWith(overlayEnabled: v)),
-            activeThumbColor: const Color(0xFF53FC18),
+            activeThumbColor: settingsAccentColor,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           children: [
@@ -265,17 +252,17 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
               const SizedBox(height: 10),
               if (!ready) _previewSwitch(ref, l),
               if (overlayState.phase == OverlayServerPhase.disabled)
-                settingsStatus(l.obsOverlayStopped, const Color(0xFFFFB15C)),
+                settingsStatus(l.obsOverlayStopped, settingsWarningColor),
               if (overlayState.phase == OverlayServerPhase.starting)
                 _statusMessage(
                   l.overlayStarting,
-                  color: const Color(0xFFFFB15C),
+                  color: settingsWarningColor,
                   icon: Icons.hourglass_top_rounded,
                 ),
               if (overlayState.phase == OverlayServerPhase.error)
                 _statusMessage(
                   l.overlayStartFailed(port),
-                  color: const Color(0xFFFF6B6B),
+                  color: settingsErrorColor,
                   icon: Icons.error_outline_rounded,
                 ),
               if (overlayState.phase == OverlayServerPhase.ready &&
@@ -285,7 +272,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                     overlayState.requestedPort!,
                     port,
                   ),
-                  color: const Color(0xFFFFB15C),
+                  color: settingsWarningColor,
                   icon: Icons.info_outline_rounded,
                 ),
                 const SizedBox(height: 8),
@@ -296,7 +283,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   runSpacing: 6,
                   children: [
                     settingsStatus(
-                        l.settingsOverlayReady, const Color(0xFF53FC18)),
+                        l.settingsOverlayReady, settingsSuccessColor),
                     Semantics(
                       liveRegion: true,
                       child: settingsStatus(
@@ -304,8 +291,8 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                             ? l.oneOverlayClientConnected
                             : l.overlayClientsConnected(overlayClientCount),
                         overlayClientCount > 0
-                            ? const Color(0xFF53FC18)
-                            : const Color(0xFFFFB15C),
+                            ? settingsSuccessColor
+                            : settingsWarningColor,
                       ),
                     ),
                   ],
@@ -1092,7 +1079,7 @@ class _AlertTypeRowState extends State<_AlertTypeRow> {
               if (_invalidSound)
                 Text(l.alertSoundInvalid,
                     style: const TextStyle(
-                        color: Color(0xFFFFB15C), fontSize: 11)),
+                        color: settingsWarningColor, fontSize: 11)),
             ],
             if (amountAlertTypeIds.contains(id))
               _AlertTierSettings(

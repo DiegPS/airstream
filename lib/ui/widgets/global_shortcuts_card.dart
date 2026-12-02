@@ -177,7 +177,7 @@ class _ShortcutRowState extends ConsumerState<_ShortcutRow> {
                     key: Key('shortcut-clear-${widget.action.name}'),
                     tooltip: l.globalShortcutClear,
                     icon: const Icon(Icons.close_rounded, size: 16),
-                    color: const Color(0xFFFF6B6B),
+                    color: settingsErrorColor,
                     onPressed: () async {
                       final confirmed = await confirmLiveAction(
                         context,
@@ -195,13 +195,13 @@ class _ShortcutRowState extends ConsumerState<_ShortcutRow> {
             if (_recording)
               Semantics(
                 liveRegion: true,
-                child: settingsStatus(
-                    l.shortcutRecording, const Color(0xFF53FC18)),
+                child:
+                    settingsStatus(l.shortcutRecording, settingsSuccessColor),
               )
             else if (message != null)
               Semantics(
                 liveRegion: true,
-                child: settingsStatus(message, const Color(0xFFFFB15C)),
+                child: settingsStatus(message, settingsWarningColor),
               ),
           ],
         ),

@@ -279,8 +279,8 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
           isExpanded: true,
           decoration: decoration,
           dropdownColor: const Color(0xFF1E1E1E),
-          borderRadius: BorderRadius.circular(8),
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          borderRadius: settingsControlRadius,
+          style: settingsFieldStyle,
           items: [
             for (final e in items.entries)
               DropdownMenuItem(
@@ -527,10 +527,10 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
     final runHint = !saved || dirty ? 'saveBeforeRun' : null;
     final status = saving ? 'saving' : notice ?? (!valid ? 'invalid' : null);
     final statusColor = switch (status) {
-      'saved' || 'accepted' => const Color(0xFF53FC18),
-      'saveFailed' || 'invalid' => const Color(0xFFFF6B6B),
+      'saved' || 'accepted' => settingsAccentColor,
+      'saveFailed' || 'invalid' => settingsErrorColor,
       'saving' => Colors.white70,
-      _ => const Color(0xFFFFB15C),
+      _ => settingsWarningColor,
     };
 
     final dialog = PopScope(
@@ -542,7 +542,7 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
             key: const Key('rule-editor'),
             // The settings panel's background, so its cards stand out the same.
             backgroundColor: const Color(0xFF141414),
-            insetPadding: const EdgeInsets.all(16),
+            insetPadding: settingsDialogInset,
             child: SizedBox(
                 width: 820,
                 height: MediaQuery.sizeOf(context).height * .88,
@@ -577,7 +577,7 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
                                   child: SingleChildScrollView(
                                       // A gutter for the scrollbar, as in the
                                       // settings panel: it never covers cards.
-                                      padding: const EdgeInsets.only(right: 14),
+                                      padding: settingsDialogScrollPadding,
                                       child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.stretch,
@@ -597,11 +597,9 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
                                                 dropdownColor:
                                                     const Color(0xFF1E1E1E),
                                                 borderRadius:
-                                                    BorderRadius.circular(8),
+                                                    settingsControlRadius,
                                                 menuMaxHeight: 420,
-                                                style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 13),
+                                                style: settingsFieldStyle,
                                                 items: [
                                                   if (!RuleSchema.triggers
                                                       .containsKey(type))
@@ -749,7 +747,8 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
                                               Text(
                                                   ruleText(l, 'publicChatText'),
                                                   style: const TextStyle(
-                                                      color: Color(0xFFFFB15C),
+                                                      color:
+                                                          settingsWarningColor,
                                                       fontSize: 11,
                                                       height: 1.3)),
                                             for (var i = 0;
@@ -825,8 +824,8 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
                                                           IconButton(
                                                               tooltip: ruleText(
                                                                   l, 'delete'),
-                                                              color: const Color(
-                                                                  0xFFFF6B6B),
+                                                              color:
+                                                                  settingsErrorColor,
                                                               onPressed: () =>
                                                                   change(() {
                                                                     actions
@@ -913,8 +912,7 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
                                                                           .length <
                                                                       RuleSchema
                                                                           .maxActions
-                                                                  ? const Color(
-                                                                      0xFF53FC18)
+                                                                  ? settingsAccentColor
                                                                   : Colors
                                                                       .white30),
                                                           const SizedBox(
@@ -1005,13 +1003,12 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
                                                           border: Border.all(
                                                               color: simulation!
                                                                       .matched
-                                                                  ? const Color(
-                                                                      0xFF53FC18)
-                                                                  : const Color(
-                                                                      0xFFFFB15C))),
+                                                                  ? settingsAccentColor
+                                                                  : settingsWarningColor)),
                                                       child: Column(
                                                           crossAxisAlignment:
-                                                              CrossAxisAlignment.start,
+                                                              CrossAxisAlignment
+                                                                  .start,
                                                           children: [
                                                             Text(ruleText(
                                                                 l,

@@ -213,8 +213,8 @@ class _ClockCardState extends ConsumerState<ClockCard> {
               ClockPhase.ended => l.clockEnded,
             },
             switch (current.phase) {
-              ClockPhase.running => const Color(0xFF53FC18),
-              ClockPhase.paused || ClockPhase.ended => const Color(0xFFFFB15C),
+              ClockPhase.running => settingsSuccessColor,
+              ClockPhase.paused || ClockPhase.ended => settingsWarningColor,
               ClockPhase.idle => Colors.white70,
             },
             key: const Key('clock-status'),

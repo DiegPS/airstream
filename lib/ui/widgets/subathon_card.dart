@@ -136,9 +136,9 @@ class _SubathonCardState extends ConsumerState<SubathonCard> {
                   _ => l.subathonIdle
                 },
                 switch (phase) {
-                  'running' => const Color(0xFF53FC18),
-                  'paused' => const Color(0xFFFFB15C),
-                  'ended' => const Color(0xFFFF6B6B),
+                  'running' => settingsSuccessColor,
+                  'paused' => settingsWarningColor,
+                  'ended' => settingsErrorColor,
                   _ => Colors.white54
                 },
                 key: const Key('subathon-status')),
@@ -304,15 +304,14 @@ class _TimerNumberFieldState extends State<_TimerNumberField> {
   @override
   Widget build(BuildContext context) =>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(widget.label,
-            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        Text(widget.label, style: settingsBodyStyle),
         const SizedBox(height: 6),
         TextField(
             key: PageStorageKey('subathon-input-${widget.label}'),
             controller: controller,
             focusNode: focus,
             keyboardType: TextInputType.number,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: settingsFieldStyle,
             decoration: settingsInput(
                     error: _invalid
                         ? AppLocalizations.of(context)!

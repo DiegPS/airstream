@@ -156,8 +156,7 @@ class _GiveawayCardState extends ConsumerState<GiveawayCard> {
         children: [
           if (snapshot.hasError)
             Text(l.liveLoadFailed,
-                style:
-                    settingsBodyStyle.copyWith(color: const Color(0xFFFF6B6B)))
+                style: settingsBodyStyle.copyWith(color: settingsErrorColor))
           else if (snapshot.isLoading && !snapshot.hasValue)
             Text(l.loading, style: settingsBodyStyle)
           else if (state == null) ...[
@@ -172,14 +171,12 @@ class _GiveawayCardState extends ConsumerState<GiveawayCard> {
                         keyword: _keyword.text, membersOnly: _membersOnly);
                   }
                 },
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: settingsFieldStyle,
                 decoration: settingsInput()),
             const SizedBox(height: 8),
             Row(children: [
               Expanded(
-                  child: Text(l.giveawayMembersOnly,
-                      style: const TextStyle(
-                          color: Colors.white70, fontSize: 12))),
+                  child: Text(l.giveawayMembersOnly, style: settingsBodyStyle)),
               Switch(
                   value: _membersOnly,
                   onChanged: (value) => setState(() => _membersOnly = value))
@@ -199,8 +196,8 @@ class _GiveawayCardState extends ConsumerState<GiveawayCard> {
                     ? l.giveawayOpen
                     : l.giveawayClosed,
                 state.phase == GiveawayPhase.open
-                    ? const Color(0xFF53FC18)
-                    : const Color(0xFFFFB15C)),
+                    ? settingsSuccessColor
+                    : settingsWarningColor),
             Text(
                 state.phase == GiveawayPhase.open
                     ? l.giveawayJoinHint(state.keyword)
@@ -208,12 +205,10 @@ class _GiveawayCardState extends ConsumerState<GiveawayCard> {
                 style: settingsItemTitleStyle),
             const SizedBox(height: 8),
             Text(l.giveawayParticipants(state.entrantCount),
-                key: const Key('giveaway-count'),
-                style: const TextStyle(color: Colors.white70)),
+                key: const Key('giveaway-count'), style: settingsBodyStyle),
             if (winner != null) ...[
               const SizedBox(height: 12),
-              Text(l.giveawayWinner,
-                  style: const TextStyle(color: Colors.white70)),
+              Text(l.giveawayWinner, style: settingsBodyStyle),
               Row(children: [
                 Container(
                     width: 8,
@@ -234,17 +229,14 @@ class _GiveawayCardState extends ConsumerState<GiveawayCard> {
                             fontSize: 18,
                             fontWeight: FontWeight.w700))),
                 const SizedBox(width: 8),
-                Text(winner.platform.displayName,
-                    style:
-                        const TextStyle(color: Colors.white70, fontSize: 12)),
+                Text(winner.platform.displayName, style: settingsBodyStyle),
               ]),
               // A batch draw names several people; the big row shows only
               // the latest, so the whole round is listed below it.
               if (state.winners.length > 1) ...[
                 const SizedBox(height: 10),
                 Text(l.giveawayAllWinners(state.winners.length),
-                    style:
-                        const TextStyle(color: Colors.white70, fontSize: 12)),
+                    style: settingsBodyStyle),
                 const SizedBox(height: 4),
                 for (final (i, each) in state.winners.indexed)
                   Text('${i + 1}. ${each.name} · ${each.platform.displayName}',

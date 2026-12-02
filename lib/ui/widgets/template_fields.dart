@@ -222,7 +222,7 @@ class _TemplateFieldsState extends ConsumerState<TemplateFields> {
             onChanged:
                 emptyMedia && !missingMedia ? null : (v) => _change(f, v)),
         if (missingMedia)
-          settingsStatus(l.templateFieldMediaMissing, const Color(0xFFFFB15C)),
+          settingsStatus(l.templateFieldMediaMissing, settingsWarningColor),
         if (emptyMedia)
           Text(l.templateFieldMediaEmpty, style: settingsHintStyle),
       ]);
@@ -359,7 +359,7 @@ class _TemplateFieldsState extends ConsumerState<TemplateFields> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: _field(f)),
                   if (_failed || _loadFailed)
-                    settingsStatus(l.templatesFailed, const Color(0xFFFF6B6B)),
+                    settingsStatus(l.templatesFailed, settingsErrorColor),
                   OutlinedButton(
                       key: Key('template-fields-reset-${widget.info.id}'),
                       style: secondarySettingsStyle(destructive: true),

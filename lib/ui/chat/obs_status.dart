@@ -121,19 +121,15 @@ class _ObsStatusCardState extends ConsumerState<_ObsStatusCard> {
           Row(
             children: [
               Container(
-                width: 8,
-                height: 8,
+                width: settingsStatusDotSize,
+                height: settingsStatusDotSize,
                 decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: settingsStatusDotGap),
               Expanded(
                 child: Text(
                   title,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: settingsStatusTextStyle.copyWith(color: color),
                 ),
               ),
             ],
@@ -233,7 +229,7 @@ class _ObsStatusCardState extends ConsumerState<_ObsStatusCard> {
             Text(
               l.obsConnectionProblem,
               style: const TextStyle(
-                color: Color(0xFFFF6B6B),
+                color: settingsErrorColor,
                 fontSize: 11,
                 height: 1.35,
               ),
@@ -386,7 +382,7 @@ class _ObsPillBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: settingsStatusChipRadius,
       ),
       child: Text(
         label,
@@ -408,37 +404,37 @@ class _ObsPillBadge extends StatelessWidget {
   SettingsModel? settings,
 ) {
   if (state.connecting) {
-    return (l.obsStatusConnecting, const Color(0xFFFFB15C));
+    return (l.obsStatusConnecting, settingsWarningColor);
   }
   if (!state.connected) {
     if (state.error?.isNotEmpty == true) {
-      return (l.obsStatusConnectionFailed, const Color(0xFFFF6B6B));
+      return (l.obsStatusConnectionFailed, settingsErrorColor);
     }
     return (l.obsStatusDisconnected, Colors.white38);
   }
   // OBS keeps outputActive while the stream output reconnects; showing
   // the green live state then would hide a dropped stream.
   if (state.reconnecting) {
-    return (l.obsStatusReconnecting, const Color(0xFFFFB15C));
+    return (l.obsStatusReconnecting, settingsWarningColor);
   }
   final live = state.outputActive && _showObsStreamState(settings);
   final recording = state.recordingActive && _showObsRecordingState(settings);
   if (recording && state.recordingPaused) {
     return (
       live ? l.obsStatusLiveAndRecPaused : l.obsStatusRecPaused,
-      const Color(0xFFFFB15C),
+      settingsWarningColor,
     );
   }
   if (live && recording) {
-    return (l.obsStatusLiveAndRec, const Color(0xFF53FC18));
+    return (l.obsStatusLiveAndRec, settingsSuccessColor);
   }
   if (live) {
-    return (l.obsStatusLive, const Color(0xFF53FC18));
+    return (l.obsStatusLive, settingsSuccessColor);
   }
   if (recording) {
-    return (l.obsStatusRecording, const Color(0xFFFF6B6B));
+    return (l.obsStatusRecording, settingsErrorColor);
   }
-  return (l.obsStatusConnected, const Color(0xFF5B9CFF));
+  return (l.obsStatusConnected, settingsObsColor);
 }
 
 bool _showObsScene(SettingsModel? settings, ObsState state) {
@@ -483,8 +479,8 @@ bool _showObsRecordingSize(SettingsModel? settings) {
 
 Color _obsDropBadgeForeground(ObsDropTrend trend) {
   return switch (trend) {
-    ObsDropTrend.rising => const Color(0xFFFF6B6B),
-    ObsDropTrend.steady => const Color(0xFFFFB15C),
+    ObsDropTrend.rising => settingsErrorColor,
+    ObsDropTrend.steady => settingsWarningColor,
     ObsDropTrend.normal => Colors.white70,
   };
 }

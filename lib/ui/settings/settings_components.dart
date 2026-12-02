@@ -9,7 +9,7 @@ Widget _shortcutRow(String keys, String description) {
         Expanded(
           child: Text(
             description,
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            style: settingsBodyStyle,
           ),
         ),
         const SizedBox(width: 8),
@@ -23,7 +23,7 @@ Widget _shortcutRow(String keys, String description) {
           child: Text(
             keys,
             style: const TextStyle(
-              color: Color(0xFF53FC18),
+              color: settingsAccentColor,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               fontFamily: 'monospace',
@@ -75,7 +75,7 @@ Widget _switchTileWithSubtitle(
         Switch(
           value: value,
           onChanged: onChanged,
-          activeThumbColor: activeThumbColor ?? const Color(0xFF53FC18),
+          activeThumbColor: activeThumbColor ?? settingsAccentColor,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
       ],
@@ -233,13 +233,13 @@ Widget _ttsStatusCard(
 }) {
   final model = TtsModelCatalog.byId(state.modelId);
   final (label, color) = switch (state.phase) {
-    TtsLoadPhase.ready => (l.ready, const Color(0xFF53FC18)),
+    TtsLoadPhase.ready => (l.ready, settingsSuccessColor),
     // In progress is amber like "connecting" everywhere else; errors use the
     // app's red.
-    TtsLoadPhase.checking => (l.checking, Colors.amber),
-    TtsLoadPhase.downloading => (l.downloading, Colors.amber),
-    TtsLoadPhase.loading => (l.loading, Colors.amber),
-    TtsLoadPhase.error => (l.error, const Color(0xFFFF6B6B)),
+    TtsLoadPhase.checking => (l.checking, settingsWarningColor),
+    TtsLoadPhase.downloading => (l.downloading, settingsWarningColor),
+    TtsLoadPhase.loading => (l.loading, settingsWarningColor),
+    TtsLoadPhase.error => (l.error, settingsErrorColor),
     TtsLoadPhase.idle => (l.voiceStatusNotDownloaded, Colors.white38),
   };
 
@@ -264,22 +264,18 @@ Widget _ttsStatusCard(
         Row(
           children: [
             Container(
-              width: 7,
-              height: 7,
+              width: settingsStatusDotSize,
+              height: settingsStatusDotSize,
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: settingsStatusDotGap),
             Expanded(
               child: Text(
                 l.ttsModelStatusBadge(model.name, label),
-                style: TextStyle(
-                  color: color,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: settingsStatusTextStyle.copyWith(color: color),
               ),
             ),
             if (percentageText != null && isDownloading)
@@ -297,7 +293,7 @@ Widget _ttsStatusCard(
         Text(
           _ttsStatusDescription(l, state.phase),
           maxLines: 2,
-          style: const TextStyle(color: Colors.white70, fontSize: 11),
+          style: settingsHintStyle,
         ),
         if (isBusy) ...[
           const SizedBox(height: 6),
@@ -329,11 +325,7 @@ Widget _ttsStatusCard(
             onPressed: onDownload,
             icon: const Icon(Icons.download_rounded, size: 15),
             label: Text(l.downloadTtsModel),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF53FC18),
-              side: const BorderSide(color: Color(0xFF3B6B2B)),
-              visualDensity: VisualDensity.compact,
-            ),
+            style: secondarySettingsStyle(),
           ),
         ],
       ],
@@ -346,7 +338,7 @@ Widget _section(String t) => Padding(
       child: Text(
         t.toUpperCase(),
         style: const TextStyle(
-          color: Color(0xFF53FC18),
+          color: settingsAccentColor,
           fontSize: 10,
           fontWeight: FontWeight.w800,
           letterSpacing: 1.1,
@@ -404,9 +396,9 @@ Widget _platformStatusBadge(
   ServiceStatus status,
 ) {
   final color = switch (status) {
-    ServiceStatus.connected => const Color(0xFF53FC18),
-    ServiceStatus.connecting => Colors.amber,
-    ServiceStatus.error => const Color(0xFFFF6B6B),
+    ServiceStatus.connected => settingsSuccessColor,
+    ServiceStatus.connecting => settingsWarningColor,
+    ServiceStatus.error => settingsErrorColor,
     ServiceStatus.idle || ServiceStatus.ended => Colors.white38,
   };
 
@@ -414,7 +406,7 @@ Widget _platformStatusBadge(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
       color: const Color(0xFF1F1F1F),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: settingsStatusChipRadius,
       border: Border.all(color: const Color(0xFF2C2C2C)),
     ),
     child: Row(
@@ -461,13 +453,13 @@ Widget _switchRow(
             flex: 2,
             child: Text(
               label,
-              style: const TextStyle(color: Colors.white70, fontSize: 12),
+              style: settingsBodyStyle,
             ),
           ),
           Switch(
             value: value,
             onChanged: onChanged,
-            activeThumbColor: const Color(0xFF53FC18),
+            activeThumbColor: settingsAccentColor,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
         ],
@@ -535,7 +527,7 @@ Widget _inlineErrorMessage(
       color: const Color(0xFFB3261E).withValues(alpha: 0.14),
       borderRadius: BorderRadius.circular(8),
       border: Border.all(
-        color: const Color(0xFFFF6B6B).withValues(alpha: 0.4),
+        color: settingsErrorColor.withValues(alpha: 0.4),
       ),
     ),
     child: Row(
@@ -554,7 +546,7 @@ Widget _inlineErrorMessage(
           child: Text(
             l.platformConnectionFailed(platform),
             style: const TextStyle(
-              color: Color(0xFFFF6B6B),
+              color: settingsErrorColor,
               fontSize: 11,
               height: 1.3,
             ),
@@ -564,7 +556,7 @@ Widget _inlineErrorMessage(
         TextButton(
           onPressed: onRetry,
           style: TextButton.styleFrom(
-            foregroundColor: const Color(0xFFFF6B6B),
+            foregroundColor: settingsErrorColor,
             visualDensity: VisualDensity.compact,
             padding: const EdgeInsets.symmetric(horizontal: 6),
             minimumSize: const Size(0, 28),

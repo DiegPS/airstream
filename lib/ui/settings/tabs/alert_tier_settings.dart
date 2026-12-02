@@ -182,7 +182,7 @@ class _AlertTierRowState extends State<_AlertTierRow> {
             Expanded(
               child: TextFormField(
                 key: Key('alert-tier-from-${widget.type}-${widget.index}'),
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: settingsFieldStyle,
                 decoration: settingsInput().copyWith(errorMaxLines: 2),
                 controller: _threshold,
                 focusNode: _thresholdFocus,
@@ -214,7 +214,7 @@ class _AlertTierRowState extends State<_AlertTierRow> {
               constraints: const BoxConstraints.tightFor(width: 40, height: 40),
               padding: EdgeInsets.zero,
               icon: const Icon(Icons.remove_circle_outline_rounded,
-                  size: 20, color: Color(0xFFFF6B6B)),
+                  size: 20, color: settingsErrorColor),
             ),
           ],
         ),

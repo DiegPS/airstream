@@ -75,7 +75,7 @@ class SidebarTabBar extends StatelessWidget {
                           tab.icon,
                           size: 18,
                           color: isSelected
-                              ? const Color(0xFF53FC18)
+                              ? settingsAccentColor
                               : const Color(0xFF8E8E8E),
                         ),
                         if (status case (final icon, final color, _))

@@ -24,7 +24,7 @@ extension _SystemSettingsTabBuilder on _SettingsSidebarState {
               l.clickThroughDescription,
               win.clickThrough,
               (v) => winNotifier.setClickThrough(v),
-              activeThumbColor: const Color(0xFFFFB15C),
+              activeThumbColor: settingsWarningColor,
             ),
             _switchTileWithSubtitle(
               l.alwaysOnTop,
@@ -87,7 +87,7 @@ extension _SystemSettingsTabBuilder on _SettingsSidebarState {
                 child: Text(
                   l.globalClickThroughShortcutUnavailable,
                   style: const TextStyle(
-                    color: Color(0xFFFFB15C),
+                    color: settingsWarningColor,
                     fontSize: 11,
                   ),
                 ),

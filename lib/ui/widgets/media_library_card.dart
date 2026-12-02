@@ -172,7 +172,7 @@ class _MediaLibraryCardState extends ConsumerState<MediaLibraryCard> {
                     initialValue: name,
                     autofocus: true,
                     maxLength: 80,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: settingsFieldStyle,
                     decoration: settingsInput().copyWith(errorMaxLines: 3),
                     onChanged: (value) => name = value,
                     onFieldSubmitted: (_) => submit(),
@@ -302,20 +302,20 @@ class _MediaLibraryCardState extends ConsumerState<MediaLibraryCard> {
                   icon: const Icon(Icons.add),
                   label: Text(_busy ? l.mediaWorking : l.mediaAdd))),
           if (library.hasError)
-            settingsStatus(l.mediaLoadFailed, const Color(0xFFFF6B6B))
+            settingsStatus(l.mediaLoadFailed, settingsErrorColor)
           else if (library.isLoading)
             Text(l.loading, style: settingsHintStyle)
           else if (entries.isEmpty)
             Text(l.mediaEmpty, style: settingsBodyStyle),
           for (final error in _errors)
-            settingsStatus(error, const Color(0xFFFF6B6B)),
+            settingsStatus(error, settingsErrorColor),
           // Searching an empty library is pointless; the box appears with
           // the first file. Same height as every other settings field.
           if (entries.isNotEmpty) ...[
             const SizedBox(height: 12),
             TextField(
               key: const Key('media-search'),
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: settingsFieldStyle,
               controller: _search,
               onChanged: (_) => setState(() {}),
               decoration: settingsInput(hint: l.mediaSearch).copyWith(
@@ -420,7 +420,7 @@ class _MediaLibraryCardState extends ConsumerState<MediaLibraryCard> {
                           key: Key('media-delete-${e.key}'),
                           tooltip: l.mediaDelete,
                           visualDensity: VisualDensity.compact,
-                          color: const Color(0xFFFF6B6B),
+                          color: settingsErrorColor,
                           onPressed: _busy || service == null
                               ? null
                               : () => _delete(e),

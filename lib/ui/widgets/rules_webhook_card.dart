@@ -58,8 +58,7 @@ class _RulesWebhookCardState extends ConsumerState<RulesWebhookCard> {
           Text(ruleText(l, 'webhookHelp'), style: settingsHintStyle),
           const SizedBox(height: 4),
           Text(ruleText(l, 'webhookSecretWarning'),
-              style:
-                  settingsHintStyle.copyWith(color: const Color(0xFFFFB15C))),
+              style: settingsHintStyle.copyWith(color: settingsWarningColor)),
           if (s.rulesWebhookEnabled) ...[
             const SizedBox(height: 8),
             Text(ruleText(l, 'webhookServerHelp'), style: settingsHintStyle),
@@ -81,6 +80,7 @@ class _RulesWebhookCardState extends ConsumerState<RulesWebhookCard> {
                   child: Text(ruleText(l, 'copyToken'))),
               TextButton(
                   key: const Key('rules-webhook-regenerate'),
+                  style: destructiveSettingsTextStyle,
                   onPressed: _regenerating
                       ? null
                       : () async {

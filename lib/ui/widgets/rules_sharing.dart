@@ -122,14 +122,13 @@ class _RulesImportDialogState extends ConsumerState<RulesImportDialog> {
     final review = _review;
     final l = AppLocalizations.of(context)!;
     final dialog = AlertDialog(
-        insetPadding: const EdgeInsets.all(16),
-        contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        insetPadding: settingsDialogInset,
         key: const Key('rules-import-dialog'),
         title: Text(ruleText(l, 'importReview')),
         content: SizedBox(
             width: 560,
             child: SingleChildScrollView(
-                padding: const EdgeInsets.only(right: 14),
+                padding: settingsDialogScrollPadding,
                 child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,7 +161,7 @@ class _RulesImportDialogState extends ConsumerState<RulesImportDialog> {
                             : 'nothingToImport'),
                 key: _failed ? const Key('rules-import-failed') : null,
                 style: _failed
-                    ? settingsBodyStyle.copyWith(color: const Color(0xFFFF6B6B))
+                    ? settingsBodyStyle.copyWith(color: settingsErrorColor)
                     : settingsHintStyle,
               ),
             ),

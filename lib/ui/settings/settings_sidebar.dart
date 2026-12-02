@@ -338,7 +338,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           Switch(
             value: enabled,
             onChanged: onChanged,
-            activeThumbColor: const Color(0xFF53FC18),
+            activeThumbColor: settingsAccentColor,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
         ],
@@ -521,9 +521,8 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: highlighted == id
-                  ? const Color(0xFF53FC18)
-                  : Colors.transparent,
+              color:
+                  highlighted == id ? settingsAccentColor : Colors.transparent,
               width: 2,
             ),
           ),
@@ -598,7 +597,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
                 key: Key('settings-search-result-${entry.id}'),
                 dense: true,
                 selected: index == _selectedSearchIndex,
-                selectedColor: const Color(0xFF53FC18),
+                selectedColor: settingsAccentColor,
                 selectedTileColor: const Color(0xFF242B21),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 tileColor: const Color(0xFF191919),
@@ -829,22 +828,22 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           status: switch (sessionPhase) {
             ChatSessionPhase.connected => (
                 Icons.check_rounded,
-                const Color(0xFF53FC18),
+                settingsSuccessColor,
                 l.sidebarStatusConnected,
               ),
             ChatSessionPhase.partiallyConnected => (
                 Icons.warning_amber_rounded,
-                const Color(0xFFFFB15C),
+                settingsWarningColor,
                 l.sidebarStatusPartial,
               ),
             ChatSessionPhase.connecting => (
                 Icons.schedule_rounded,
-                const Color(0xFFFFB15C),
+                settingsWarningColor,
                 l.connectingToChats,
               ),
             ChatSessionPhase.failed => (
                 Icons.close_rounded,
-                const Color(0xFFFF6B6B),
+                settingsErrorColor,
                 l.sidebarStatusFailed,
               ),
             ChatSessionPhase.idle || ChatSessionPhase.ended => null,
@@ -854,7 +853,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           icon: Icons.record_voice_over_rounded,
           label: l.ttsAndVoice,
           status: voiceActive
-              ? (Icons.check_rounded, const Color(0xFF53FC18), l.enabled)
+              ? (Icons.check_rounded, settingsSuccessColor, l.enabled)
               : null,
         ),
         SidebarTabItem(
@@ -867,7 +866,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           status: obsConnected
               ? (
                   Icons.check_rounded,
-                  const Color(0xFF5B9CFF),
+                  settingsObsColor,
                   l.sidebarStatusConnected
                 )
               : null,
@@ -1042,7 +1041,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
         maxLines: maxLines,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: settingsFieldStyle,
         decoration: settingsInput(hint: hint, error: errorText).copyWith(
           constraints: minLines == 1 && maxLines == 1 && errorText == null
               ? const BoxConstraints.tightFor(height: 40)

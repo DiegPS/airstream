@@ -165,7 +165,7 @@ class _TextAndNamesCardState extends State<_TextAndNamesCard> {
               hint: l.chatFontOther,
               error: _invalidFont ? l.chatFontInvalid : null,
             ).copyWith(errorMaxLines: 3),
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: settingsFieldStyle,
           ),
         ],
         if (!_showCustomFont && ChatFonts.google.contains(font)) ...[
@@ -302,7 +302,7 @@ class _NameColorDialogState extends State<_NameColorDialog> {
             ),
             TextFormField(
               initialValue: _hex,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
+              style: settingsFieldStyle,
               decoration: settingsInput(
                 hint: '#RRGGBB',
                 error: color.isEmpty ? l.nameColorHexInvalid : null,

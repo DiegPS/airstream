@@ -135,7 +135,7 @@ class _SettingsProfilesCardState extends ConsumerState<SettingsProfilesCard> {
                 key: Key('profile-delete-$name'),
                 tooltip: l.profileDelete,
                 icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                color: const Color(0xFFFF6B6B),
+                color: settingsErrorColor,
                 onPressed: unavailable
                     ? null
                     : () async {
@@ -256,8 +256,7 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
       builder: (_) => StatefulBuilder(
         builder: (dialog, refresh) => AlertDialog(
           key: const Key('settings-import-review'),
-          insetPadding:
-              const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          insetPadding: settingsDialogInset,
           scrollable: true,
           title: Text(l.settingsImportReviewTitle),
           content: Column(
@@ -335,7 +334,7 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
                   const SizedBox(height: 12),
                   for (final name in backup.networkTemplateNames)
                     Text('$name (${l.templatesInternet})',
-                        style: const TextStyle(color: Color(0xFFFFB15C))),
+                        style: const TextStyle(color: settingsWarningColor)),
                   Text(l.backupTemplateTrust),
                 ],
                 if (missingUrls.isNotEmpty)
@@ -396,7 +395,7 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
           ..showSnackBar(SnackBar(
             content: Text(text,
                 style: error
-                    ? const TextStyle(color: Color(0xFFFF6B6B), fontSize: 13)
+                    ? const TextStyle(color: settingsErrorColor, fontSize: 13)
                     : null),
             duration: Duration(milliseconds: error ? 4000 : 1800),
           ));

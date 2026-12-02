@@ -10,22 +10,34 @@ InputDecoration settingsInput({String? hint, String? error}) => InputDecoration(
       fillColor: const Color(0xFF1E1E1E),
       hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFF2E2E2E))),
-      enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFF2E2E2E))),
-      focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: _settingsGreen, width: 2)),
+      border: const OutlineInputBorder(
+          borderRadius: settingsControlRadius,
+          borderSide: BorderSide(color: Color(0xFF2E2E2E))),
+      enabledBorder: const OutlineInputBorder(
+          borderRadius: settingsControlRadius,
+          borderSide: BorderSide(color: Color(0xFF2E2E2E))),
+      focusedBorder: const OutlineInputBorder(
+          borderRadius: settingsControlRadius,
+          borderSide: BorderSide(color: settingsAccentColor, width: 2)),
     );
-const _settingsGreen = Color(0xFF53FC18);
+const settingsAccentColor = Color(0xFF53FC18);
+const settingsSuccessColor = settingsAccentColor;
+const settingsWarningColor = Color(0xFFFFB15C);
+const settingsErrorColor = Color(0xFFFF6B6B);
+const settingsObsColor = Color(0xFF5B9CFF);
+
+const settingsControlRadius = BorderRadius.all(Radius.circular(8));
+const settingsInsetCardPadding = EdgeInsets.all(10);
+const settingsDialogInset = EdgeInsets.all(16);
+const settingsDialogScrollPadding = EdgeInsets.only(right: 14);
+const settingsStatusChipRadius = BorderRadius.all(Radius.circular(8));
+const settingsStatusDotSize = 8.0;
+const settingsStatusDotGap = 6.0;
 const settingsFocusColor = Color(0x8053FC18);
 const _outlineSide = BorderSide(color: Color(0xFF3A3A3A));
 const _buttonFocusSide = WidgetStateProperty<BorderSide>.fromMap({
   WidgetState.disabled: _outlineSide,
-  WidgetState.focused: BorderSide(color: _settingsGreen, width: 2),
+  WidgetState.focused: BorderSide(color: settingsAccentColor, width: 2),
   WidgetState.any: _outlineSide,
 });
 const _primaryFocusSide = WidgetStateProperty<BorderSide>.fromMap({
@@ -64,6 +76,11 @@ class LabeledIconControl extends StatelessWidget {
 const settingsBodyStyle =
     TextStyle(color: Colors.white70, fontSize: 12, height: 1.35);
 
+/// Text typed into a field or selected in a dropdown.
+const settingsFieldStyle = TextStyle(color: Colors.white, fontSize: 13);
+const settingsStatusTextStyle =
+    TextStyle(fontSize: 12, fontWeight: FontWeight.w600);
+
 /// Titles inside a card (a rule, a gallery item, a switch with a hint).
 const settingsItemTitleStyle =
     TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600);
@@ -77,6 +94,10 @@ const settingsHintStyle =
 /// from plain widgets match the hand-styled settings cards.
 ThemeData withAirstreamComponents(ThemeData base) => base.copyWith(
       focusColor: settingsFocusColor,
+      dialogTheme: base.dialogTheme.copyWith(
+        insetPadding: settingsDialogInset,
+        actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+      ),
       iconButtonTheme: const IconButtonThemeData(
         style: ButtonStyle(
           overlayColor: WidgetStateProperty.fromMap(
@@ -93,7 +114,7 @@ ThemeData withAirstreamComponents(ThemeData base) => base.copyWith(
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: _settingsGreen,
+          foregroundColor: settingsAccentColor,
           disabledForegroundColor: Colors.white30,
           textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -106,12 +127,13 @@ ThemeData withAirstreamComponents(ThemeData base) => base.copyWith(
           foregroundColor: Colors.white,
           side: const BorderSide(color: Color(0xFF3A3A3A)),
           textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape:
+              const RoundedRectangleBorder(borderRadius: settingsControlRadius),
         ).copyWith(side: _buttonFocusSide),
       ),
       expansionTileTheme: const ExpansionTileThemeData(
         tilePadding: EdgeInsets.zero,
-        iconColor: _settingsGreen,
+        iconColor: settingsAccentColor,
         collapsedIconColor: Colors.white54,
         shape: Border(),
         collapsedShape: Border(),
@@ -134,13 +156,13 @@ class SettingsPanelTheme extends StatelessWidget {
   Widget build(BuildContext context) {
     final base = withAirstreamComponents(Theme.of(context));
     // Typed text in fields matches the fields styled by hand (13 px).
-    const fieldText = TextStyle(color: Colors.white, fontSize: 13);
     return Theme(
       data: base.copyWith(
         textTheme: base.textTheme.copyWith(
-          bodyLarge: base.textTheme.bodyLarge?.merge(fieldText) ?? fieldText,
-          titleMedium:
-              base.textTheme.titleMedium?.merge(fieldText) ?? fieldText,
+          bodyLarge: base.textTheme.bodyLarge?.merge(settingsFieldStyle) ??
+              settingsFieldStyle,
+          titleMedium: base.textTheme.titleMedium?.merge(settingsFieldStyle) ??
+              settingsFieldStyle,
         ),
       ),
       child: DefaultTextStyle.merge(style: settingsBodyStyle, child: child),
@@ -166,7 +188,7 @@ Widget settingsDropdown<T>({
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: settingsControlRadius,
         border: Border.all(color: const Color(0xFF2E2E2E)),
       ),
       child: DropdownButtonHideUnderline(
@@ -180,30 +202,39 @@ Widget settingsDropdown<T>({
           menuMaxHeight: menuMaxHeight,
           selectedItemBuilder: selectedItemBuilder,
           dropdownColor: const Color(0xFF1E1E1E),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: settingsControlRadius,
           iconEnabledColor: Colors.white54,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
+          style: settingsFieldStyle,
         ),
       ),
     );
 
 Widget settingsLabel(String text) => Padding(
     padding: const EdgeInsets.only(bottom: 6),
-    child: Text(text,
-        style: const TextStyle(color: Colors.white70, fontSize: 12)));
-ButtonStyle primarySettingsStyle() => ElevatedButton.styleFrom(
-      backgroundColor: const Color(0xFF53FC18),
+    child: Text(text, style: settingsBodyStyle));
+ButtonStyle primarySettingsStyle({bool destructive = false}) =>
+    ElevatedButton.styleFrom(
+      backgroundColor: destructive ? settingsErrorColor : settingsAccentColor,
       foregroundColor: Colors.black,
       disabledBackgroundColor: const Color(0xFF262626),
       minimumSize: const Size(double.infinity, 40),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: const RoundedRectangleBorder(borderRadius: settingsControlRadius),
     ).copyWith(side: _primaryFocusSide);
+
+/// For destructive actions presented as compact inline text buttons.
+const destructiveSettingsTextStyle = ButtonStyle(
+  foregroundColor: WidgetStateProperty<Color?>.fromMap({
+    WidgetState.disabled: Colors.white30,
+    WidgetState.any: settingsErrorColor,
+  }),
+);
+
 ButtonStyle secondarySettingsStyle({bool destructive = false}) =>
     OutlinedButton.styleFrom(
-      foregroundColor: destructive ? const Color(0xFFFF6B6B) : Colors.white,
+      foregroundColor: destructive ? settingsErrorColor : Colors.white,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       minimumSize: const Size(0, 40),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: const RoundedRectangleBorder(borderRadius: settingsControlRadius),
     ).copyWith(side: _buttonFocusSide);
 
 /// A state shown next to a tool (queue open, subathon paused): a coloured
@@ -213,15 +244,14 @@ Widget settingsStatus(String text, Color color, {Key? key}) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 8,
-          height: 8,
+          width: settingsStatusDotSize,
+          height: settingsStatusDotSize,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: settingsStatusDotGap),
         Flexible(
-          child: Text(text,
-              style: TextStyle(
-                  color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+          child:
+              Text(text, style: settingsStatusTextStyle.copyWith(color: color)),
         ),
       ],
     );
@@ -230,24 +260,24 @@ Widget settingsStatus(String text, Color color, {Key? key}) => Row(
 /// style stretches to the full width, which in a dialog pushed Cancel and the
 /// action onto separate lines.
 ButtonStyle dialogPrimaryStyle() => ElevatedButton.styleFrom(
-      backgroundColor: const Color(0xFF53FC18),
+      backgroundColor: settingsAccentColor,
       foregroundColor: Colors.black,
       disabledBackgroundColor: const Color(0xFF262626),
       textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       padding: const EdgeInsets.symmetric(horizontal: 18),
       minimumSize: const Size(88, 40),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: const RoundedRectangleBorder(borderRadius: settingsControlRadius),
     ).copyWith(side: _primaryFocusSide);
 
 /// Cancel / secondary action of a dialog, next to [dialogPrimaryStyle];
 /// [destructive] (red text) confirms deleting or resetting something.
 ButtonStyle dialogSecondaryStyle({bool destructive = false}) =>
     OutlinedButton.styleFrom(
-      foregroundColor: destructive ? const Color(0xFFFF6B6B) : Colors.white,
+      foregroundColor: destructive ? settingsErrorColor : Colors.white,
       textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       padding: const EdgeInsets.symmetric(horizontal: 18),
       minimumSize: const Size(88, 40),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: const RoundedRectangleBorder(borderRadius: settingsControlRadius),
     ).copyWith(side: _buttonFocusSide);
 
 Future<bool> confirmLiveAction(
@@ -370,7 +400,7 @@ class PageUrlRow extends StatelessWidget {
         onCopy ?? () => copyLiveText(context, url, success: l.liveCopied);
     return Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(10),
+        padding: settingsInsetCardPadding,
         decoration: BoxDecoration(
             color: const Color(0xFF1E1E1E),
             borderRadius: BorderRadius.circular(8),

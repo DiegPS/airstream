@@ -34,9 +34,9 @@ class YoutubeLiveStats extends StatelessWidget {
             : l.youtubeAudienceUnavailable;
     final style = settingsItemTitleStyle.copyWith(
       color: failed
-          ? const Color(0xFFFF6B6B)
+          ? settingsErrorColor
           : loading
-              ? const Color(0xFFFFB15C)
+              ? settingsWarningColor
               : Colors.white,
     );
     final tooltip = total == null ? status : _tooltip(l, number);
@@ -73,7 +73,7 @@ class YoutubeLiveStats extends StatelessWidget {
     return Container(
       key: const Key('youtube-live-stats'),
       width: double.infinity,
-      padding: const EdgeInsets.all(10),
+      padding: settingsInsetCardPadding,
       decoration: BoxDecoration(
         color: const Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(8),

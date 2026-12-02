@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'settings_controls.dart';
+
 class UiCard extends StatelessWidget {
   final String title;
   final IconData? icon;
@@ -30,7 +32,7 @@ class UiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveAccent = accentColor ?? const Color(0xFF53FC18);
+    final effectiveAccent = accentColor ?? settingsAccentColor;
     final header = Row(
       children: [
         if (icon != null) ...[
@@ -87,11 +89,7 @@ class UiCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       description!,
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 11,
-                        height: 1.35,
-                      ),
+                      style: settingsHintStyle,
                     ),
                   )
                 : null,
@@ -122,11 +120,7 @@ class UiCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               description!,
-              style: const TextStyle(
-                color: Colors.white54,
-                fontSize: 11,
-                height: 1.35,
-              ),
+              style: settingsHintStyle,
             ),
           ],
           if (children.isNotEmpty) ...[

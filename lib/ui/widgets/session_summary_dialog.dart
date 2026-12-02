@@ -165,7 +165,7 @@ class _SessionSummaryDialogState extends State<SessionSummaryDialog> {
     final now = _openedAt;
     final numbers = MaterialLocalizations.of(context);
     const heading = TextStyle(
-      color: Color(0xFF53FC18),
+      color: settingsSuccessColor,
       fontSize: 12,
       fontWeight: FontWeight.w800,
     );
@@ -175,7 +175,7 @@ class _SessionSummaryDialogState extends State<SessionSummaryDialog> {
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.only(right: 14),
+          padding: settingsDialogScrollPadding,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

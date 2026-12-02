@@ -754,7 +754,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       loading: () => buildPane(
         Center(
           child: CircularProgressIndicator(
-            color: const Color(0xFF53FC18),
+            color: settingsSuccessColor,
             semanticsLabel: l.loading,
           ),
         ),
@@ -763,7 +763,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         Center(
           child: Text(
             l.chatError,
-            style: const TextStyle(color: Color(0xFFFF6B6B)),
+            style: const TextStyle(color: settingsErrorColor),
           ),
         ),
       ),
@@ -814,7 +814,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: 8,
                       children: [
-                        settingsStatus(l.chatPaused, const Color(0xFFFFB15C)),
+                        settingsStatus(l.chatPaused, settingsWarningColor),
                         if (_pausedCountMayBeIncomplete || paused.newCount > 0)
                           Text(
                             _pausedCountMayBeIncomplete
@@ -916,7 +916,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 text,
                 textAlign: TextAlign.center,
                 style: sessionPhase == ChatSessionPhase.failed
-                    ? settingsBodyStyle.copyWith(color: const Color(0xFFFF6B6B))
+                    ? settingsBodyStyle.copyWith(color: settingsErrorColor)
                     : settingsBodyStyle,
               ),
             ),
@@ -992,7 +992,7 @@ class _ChatFilterBar extends ConsumerWidget {
       child: Row(
         children: [
           const Icon(Icons.filter_list_rounded,
-              size: 16, color: Color(0xFF53FC18)),
+              size: 16, color: settingsSuccessColor),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

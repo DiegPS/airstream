@@ -115,7 +115,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
           trailing: Switch(
             value: s.ttsEnabled,
             onChanged: (v) => _saveSetting(s.copyWith(ttsEnabled: v)),
-            activeThumbColor: const Color(0xFF53FC18),
+            activeThumbColor: settingsAccentColor,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           children: [
@@ -199,7 +199,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                         child: Text(
                           model.licenseNotice!,
                           style: const TextStyle(
-                            color: Color(0xFFFFB15C),
+                            color: settingsWarningColor,
                             fontSize: 10,
                           ),
                         ),
@@ -221,10 +221,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                     ),
                     icon: const Icon(Icons.delete_outline_rounded, size: 14),
                     label: Text(l.removeTtsModel),
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFFFF6B6B),
-                      visualDensity: VisualDensity.compact,
-                    ),
+                    style: destructiveSettingsTextStyle,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -501,7 +498,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
             onChanged: (v) => unawaited(_saveSetting(
               s.copyWith(liveCaptionsEnabled: v),
             )),
-            activeThumbColor: const Color(0xFF53FC18),
+            activeThumbColor: settingsAccentColor,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           children: [
@@ -584,7 +581,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                     l.voiceCommandsTranslationNote,
                     key: const Key('voice-commands-translation-note'),
                     style: const TextStyle(
-                      color: Color(0xFFFFB15C),
+                      color: settingsWarningColor,
                       fontSize: 10,
                     ),
                   ),
@@ -593,7 +590,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
               const SizedBox(height: 8),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(10),
+                padding: settingsInsetCardPadding,
                 decoration: BoxDecoration(
                   color: const Color(0xFF222222),
                   borderRadius: BorderRadius.circular(8),
@@ -612,7 +609,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                       Text(
                         captionsState.caption,
                         style: const TextStyle(
-                          color: Color(0xFF53FC18),
+                          color: settingsAccentColor,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -624,7 +621,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                         value: progress,
                         backgroundColor: const Color(0xFF333333),
                         valueColor: const AlwaysStoppedAnimation<Color>(
-                          Color(0xFF53FC18),
+                          settingsAccentColor,
                         ),
                       ),
                     ],
@@ -650,10 +647,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                     label: Text(
                       '${l.downloadCaptionModel} (${_formatByteSize(SpeechModelCatalog.canary.package.downloadBytes)})',
                     ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF53FC18),
-                      side: const BorderSide(color: Color(0xFF53FC18)),
-                    ),
+                    style: secondarySettingsStyle(),
                   ),
                 ),
               ],

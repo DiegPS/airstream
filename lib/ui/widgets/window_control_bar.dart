@@ -67,7 +67,7 @@ class WindowControlBar extends ConsumerWidget {
               ? Icons.ads_click_outlined
               : Icons.mouse_outlined,
           active: state.clickThrough,
-          activeColor: const Color(0xFFFFB15C),
+          activeColor: settingsWarningColor,
           onTap: notifier.toggleClickThrough,
         ),
         _WindowToggleButton(

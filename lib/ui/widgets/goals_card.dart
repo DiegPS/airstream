@@ -67,11 +67,10 @@ class GoalsCard extends ConsumerWidget {
             Text(e.value['title'] as String,
                 style: const TextStyle(
                     color: Colors.white, fontWeight: FontWeight.w700)),
-            Text(_type(l, e.value['type'] as String),
-                style: const TextStyle(color: Colors.white70)),
+            Text(_type(l, e.value['type'] as String), style: settingsBodyStyle),
             const SizedBox(height: 8),
             LinearProgressIndicator(
-                color: const Color(0xFF53FC18),
+                color: settingsSuccessColor,
                 backgroundColor: const Color(0xFF262626),
                 value:
                     ((e.value['current'] as int) / (e.value['target'] as int))
@@ -80,7 +79,7 @@ class GoalsCard extends ConsumerWidget {
                 '${groupDigits(e.value['current'] as int)} / '
                 '${groupDigits(e.value['target'] as int)}',
                 key: Key('goal-${e.key}-progress'),
-                style: const TextStyle(color: Colors.white70)),
+                style: settingsBodyStyle),
             const SizedBox(height: 8),
             // Quick adjustments share one row; management actions the next.
             Row(children: [
@@ -171,15 +170,14 @@ class GoalsCard extends ConsumerWidget {
                   content: SizedBox(
                       width: 280,
                       child: SingleChildScrollView(
-                          padding: const EdgeInsets.only(right: 14),
+                          padding: settingsDialogScrollPadding,
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 settingsLabel(l.goalsName),
                                 TextField(
-                                    style: const TextStyle(
-                                        color: Colors.white, fontSize: 13),
+                                    style: settingsFieldStyle,
                                     key: const Key('goal-title'),
                                     controller: title,
                                     autofocus: true,
@@ -198,8 +196,7 @@ class GoalsCard extends ConsumerWidget {
                                         setState(() => type = v!)),
                                 settingsLabel(l.goalsTarget),
                                 TextField(
-                                    style: const TextStyle(
-                                        color: Colors.white, fontSize: 13),
+                                    style: settingsFieldStyle,
                                     key: const Key('goal-target'),
                                     controller: target,
                                     keyboardType: TextInputType.number,

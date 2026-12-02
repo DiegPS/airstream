@@ -230,7 +230,7 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                           archive.count, archive.bytes)),
                       if (archive.network)
                         Text(l.templatesInternet,
-                            style: const TextStyle(color: Color(0xFFFFB15C)))
+                            style: const TextStyle(color: settingsWarningColor))
                       else
                         Text(l.templatePlatformImages),
                       const SizedBox(height: 12),
@@ -390,7 +390,7 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
           if (!library.hasError && (library.isLoading || _loadingList))
             Text(l.loading, style: settingsHintStyle),
           if (library.hasError || _listFailed) ...[
-            settingsStatus(l.templatesFailed, const Color(0xFFFF6B6B)),
+            settingsStatus(l.templatesFailed, settingsErrorColor),
             TextButton(
               onPressed: _busy
                   ? null
@@ -446,8 +446,8 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                 child: settingsStatus(
                     _notice!,
                     _notice == l.templatesTestSent
-                        ? const Color(0xFF53FC18)
-                        : const Color(0xFFFFB15C),
+                        ? settingsSuccessColor
+                        : settingsWarningColor,
                     key: const Key('templates-notice'))),
           for (final info in _items)
             Padding(
@@ -489,7 +489,7 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                                         child: Text(e.value,
                                             style: e.key == 'delete'
                                                 ? const TextStyle(
-                                                    color: Color(0xFFFF6B6B))
+                                                    color: settingsErrorColor)
                                                 : null))
                                 ])
                       ]),
@@ -503,7 +503,7 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: settingsStatus(
-                              l.templatesInternet, const Color(0xFFFFB15C),
+                              l.templatesInternet, settingsWarningColor,
                               key: Key('template-internet-${info.id}')),
                         ),
                       for (final problem in info.problems)
@@ -514,7 +514,8 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                               'unsupportedSdk' => l.templatesUnsupportedSdk,
                               _ => l.templatesOversizedIndex
                             },
-                            style: const TextStyle(color: Color(0xFFFFB15C))),
+                            style:
+                                const TextStyle(color: settingsWarningColor)),
                       if (info.manifest.fields.isNotEmpty)
                         TemplateFields(
                             key: ValueKey('fields-${info.id}'),
@@ -529,7 +530,7 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                                       error.line?.toString() ?? '?',
                                       error.message),
                                   style: const TextStyle(
-                                      color: Color(0xFFFFB15C)))),
+                                      color: settingsWarningColor))),
                           IconButton(
                               key: Key('template-error-clear-${info.id}'),
                               tooltip: l.clear,
@@ -648,11 +649,11 @@ class _NewTemplateDialogState extends State<_NewTemplateDialog> {
         content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
-                padding: const EdgeInsets.only(right: 14),
+                padding: settingsDialogScrollPadding,
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   settingsLabel(l.templatesName),
                   TextField(
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      style: settingsFieldStyle,
                       key: const Key('template-new-name'),
                       controller: _name,
                       autofocus: true,
@@ -676,7 +677,7 @@ class _NewTemplateDialogState extends State<_NewTemplateDialog> {
                                 ? Icons.radio_button_checked
                                 : Icons.radio_button_unchecked,
                             color: _starter == starter
-                                ? const Color(0xFF53FC18)
+                                ? settingsAccentColor
                                 : Colors.white38),
                         onTap: () => setState(() => _starter = starter)),
                 ]))),
@@ -854,7 +855,7 @@ class _TemplateEditorState extends State<_TemplateEditor> {
         ]),
         if (_loading || _saving)
           const LinearProgressIndicator(
-              color: Color(0xFF53FC18), backgroundColor: Color(0xFF262626)),
+              color: settingsAccentColor, backgroundColor: Color(0xFF262626)),
         Expanded(
           child: TabBarView(children: [
             for (var i = 0; i < 3; i++)
@@ -893,10 +894,10 @@ class _TemplateEditorState extends State<_TemplateEditor> {
           settingsStatus(
               _notice!,
               _notice == l.templatesSaved
-                  ? const Color(0xFF53FC18)
+                  ? settingsSuccessColor
                   : _notice == l.templatePreviewServerOff
-                      ? const Color(0xFFFFB15C)
-                      : const Color(0xFFFF6B6B)),
+                      ? settingsWarningColor
+                      : settingsErrorColor),
         if (compact)
           Row(children: [
             Expanded(child: close),
@@ -991,7 +992,7 @@ class _AiTemplateDialogState extends State<_AiTemplateDialog> {
       content: SizedBox(
           width: 480,
           child: SingleChildScrollView(
-              padding: const EdgeInsets.only(right: 14),
+              padding: settingsDialogScrollPadding,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1000,7 +1001,7 @@ class _AiTemplateDialogState extends State<_AiTemplateDialog> {
                   const SizedBox(height: 20),
                   settingsLabel(l.templatesAiDescription),
                   TextField(
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      style: settingsFieldStyle,
                       key: const Key('templates-ai-description'),
                       controller: _description,
                       autofocus: true,
@@ -1016,7 +1017,7 @@ class _AiTemplateDialogState extends State<_AiTemplateDialog> {
                       }),
                   if (_busy)
                     const LinearProgressIndicator(
-                        color: Color(0xFF53FC18),
+                        color: settingsAccentColor,
                         backgroundColor: Color(0xFF262626)),
                   if (_notice != null)
                     Padding(
@@ -1024,8 +1025,8 @@ class _AiTemplateDialogState extends State<_AiTemplateDialog> {
                         child: settingsStatus(
                             _notice!,
                             _notice == l.templatesFailed
-                                ? const Color(0xFFFF6B6B)
-                                : const Color(0xFF53FC18))),
+                                ? settingsErrorColor
+                                : settingsSuccessColor)),
                 ],
               ))),
       actions: [

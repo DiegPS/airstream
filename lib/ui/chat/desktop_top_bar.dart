@@ -12,7 +12,7 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
 
   static const _barHeight = 38.0;
   static const inlineStatusMinWidth = 900.0;
-  static const _accent = Color(0xFF53FC18);
+  static const _accent = settingsAccentColor;
 
   final bool sidebarVisible;
   final VoidCallback onToggleSidebar;
@@ -93,7 +93,7 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
                       ? Icons.stop_circle_rounded
                       : Icons.play_arrow_rounded,
                   enabled: canToggle,
-                  accentColor: isRunning ? const Color(0xFFFF6B6B) : _accent,
+                  accentColor: isRunning ? settingsErrorColor : _accent,
                   onTap: canToggle
                       ? () {
                           // Commits a channel still being edited.
@@ -214,17 +214,17 @@ class _TitleBarCaption extends StatelessWidget {
           width: 20,
           height: 20,
           decoration: BoxDecoration(
-            color: const Color(0xFF53FC18).withValues(alpha: 0.15),
+            color: settingsAccentColor.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(5),
             border: Border.all(
-              color: const Color(0xFF53FC18).withValues(alpha: 0.4),
+              color: settingsAccentColor.withValues(alpha: 0.4),
               width: 1,
             ),
           ),
           child: const Center(
             child: Icon(
               Icons.forum_rounded,
-              color: Color(0xFF53FC18),
+              color: settingsAccentColor,
               size: 11,
             ),
           ),
@@ -400,10 +400,10 @@ class _TopBarIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final backgroundColor = active
-        ? const Color(0xFF53FC18).withValues(alpha: 0.15)
+        ? settingsAccentColor.withValues(alpha: 0.15)
         : Colors.transparent;
     final foregroundColor =
-        active ? const Color(0xFF53FC18) : const Color(0xFFAAAAAA);
+        active ? settingsAccentColor : const Color(0xFFAAAAAA);
 
     return LabeledIconControl(
       label: tooltip,
@@ -422,7 +422,7 @@ class _TopBarIconButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: active
-                    ? const Color(0xFF53FC18).withValues(alpha: 0.3)
+                    ? settingsAccentColor.withValues(alpha: 0.3)
                     : const Color(0xFF2E2E2E),
               ),
             ),

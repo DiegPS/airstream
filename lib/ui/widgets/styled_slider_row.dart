@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'settings_controls.dart';
+
 class StyledSliderRow extends StatelessWidget {
   final String label;
   final bool wrapLabel;
@@ -38,7 +40,7 @@ class StyledSliderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveAccent = accentColor ?? const Color(0xFF53FC18);
+    final effectiveAccent = accentColor ?? settingsAccentColor;
     final clampedValue = value.clamp(min, max);
     final labelText = Text(
       label,

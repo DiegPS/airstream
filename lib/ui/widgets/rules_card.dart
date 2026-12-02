@@ -114,8 +114,7 @@ class _RulesCardState extends ConsumerState<RulesCard> {
         final l = AppLocalizations.of(context)!;
         if (snapshot.hasError) {
           return Text(ruleText(l, 'loadFailed'),
-              style:
-                  settingsBodyStyle.copyWith(color: const Color(0xFFFF6B6B)));
+              style: settingsBodyStyle.copyWith(color: settingsErrorColor));
         }
         if (snapshot.connectionState != ConnectionState.done) {
           return Text(ruleText(l, 'loading'), style: settingsBodyStyle);
@@ -197,7 +196,7 @@ class _RulesCardState extends ConsumerState<RulesCard> {
                         child: Column(children: [
                           Text(l.ruleLabel('ktripped'),
                               style: settingsBodyStyle.copyWith(
-                                  color: const Color(0xFFFFB15C))),
+                                  color: settingsWarningColor)),
                           OutlinedButton(
                               key: const Key('rules-resume'),
                               style: secondarySettingsStyle(),
@@ -228,14 +227,13 @@ class _RulesCardState extends ConsumerState<RulesCard> {
                             context: context,
                             builder: (c) => AlertDialog(
                                     key: const Key('rules-recipes-dialog'),
-                                    insetPadding: const EdgeInsets.all(16),
-                                    contentPadding: const EdgeInsets.all(16),
+                                    insetPadding: settingsDialogInset,
                                     title: Text(ruleText(l, 'recipes')),
                                     content: SizedBox(
                                         width: 580,
                                         child: SingleChildScrollView(
-                                            padding: const EdgeInsets.only(
-                                                right: 14),
+                                            padding:
+                                                settingsDialogScrollPadding,
                                             child: Column(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
@@ -400,7 +398,7 @@ class _RulesCardState extends ConsumerState<RulesCard> {
                                                 style: v == 'delete'
                                                     ? const TextStyle(
                                                         color:
-                                                            Color(0xFFFF6B6B))
+                                                            settingsErrorColor)
                                                     : null))
                                     ])
                           ]),
@@ -415,7 +413,7 @@ class _RulesCardState extends ConsumerState<RulesCard> {
                           ])
                             Text(ruleText(l, warning),
                                 style: settingsHintStyle.copyWith(
-                                    color: const Color(0xFFFFB15C))),
+                                    color: settingsWarningColor)),
                         ]));
               }),
           ]),
