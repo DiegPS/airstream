@@ -885,6 +885,7 @@
   "alertSoundFanfare": "Fanfare",
   "alertSoundCustom": "Custom file",
   "alertSoundChoose": "Choose…",
+  "alertSoundChooseFailed": "Could not open the audio file picker. Try again.",
   "alertSoundNoFile": "No file chosen",
   "alertSoundInvalid": "Use a WAV, MP3 or OGG file of up to 5 MB.",
   "alertSoundVolume": "Alert sound volume",

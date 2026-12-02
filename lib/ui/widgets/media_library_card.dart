@@ -271,6 +271,7 @@ class _MediaLibraryCardState extends ConsumerState<MediaLibraryCard> {
         await playback?.dispose();
       } catch (_) {
         AppLogger.warning('Could not close the media audio preview');
+        if (mounted) showLiveMessage(context, l.mediaPreviewCloseFailed);
       }
     }
   }

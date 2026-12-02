@@ -2272,6 +2272,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertSoundChoose => 'Choose…';
 
   @override
+  String get alertSoundChooseFailed =>
+      'Could not open the audio file picker. Try again.';
+
+  @override
   String get alertSoundNoFile => 'No file chosen';
 
   @override

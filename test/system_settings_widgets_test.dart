@@ -127,6 +127,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(playback.stopped, isTrue);
 
+      playback.failStop = true;
+      await tester.tap(find.byKey(const Key('media-preview-$_target')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(close));
+      await tester.pumpAndSettle();
+      expect(find.text(l.mediaPreviewCloseFailed), findsOneWidget);
+
       await tester.tap(find.byKey(const Key('media-rename-$_target')));
       await tester.pumpAndSettle();
       final field = find.byKey(const Key('media-rename-name'));
@@ -185,6 +192,7 @@ class _PreviewLibrary extends MediaLibrary {
 class _PreviewAudio extends NativeAudioPlaybackService {
   Completer<void>? _playback;
   bool stopped = false;
+  bool failStop = false;
 
   @override
   bool get isPlaying => _playback != null;
@@ -203,5 +211,6 @@ class _PreviewAudio extends NativeAudioPlaybackService {
   Future<void> stop() async {
     stopped = true;
     _playback?.complete();
+    if (failStop) throw StateError('Audio could not stop');
   }
 }

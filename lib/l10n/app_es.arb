@@ -663,6 +663,7 @@
   "alertSoundFanfare": "Fanfarria",
   "alertSoundCustom": "Archivo propio",
   "alertSoundChoose": "Elegir…",
+  "alertSoundChooseFailed": "No se pudo abrir el selector de archivos de audio. Inténtalo de nuevo.",
   "alertSoundNoFile": "Ningún archivo elegido",
   "alertSoundInvalid": "Usa un archivo WAV, MP3 u OGG de hasta 5 MB.",
   "alertSoundVolume": "Volumen de los sonidos de alerta",

@@ -2794,6 +2794,38 @@ void main() {
             {'from': 1},
             {'from': 2},
           ]);
+
+          final tier = find.ancestor(
+            of: second,
+            matching: find.byWidgetPredicate(
+                (widget) => widget.runtimeType.toString() == '_AlertTierRow'),
+          );
+          final sound = find
+              .descendant(
+                  of: tier, matching: find.byType(DropdownButton<String>))
+              .first;
+          await tester.ensureVisible(sound);
+          await tester.tap(sound);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(l.alertSoundCustom).last);
+          await tester.pumpAndSettle();
+          const selector = MethodChannel('plugins.flutter.io/file_selector');
+          final messenger = tester.binding.defaultBinaryMessenger;
+          messenger.setMockMethodCallHandler(selector, (_) async {
+            throw PlatformException(code: 'picker-unavailable');
+          });
+          addTearDown(() => messenger.setMockMethodCallHandler(selector, null));
+          final choose = find.descendant(
+              of: tier,
+              matching: find.widgetWithText(TextButton, l.alertSoundChoose));
+          await tester.ensureVisible(choose);
+          await tester.tap(choose);
+          await tester.pumpAndSettle();
+          expect(find.text(l.alertSoundChooseFailed), findsOneWidget);
+          expect(settings.state.alertTypeOptions['superchat']!['tiers'], [
+            {'from': 1},
+            {'from': 2, 'sound': 'custom'},
+          ]);
           expect(tester.takeException(), isNull);
         }
         expect(tester.takeException(), isNull);

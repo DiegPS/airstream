@@ -740,8 +740,14 @@ class _TemplateEditorState extends State<_TemplateEditor> {
 
   Future<void> _save() async {
     if (_loading || _saving) return;
-    setState(() => _saving = true);
     final l = AppLocalizations.of(context)!;
+    if (!_dirty) {
+      if (_notice == l.templatesSaved) {
+        setState(() => _notice = null);
+      }
+      return;
+    }
+    setState(() => _saving = true);
     try {
       for (var i = 0; i < 3; i++) {
         if (!_blocked[i] && _controllers[i].text != (_original[i] ?? '')) {

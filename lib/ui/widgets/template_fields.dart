@@ -25,6 +25,7 @@ class _TemplateFieldsState extends ConsumerState<TemplateFields> {
   Timer? _timer;
   Future<void> _writing = Future.value();
   bool _failed = false;
+  bool _loadFailed = false;
   bool _resetting = false;
   @override
   void initState() {
@@ -62,13 +63,16 @@ class _TemplateFieldsState extends ConsumerState<TemplateFields> {
       if (!mounted) return;
       values = await widget.library.editorValues(info);
     } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted && identical(info, widget.info) && writing == _writing) {
+        setState(() => _loadFailed = true);
+      }
       return;
     }
     if (!mounted || !identical(info, widget.info) || writing != _writing) {
       return;
     }
     setState(() {
+      _loadFailed = false;
       for (final entry in values.entries) {
         final key = entry.key;
         if (!reset && (_focus[key]?.hasFocus ?? false) ||
@@ -305,7 +309,10 @@ class _TemplateFieldsState extends ConsumerState<TemplateFields> {
               if (valid) {
                 _change(f, n);
               } else {
-                setState(() => _invalid.add(f.key));
+                setState(() {
+                  _invalid.add(f.key);
+                  _pending.remove(f.key);
+                });
               }
               return;
             }
@@ -314,7 +321,10 @@ class _TemplateFieldsState extends ConsumerState<TemplateFields> {
               final valid =
                   RegExp(r'^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$').hasMatch(text);
               if (!valid) {
-                setState(() => _invalid.add(f.key));
+                setState(() {
+                  _invalid.add(f.key);
+                  _pending.remove(f.key);
+                });
                 return;
               }
               _change(
@@ -348,7 +358,7 @@ class _TemplateFieldsState extends ConsumerState<TemplateFields> {
                     Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: _field(f)),
-                  if (_failed)
+                  if (_failed || _loadFailed)
                     settingsStatus(l.templatesFailed, const Color(0xFFFF6B6B)),
                   OutlinedButton(
                       key: Key('template-fields-reset-${widget.info.id}'),

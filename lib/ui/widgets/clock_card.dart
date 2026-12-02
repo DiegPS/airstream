@@ -123,8 +123,9 @@ class _ClockCardState extends ConsumerState<ClockCard> {
           (mode) async {
             if (mode == clock.mode) return;
             final before = ref.read(settingsProvider).clock;
-            if (before.expire(DateTime.now().millisecondsSinceEpoch).phase ==
-                    ClockPhase.running &&
+            final phase =
+                before.expire(DateTime.now().millisecondsSinceEpoch).phase;
+            if ((phase == ClockPhase.running || phase == ClockPhase.paused) &&
                 !await confirmLiveAction(context,
                     title: l.clockModeChangeConfirm,
                     action: l.clockModeChange,

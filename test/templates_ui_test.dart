@@ -44,8 +44,10 @@ class _Templates extends TemplateLibrary {
   _Templates({this.items = const []}) : super(Directory('.'));
   final List<TemplateInfo> items;
   bool failListing = false;
+  bool failReadingValues = false;
   Map<String, Object?> values = {};
   String html = '<p>Saved</p>';
+  final fileWrites = <String>[];
   @override
   Future<List<TemplateInfo>> list() async {
     if (failListing) throw StateError('Cannot list templates');
@@ -53,8 +55,11 @@ class _Templates extends TemplateLibrary {
   }
 
   @override
-  Future<Map<String, Object?>> editorValues(TemplateInfo info) async =>
-      info.manifest.values(values);
+  Future<Map<String, Object?>> editorValues(TemplateInfo info) async {
+    if (failReadingValues) throw StateError('Cannot read template fields');
+    return info.manifest.values(values);
+  }
+
   @override
   Future<Map<String, Object?>> resolvedValues(String id) => editorValues(_info);
   @override
@@ -65,8 +70,10 @@ class _Templates extends TemplateLibrary {
       name == 'index.html' ? html : null;
   @override
   Future<void> writeTemplateFile(
-          String id, String name, String contents) async =>
-      html = contents;
+      String id, String name, String contents) async {
+    fileWrites.add(name);
+    if (name == 'index.html') html = contents;
+  }
 }
 
 class _Media extends MediaLibrary {
@@ -109,6 +116,41 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openEditor(WidgetTester tester) async {
+    final menu = find.byKey(const Key('template-menu-test'));
+    await tester.ensureVisible(menu);
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('template-edit-test')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Editor reports success only after writing a changed file',
+      (tester) async {
+    final templates = _Templates(items: [_info]);
+    await mount(tester, const TemplatesCard(), templates: templates);
+    await openEditor(tester);
+    final l = lookupAppLocalizations(const Locale('es'));
+    final save = find.byKey(const Key('template-editor-save'));
+
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(templates.fileWrites, isEmpty);
+    expect(find.text(l.templatesSaved), findsNothing);
+
+    await tester.enterText(
+        find.byKey(const Key('template-editor-html')), '<p>Changed</p>');
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(templates.fileWrites, ['index.html']);
+    expect(find.text(l.templatesSaved), findsOneWidget);
+
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(templates.fileWrites, ['index.html']);
+    expect(find.text(l.templatesSaved), findsNothing);
+  });
+
   testWidgets('Spanish editor handles Escape without discarding edits silently',
       (tester) async {
     final templates = _Templates(items: [_info]);
@@ -123,12 +165,7 @@ void main() {
     final preview = find.byKey(const Key('template-preview-test'));
     expect(tester.widget<TextButton>(preview).onPressed, isNull);
     expect(find.byTooltip(l.templatePreviewServerOff), findsOneWidget);
-    final menu = find.byKey(const Key('template-menu-test'));
-    await tester.ensureVisible(menu);
-    await tester.tap(menu);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('template-edit-test')));
-    await tester.pumpAndSettle();
+    await openEditor(tester);
     expect(
       tester
           .widget<OutlinedButton>(
@@ -201,6 +238,7 @@ void main() {
     await tester.tap(find.byKey(const Key('template-fields-test')));
     await tester.pumpAndSettle();
     final field = find.byKey(const Key('template-field-test-count'));
+    await tester.enterText(field, '50');
     await tester.enterText(field, '501');
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.textContaining('entre 0 y 500'), findsOneWidget);
@@ -211,6 +249,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(templates.values['count'], 12.5);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Template field load error clears after a successful reload',
+      (tester) async {
+    final templates = _Templates()..failReadingValues = true;
+    await mount(tester, TemplateFields(library: templates, info: _info),
+        templates: templates);
+    await tester.tap(find.byKey(const Key('template-fields-test')));
+    await tester.pumpAndSettle();
+    final l = lookupAppLocalizations(const Locale('es'));
+    final error = find.text(l.templatesFailed);
+    expect(error, findsOneWidget);
+
+    templates
+      ..failReadingValues = false
+      ..values = {'count': 35};
+    final field = find.byKey(const Key('template-field-test-count'));
+    await tester.showKeyboard(field);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, '35');
+    expect(error, findsNothing);
   });
 
   testWidgets('Spanish media deletion supports cancel and confirms just once',

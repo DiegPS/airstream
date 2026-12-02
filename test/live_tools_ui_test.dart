@@ -57,6 +57,29 @@ void main() {
     expect(find.text(l.clockResetConfirm), findsNothing);
     expect(settings.current.clock.phase, ClockPhase.paused);
 
+    Future<void> chooseStopwatch() async {
+      final mode = find.byType(DropdownButton<ClockMode>);
+      await tester.ensureVisible(mode);
+      await tester.tap(mode);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.clockStopwatch).last);
+      await tester.pumpAndSettle();
+    }
+
+    await chooseStopwatch();
+    final changeMode = find.byKey(const Key('clock-mode-confirm'));
+    expect(changeMode.hitTestable(), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(settings.current.clock.mode, ClockMode.countdown);
+    expect(settings.current.clock.phase, ClockPhase.paused);
+    expect(settings.current.clock.valueMs, 120000);
+    await chooseStopwatch();
+    await tester.tap(changeMode);
+    await tester.pumpAndSettle();
+    expect(settings.current.clock.mode, ClockMode.stopwatch);
+    expect(settings.current.clock.phase, ClockPhase.idle);
+
     await show(const SubathonCard());
     final addTime = find.byKey(const Key('subathon-add-5'));
     expect(tester.widget<OutlinedButton>(addTime).onPressed, isNull);

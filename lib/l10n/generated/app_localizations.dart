@@ -3987,6 +3987,12 @@ abstract class AppLocalizations {
   /// **'Choose…'**
   String get alertSoundChoose;
 
+  /// No description provided for @alertSoundChooseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the audio file picker. Try again.'**
+  String get alertSoundChooseFailed;
+
   /// No description provided for @alertSoundNoFile.
   ///
   /// In en, this message translates to:

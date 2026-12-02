@@ -129,7 +129,7 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
   }
 
   Future<void> _save() async {
-    if (!_validateNow()) return;
+    if (saving || !_validateNow()) return;
     setState(() {
       saving = true;
       notice = null;
@@ -297,9 +297,13 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
           value: value == true,
           onChanged: (v) => change(() => update(v)));
     } else {
+      final numeric = field?.numeric == true;
+      num? parseNumber(String text) => num.tryParse(
+          l.localeName.startsWith('es') ? text.replaceAll(',', '.') : text);
       final c = controllers.putIfAbsent(
           path, () => TextEditingController(text: '$value'));
-      if (c.text != '$value') {
+      if (c.text != '$value' &&
+          !(numeric && value is num && parseNumber(c.text) == value)) {
         c.value = TextEditingValue(
             text: '$value',
             selection: TextSelection.collapsed(offset: '$value'.length));
@@ -313,14 +317,14 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
             maxLines: multiline ? 3 : 1,
             textInputAction:
                 multiline ? TextInputAction.newline : TextInputAction.next,
-            keyboardType: field?.numeric == true
+            keyboardType: numeric
                 ? const TextInputType.numberWithOptions(
                     signed: true, decimal: true)
                 : multiline
                     ? TextInputType.multiline
                     : TextInputType.text,
             onChanged: (v) {
-              final number = field?.numeric == true ? num.tryParse(v) : null;
+              final number = numeric ? parseNumber(v) : null;
               change(
                   () => update(number != null && number.isFinite ? number : v),
                   typing: true);

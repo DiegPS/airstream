@@ -256,14 +256,21 @@ class _AlertTierRowState extends State<_AlertTierRow> {
             )),
             TextButton(
               onPressed: () async {
-                final picked = await openFile(acceptedTypeGroups: const [
-                  XTypeGroup(label: 'Audio', extensions: ['wav', 'mp3', 'ogg']),
-                ]);
-                if (!mounted || picked == null) return;
-                final valid = picked.path.length <= 1024 &&
-                    AlertSounds.customFile(picked.path) != null;
-                setState(() => _invalidSound = !valid);
-                if (valid) widget.onChanged({'soundPath': picked.path});
+                try {
+                  final picked = await openFile(acceptedTypeGroups: const [
+                    XTypeGroup(
+                        label: 'Audio', extensions: ['wav', 'mp3', 'ogg']),
+                  ]);
+                  if (!mounted || picked == null) return;
+                  final valid = picked.path.length <= 1024 &&
+                      AlertSounds.customFile(picked.path) != null;
+                  setState(() => _invalidSound = !valid);
+                  if (valid) widget.onChanged({'soundPath': picked.path});
+                } catch (_) {
+                  if (context.mounted) {
+                    showLiveMessage(context, l.alertSoundChooseFailed);
+                  }
+                }
               },
               child: Text(l.alertSoundChoose),
             ),

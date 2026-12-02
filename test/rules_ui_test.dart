@@ -27,9 +27,11 @@ class MemoryRulesSettings extends SettingsNotifier {
   }
   bool failNextWrite = false;
   Completer<void>? pendingWrite;
+  int writes = 0;
 
   @override
   Future<void> update(SettingsModel next) async {
+    writes++;
     state = next;
     await pendingWrite?.future;
     if (failNextWrite) {
@@ -284,6 +286,33 @@ void main() {
     await t.pumpAndSettle();
     expect(settings.state.rules.length, 1);
   });
+  rulesTest('rule editor ignores repeat submissions during a pending save',
+      (t) async {
+    await mount(t);
+    await t.tap(find.byKey(const Key('rules-recipes')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('recipe-add-1')));
+    await t.pumpAndSettle();
+    final scene = find.byKey(const Key('rule-action-0-scene'));
+    await visible(t, scene);
+    await t.enterText(scene, 'Welcome');
+    await t.pump();
+
+    final save = find.byKey(const Key('rule-save'));
+    final submit = t.widget<ElevatedButton>(save).onPressed!;
+    final writesBefore = settings.writes;
+    final pending = settings.pendingWrite = Completer<void>();
+    submit();
+    submit();
+    await t.pump();
+    expect(t.widget<ElevatedButton>(save).onPressed, isNull);
+
+    pending.complete();
+    await t.pumpAndSettle();
+    expect(settings.writes - writesBefore, 1);
+    expect(settings.state.rules.single['actions'].first['scene'], 'Welcome');
+  });
+
   for (final (language, error) in [
     ('en', 'Could not save the rule. Try again.'),
     ('es', 'No se pudo guardar la regla. Inténtalo de nuevo.'),
@@ -447,6 +476,26 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
     expect(find.widgetWithText(OutlinedButton, 'Descartar'), findsOneWidget);
+  });
+
+  rulesTest('Spanish rule fields preserve and save a decimal comma', (t) async {
+    await mount(t, language: 'es');
+    await t.tap(find.byKey(const Key('rules-recipes')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('recipe-add-3')));
+    await t.pumpAndSettle();
+    final amount = find.byKey(const Key('rule-trigger-minAmount'));
+    await visible(t, amount);
+    await t.enterText(amount, '12,');
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(amount).controller!.text, '12,');
+    await t.enterText(amount, '12,5');
+    await t.pumpAndSettle();
+    final save = find.byKey(const Key('rule-save'));
+    expect(t.widget<ElevatedButton>(save).onPressed, isNotNull);
+    await t.tap(save);
+    await t.pumpAndSettle();
+    expect(settings.state.rules.single['trigger']['minAmount'], 12.5);
   });
 
   for (final language in ['en', 'es']) {
