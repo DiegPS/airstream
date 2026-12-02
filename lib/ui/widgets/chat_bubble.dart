@@ -28,9 +28,14 @@ const chatFirstMessageColor = Color(0xFF2F7DE1);
 const chatTextHyphens = Hyphens.hidden;
 
 class ChatBubble extends ConsumerWidget {
-  const ChatBubble({super.key, required this.message});
+  const ChatBubble({
+    super.key,
+    required this.message,
+    this.keyboardSelected = false,
+  });
 
   final ChatMessage message;
+  final bool keyboardSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -104,6 +109,8 @@ class ChatBubble extends ConsumerWidget {
       builder: (context, constraints) {
         final maxBubbleWidth =
             constraints.maxWidth * s.chatMaxMessageWidth.clamp(0.4, 1);
+        final narrow = maxBubbleWidth < 140;
+        final avatarGap = SizedBox(width: narrow ? 6 : 14);
 
         return Padding(
           padding: EdgeInsets.symmetric(vertical: s.messageGap / 2),
@@ -129,8 +136,8 @@ class ChatBubble extends ConsumerWidget {
                     children: [
                       Padding(
                         padding: s.showBubble
-                            ? const EdgeInsets.symmetric(
-                                horizontal: 18,
+                            ? EdgeInsets.symmetric(
+                                horizontal: narrow ? 6 : 18,
                                 vertical: 12,
                               )
                             : const EdgeInsets.symmetric(vertical: 4),
@@ -148,7 +155,7 @@ class ChatBubble extends ConsumerWidget {
                                 color: message.author.color,
                                 showPlatformBadge: showPlatformBadge,
                               ),
-                              const SizedBox(width: 14),
+                              avatarGap,
                             ],
                             Flexible(
                               child: Column(
@@ -263,7 +270,7 @@ class ChatBubble extends ConsumerWidget {
                             ),
                             if (s.showAvatars &&
                                 s.chatTextAlign == 'right') ...[
-                              const SizedBox(width: 14),
+                              avatarGap,
                               AuthorAvatar(
                                 name: message.author.name,
                                 platform: message.platform,
@@ -284,6 +291,21 @@ class ChatBubble extends ConsumerWidget {
                           child: Container(
                             height: 4,
                             color: superChatAccentColor,
+                          ),
+                        ),
+                      if (keyboardSelected)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius:
+                                    BorderRadius.circular(s.borderRadius),
+                                border: Border.all(
+                                  color: const Color(0xFF53FC18),
+                                  width: 2,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -488,6 +510,7 @@ class _AuthorRow extends StatelessWidget {
           ),
         _OutlinedText(
           message.author.name,
+          maxLines: 1,
           textAlign: textAlign,
           style: ChatBubble._chatTextStyle(
             fontFamily: fontFamily,
@@ -672,6 +695,8 @@ class _LabelBadge extends StatelessWidget {
       ),
       child: Text(
         text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: foregroundColor,
           fontSize: 9,
@@ -708,18 +733,22 @@ class _CustomImageBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChatNetworkImage(
-      imageUrl: imageUrl,
-      cacheKey: ChatImageCache.key(
-        kind: 'badge',
-        identity: imageUrl,
-        url: imageUrl,
+    return Semantics(
+      label: label,
+      image: true,
+      child: ChatNetworkImage(
+        imageUrl: imageUrl,
+        cacheKey: ChatImageCache.key(
+          kind: 'badge',
+          identity: imageUrl,
+          url: imageUrl,
+        ),
+        width: 16,
+        height: 16,
+        fit: BoxFit.contain,
+        errorWidget: const Icon(Icons.verified_outlined,
+            size: 14, color: Colors.white54),
       ),
-      width: 16,
-      height: 16,
-      fit: BoxFit.contain,
-      errorWidget: Icon(Icons.verified_outlined,
-          size: 14, color: Colors.white54, semanticLabel: label),
     );
   }
 }
@@ -888,12 +917,14 @@ class _OutlinedText extends StatelessWidget {
     required this.style,
     required this.strokeStyle,
     required this.textAlign,
+    this.maxLines,
   });
 
   final String text;
   final TextStyle style;
   final TextStyle? strokeStyle;
   final TextAlign textAlign;
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -902,16 +933,22 @@ class _OutlinedText extends StatelessWidget {
       textAlign: textAlign,
       style: style,
       hyphens: chatTextHyphens,
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
     );
     if (strokeStyle == null) return fill;
 
     return Stack(
       children: [
-        Text(
-          text,
-          textAlign: textAlign,
-          style: strokeStyle,
-          hyphens: chatTextHyphens,
+        ExcludeSemantics(
+          child: Text(
+            text,
+            textAlign: textAlign,
+            style: strokeStyle,
+            hyphens: chatTextHyphens,
+            maxLines: maxLines,
+            overflow: maxLines == null ? null : TextOverflow.ellipsis,
+          ),
         ),
         fill,
       ],

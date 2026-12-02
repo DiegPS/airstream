@@ -404,6 +404,18 @@ abstract class AppLocalizations {
   /// **'Audience unavailable'**
   String get youtubeAudienceUnavailable;
 
+  /// No description provided for @youtubeAudienceLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading viewer count…'**
+  String get youtubeAudienceLoading;
+
+  /// No description provided for @youtubeAudienceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load viewer count'**
+  String get youtubeAudienceFailed;
+
   /// No description provided for @twitchChannel.
   ///
   /// In en, this message translates to:
@@ -2181,6 +2193,12 @@ abstract class AppLocalizations {
   /// **'Raid'**
   String get chatEventRaid;
 
+  /// No description provided for @chatEventDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss chat event'**
+  String get chatEventDismiss;
+
   /// No description provided for @chatEventUnraid.
   ///
   /// In en, this message translates to:
@@ -2906,6 +2924,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy message'**
   String get messageCopy;
+
+  /// No description provided for @chatMessageKeyboardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the up and down arrow keys to select a message. Press Enter or Shift+F10 for message actions.'**
+  String get chatMessageKeyboardHint;
 
   /// No description provided for @messageCopied.
   ///

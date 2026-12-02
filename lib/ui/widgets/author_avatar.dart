@@ -35,21 +35,26 @@ class AuthorAvatar extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(color: const Color(0x33FFFFFF), width: 2),
           ),
-          child: ClipOval(
-            child: url != null && url!.isNotEmpty
-                ? ChatNetworkImage(
-                    imageUrl: url!,
-                    cacheKey: ChatImageCache.key(
-                      kind: 'avatar',
-                      identity: '${platform.name}:$channelId',
-                      url: url!,
-                    ),
-                    width: 44,
-                    height: 44,
-                    fit: BoxFit.cover,
-                    placeholder: _initials(backgroundColor),
-                  )
-                : _initials(backgroundColor),
+          child: Semantics(
+            image: true,
+            label: name,
+            excludeSemantics: true,
+            child: ClipOval(
+              child: url != null && url!.isNotEmpty
+                  ? ChatNetworkImage(
+                      imageUrl: url!,
+                      cacheKey: ChatImageCache.key(
+                        kind: 'avatar',
+                        identity: '${platform.name}:$channelId',
+                        url: url!,
+                      ),
+                      width: 44,
+                      height: 44,
+                      fit: BoxFit.cover,
+                      placeholder: _initials(backgroundColor),
+                    )
+                  : _initials(backgroundColor),
+            ),
           ),
         ),
         if (showPlatformBadge)
@@ -85,6 +90,8 @@ class AuthorAvatar extends StatelessWidget {
       child: Center(
         child: Text(
           initials,
+          maxLines: 1,
+          overflow: TextOverflow.clip,
           style: const TextStyle(
             color: Colors.white,
             fontSize: 12,

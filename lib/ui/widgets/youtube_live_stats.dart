@@ -1,6 +1,8 @@
 import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/models/chat_message.dart';
 import 'package:airstream/models/youtube_live_metadata.dart';
+import 'package:airstream/ui/widgets/settings_controls.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class YoutubeLiveStats extends StatelessWidget {
@@ -8,20 +10,37 @@ class YoutubeLiveStats extends StatelessWidget {
     super.key,
     required this.summary,
     this.compact = false,
+    this.loading = false,
+    this.failed = false,
   });
 
   final YoutubeLiveMetadataSummary summary;
   final bool compact;
+  final bool loading;
+  final bool failed;
 
   @override
   Widget build(BuildContext context) {
-    final total = summary.totalViewerCount;
-    if (total == null) return const SizedBox.shrink();
-
+    final total = loading || failed ? null : summary.totalViewerCount;
     final l = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final number = NumberFormat.decimalPattern(locale);
+    final status = failed
+        ? l.youtubeAudienceFailed
+        : loading
+            ? l.youtubeAudienceLoading
+            : l.youtubeAudienceUnavailable;
+    final style = settingsItemTitleStyle.copyWith(
+      color: failed
+          ? const Color(0xFFFF6B6B)
+          : loading
+              ? const Color(0xFFFFB15C)
+              : Colors.white,
+    );
+    final tooltip = total == null ? status : _tooltip(l, number);
     if (compact) {
       return Tooltip(
-        message: _tooltip(l, context),
+        message: tooltip,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -33,20 +52,22 @@ class YoutubeLiveStats extends StatelessWidget {
             ),
             const SizedBox(width: 3),
             Text(
-              compactViewerCount(context, total),
+              total != null
+                  ? compactViewerCount(context, total)
+                  : failed
+                      ? '!'
+                      : loading
+                          ? '…'
+                          : '—',
               key: const Key('youtube-total-viewers'),
-              style: const TextStyle(
-                color: Color(0xFFCCCCCC),
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
-              ),
+              style: style.copyWith(fontSize: 9),
             ),
           ],
         ),
       );
     }
 
-    final streams = summary.streams.toList(growable: false);
+    final displayCount = NumberFormat.compact(locale: locale).format;
     return Container(
       key: const Key('youtube-live-stats'),
       width: double.infinity,
@@ -77,20 +98,22 @@ class YoutubeLiveStats extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                _totalText(l, context, total),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Tooltip(
+                  message: tooltip,
+                  child: Text(
+                    total == null ? status : _totalText(l, displayCount(total)),
+                    style: style.copyWith(fontSize: 11),
+                    textAlign: TextAlign.end,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          for (var index = 0; index < streams.length; index++) ...[
-            if (index > 0) const SizedBox(height: 7),
-            _streamRow(context, l, streams[index]),
+          for (final stream in summary.streams) ...[
+            const SizedBox(height: 7),
+            _streamRow(l, stream, number, displayCount, status),
           ],
         ],
       ),
@@ -98,49 +121,51 @@ class YoutubeLiveStats extends StatelessWidget {
   }
 
   Widget _streamRow(
-    BuildContext context,
     AppLocalizations l,
     YoutubeLiveMetadata metadata,
+    NumberFormat number,
+    String Function(int) displayCount,
+    String status,
   ) {
     final label = switch (metadata.streamOrientation) {
       YoutubeStreamOrientation.horizontal => l.youtubeHorizontal,
       YoutubeStreamOrientation.vertical => l.youtubeVertical,
       null => 'YouTube',
     };
-    final count = metadata.viewerCount;
+    final count = loading || failed ? null : metadata.viewerCount;
     return Row(
       children: [
-        Container(
-          constraints: const BoxConstraints(minWidth: 66),
-          child: Text(
-            label,
-            style: const TextStyle(color: Colors.white54, fontSize: 10),
-          ),
-        ),
         Expanded(
-          child: Text(
-            metadata.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white70, fontSize: 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: settingsHintStyle),
+              if (metadata.title.isNotEmpty)
+                Text(
+                  metadata.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: settingsBodyStyle,
+                ),
+            ],
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          count == null ? '—' : _formatNumber(context, count),
-          key: Key(
-              'youtube-viewers-${metadata.streamOrientation?.name ?? 'primary'}'),
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
+        Tooltip(
+          message:
+              count == null ? status : l.youtubeViewers(number.format(count)),
+          child: Text(
+            count == null ? '—' : displayCount(count),
+            key: Key(
+                'youtube-viewers-${metadata.streamOrientation?.name ?? 'primary'}'),
+            style: settingsItemTitleStyle,
           ),
         ),
       ],
     );
   }
 
-  String _tooltip(AppLocalizations l, BuildContext context) {
+  String _tooltip(AppLocalizations l, NumberFormat number) {
     final lines = summary.streams.map((metadata) {
       final label = switch (metadata.streamOrientation) {
         YoutubeStreamOrientation.horizontal => l.youtubeHorizontal,
@@ -150,42 +175,32 @@ class YoutubeLiveStats extends StatelessWidget {
       final count = metadata.viewerCount;
       final audience = count == null
           ? l.youtubeAudienceUnavailable
-          : l.youtubeViewers(_formatNumber(context, count));
+          : l.youtubeViewers(number.format(count));
       final title = metadata.title.trim();
       return title.isEmpty ? '$label: $audience' : '$label: $audience\n$title';
     }).toList(growable: true);
     final total = summary.totalViewerCount;
     if (lines.length > 1 && total != null) {
-      lines.add(_totalText(l, context, total));
+      lines.add(_totalText(l, number.format(total)));
     }
     return lines.join('\n');
   }
 
   /// A sum that misses a stream without data is not the total audience.
-  String _totalText(AppLocalizations l, BuildContext context, int total) {
-    final count = _formatNumber(context, total);
+  String _totalText(AppLocalizations l, String count) {
     return summary.streams.any((metadata) => metadata.viewerCount == null)
         ? l.youtubeTotalViewersPartial(count)
         : l.youtubeTotalViewers(count);
-  }
-
-  static String _formatNumber(BuildContext context, int value) {
-    final separator =
-        Localizations.localeOf(context).languageCode == 'es' ? '.' : ',';
-    final digits = value.toString();
-    final result = StringBuffer();
-    for (var index = 0; index < digits.length; index++) {
-      if (index > 0 && (digits.length - index) % 3 == 0) {
-        result.write(separator);
-      }
-      result.write(digits[index]);
-    }
-    return result.toString();
   }
 }
 
 String compactViewerCount(BuildContext context, int value) {
   if (value < 1000) return value.toString();
+  if (value >= 1000000000) {
+    return NumberFormat.compact(
+      locale: Localizations.localeOf(context).toLanguageTag(),
+    ).format(value);
+  }
   final divisor = value >= 1000000 ? 1000000 : 1000;
   final suffix = value >= 1000000 ? 'M' : 'K';
   final scaled = value / divisor;

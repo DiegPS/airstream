@@ -177,6 +177,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get youtubeAudienceUnavailable => 'Audiencia no disponible';
 
   @override
+  String get youtubeAudienceLoading => 'Cargando el número de espectadores…';
+
+  @override
+  String get youtubeAudienceFailed =>
+      'No se pudo cargar el número de espectadores';
+
+  @override
   String get twitchChannel => 'Canal de Twitch';
 
   @override
@@ -1171,6 +1178,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatEventRaid => 'Raid';
 
   @override
+  String get chatEventDismiss => 'Cerrar aviso del chat';
+
+  @override
   String get chatEventUnraid => 'Raid finalizado';
 
   @override
@@ -1588,6 +1598,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get messageCopy => 'Copiar mensaje';
+
+  @override
+  String get chatMessageKeyboardHint =>
+      'Usa las flechas arriba y abajo para seleccionar un mensaje. Pulsa Intro o Mayús+F10 para ver sus acciones.';
 
   @override
   String get messageCopied => 'Mensaje copiado';

@@ -8,6 +8,7 @@ import 'package:airstream/settings/settings_model.dart';
 import 'package:airstream/ui/widgets/chat_bubble.dart' show chatTextHyphens;
 import 'package:airstream/ui/widgets/chat_network_image.dart';
 import 'package:airstream/ui/widgets/platform_badge.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The event the banner shows: the latest one of an enabled kind. An event of
@@ -212,6 +213,13 @@ class _TransientChatProviderEventBannerState
     if (_pending.isNotEmpty) _display(_pending.removeAt(0));
   }
 
+  void _dismiss() {
+    setState(() {
+      _hideTimer?.cancel();
+      _advance();
+    });
+  }
+
   static String? _eventKey(ChatProviderEvent? event) => event == null
       ? null
       : '${event.platform.name}:${event.kind.name}:${event.id}';
@@ -229,24 +237,49 @@ class _TransientChatProviderEventBannerState
         duration: const Duration(milliseconds: 180),
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeInCubic,
+        layoutBuilder: (current, previous) => Stack(
+          alignment: Alignment.center,
+          children: [
+            for (final child in [...previous, if (current != null) current])
+              IgnorePointer(
+                key: child.key,
+                ignoring: child != current,
+                child: ExcludeFocus(
+                  excluding: child != current,
+                  child: ExcludeSemantics(
+                    excluding: child != current,
+                    child: child,
+                  ),
+                ),
+              ),
+          ],
+        ),
         child: _visibleEvent == null
             ? const SizedBox.shrink(key: ValueKey('provider-event-hidden'))
             : ChatProviderEventBanner(
                 key: ValueKey(_eventKey(_visibleEvent)),
                 event: _visibleEvent!,
+                onDismiss: _dismiss,
               ),
       );
 }
 
 class ChatProviderEventBanner extends StatelessWidget {
-  const ChatProviderEventBanner({super.key, required this.event});
+  const ChatProviderEventBanner({
+    super.key,
+    required this.event,
+    this.onDismiss,
+  });
 
   final ChatProviderEvent event;
+  final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final detail = _detail(l);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final label = _label(l);
+    final detail = _detail(l, locale);
     final imageUrl = event.data['imageUrl']?.toString() ?? '';
 
     return ConstrainedBox(
@@ -296,33 +329,50 @@ class ChatProviderEventBanner extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Flexible(
-                child: Text.rich(
-                  hyphens: chatTextHyphens,
-                  TextSpan(
-                    children: [
+                child: Tooltip(
+                  message: detail.isEmpty ? label : '$label · $detail',
+                  excludeFromSemantics: true,
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text.rich(
+                      hyphens: chatTextHyphens,
                       TextSpan(
-                        text: _label(l),
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        children: [
+                          TextSpan(
+                            text: label,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          if (detail.isNotEmpty)
+                            TextSpan(
+                              text: '  $detail',
+                              style: const TextStyle(color: Colors.white70),
+                            ),
+                        ],
                       ),
-                      if (detail.isNotEmpty)
-                        TextSpan(
-                          text: '  $detail',
-                          style: const TextStyle(color: Colors.white70),
-                        ),
-                    ],
-                  ),
-                  key: Key('chat-provider-event-${event.platform.name}'),
-                  // A poll lists every option with its votes; two lines cut
-                  // the last tallies and the banner cannot be opened.
-                  maxLines: event.kind == ChatProviderEventKind.poll ? 6 : 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    height: 1.25,
+                      key: Key('chat-provider-event-${event.platform.name}'),
+                      maxLines:
+                          event.kind == ChatProviderEventKind.poll ? 6 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        height: 1.25,
+                      ),
+                    ),
                   ),
                 ),
               ),
+              if (onDismiss != null) ...[
+                const SizedBox(width: 4),
+                IconButton(
+                  tooltip: l.chatEventDismiss,
+                  onPressed: onDismiss,
+                  constraints:
+                      const BoxConstraints.tightFor(width: 32, height: 32),
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(Icons.close_rounded, size: 16),
+                ),
+              ],
             ],
           ),
         ),
@@ -351,11 +401,21 @@ class ChatProviderEventBanner extends StatelessWidget {
         ChatProviderEventKind.unknown => l.chatEventUnknown,
       };
 
-  String _detail(AppLocalizations l) {
+  String _detail(AppLocalizations l, String locale) {
+    final format = NumberFormat.decimalPattern(locale).format;
+    final currency = event.data['currency'];
+    final amount = event.data['amount'];
+    final monetary = amount is num &&
+        amount.isFinite &&
+        currency is String &&
+        RegExp(r'^[A-Z]{3}$').hasMatch(currency);
     final parts = <String>[
       if (event.authorName.trim().isNotEmpty) event.authorName.trim(),
       if (event.text.trim().isNotEmpty) event.text.trim(),
-      if (event.count != null) event.count.toString(),
+      if (monetary)
+        NumberFormat.currency(locale: locale, name: currency).format(amount)
+      else if (event.count case final count?)
+        format(count),
     ];
     if (event.kind == ChatProviderEventKind.roomState) {
       final followers = event.data['followersOnlyMinutes'];
@@ -377,7 +437,7 @@ class ChatProviderEventBanner extends StatelessWidget {
           final label = option['label']?.toString().trim() ?? '';
           final votes = option['votes'];
           if (label.isNotEmpty) {
-            parts.add(votes is int ? '$label ($votes)' : label);
+            parts.add(votes is int ? '$label (${format(votes)})' : label);
           }
         }
       }
@@ -386,12 +446,13 @@ class ChatProviderEventBanner extends StatelessWidget {
       final current = event.data['current'];
       final target = event.data['target'];
       if (current is int || target is int) {
-        parts.add('${current ?? 0} / ${target ?? '—'}');
+        parts.add('${current is int ? format(current) : '—'} / '
+            '${target is int ? format(target) : '—'}');
       }
     }
     if (event.kind == ChatProviderEventKind.reward) {
       final cost = event.data['cost'];
-      if (cost is int) parts.add(cost.toString());
+      if (cost is int) parts.add(format(cost));
     }
     return parts.join(' · ');
   }

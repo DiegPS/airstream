@@ -117,6 +117,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _sidebarKey = GlobalKey<_SettingsSidebarState>();
   final _sidebarButtonFocus = FocusNode(debugLabel: 'Settings menu');
   final _configureChannelsFocus = FocusNode(debugLabel: 'Configure channels');
+  final _chatMessagesFocus = FocusNode(debugLabel: 'Chat messages');
+  _ChatMessageEntryState? _keyboardEntry;
+  String? _keyboardMessageKey;
   FocusNode? _drawerReturnFocus;
   final _scrollController = ScrollController();
   bool _autoScroll = true;
@@ -219,6 +222,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _scrollController.dispose();
     _sidebarButtonFocus.dispose();
     _configureChannelsFocus.dispose();
+    _chatMessagesFocus.dispose();
     super.dispose();
   }
 
@@ -573,6 +577,102 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _bubbles.removeWhere((key, _) => !keys.contains(key));
   }
 
+  void _onChatListFocus(bool focused) {
+    if (focused) {
+      _handleMessageNavigation();
+    } else {
+      _keyboardEntry?.setKeyboardSelected(false);
+      _keyboardEntry = null;
+    }
+  }
+
+  KeyEventResult _onChatListKey(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent || !node.hasPrimaryFocus) {
+      return KeyEventResult.ignored;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isControlPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final open = key == LogicalKeyboardKey.contextMenu ||
+        (keyboard.isShiftPressed
+            ? key == LogicalKeyboardKey.f10
+            : key == LogicalKeyboardKey.enter ||
+                key == LogicalKeyboardKey.numpadEnter);
+    if (open && event is KeyDownEvent) {
+      _handleMessageNavigation(open: true);
+    } else if (!keyboard.isShiftPressed &&
+        (key == LogicalKeyboardKey.arrowUp ||
+            key == LogicalKeyboardKey.arrowDown)) {
+      _handleMessageNavigation(
+          step: key == LogicalKeyboardKey.arrowUp ? -1 : 1);
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  void _handleMessageNavigation({int step = 0, bool open = false}) {
+    final listContext = _chatMessagesFocus.context;
+    final viewport = listContext?.findRenderObject();
+    if (listContext == null || viewport is! RenderBox || !viewport.hasSize) {
+      return;
+    }
+    final bounds = viewport.localToGlobal(Offset.zero) & viewport.size;
+    final entries = <(_ChatMessageEntryState, Rect)>[];
+    // Traverse only mounted rows, and only in response to keyboard focus or
+    // input. Incoming messages do not do any keyboard navigation work.
+    void visit(Element element) {
+      if (element is StatefulElement &&
+          element.state is _ChatMessageEntryState) {
+        final entry = element.state as _ChatMessageEntryState;
+        final box = element.findRenderObject();
+        if (box is RenderBox && box.attached && box.hasSize) {
+          entries.add((entry, box.localToGlobal(Offset.zero) & box.size));
+        }
+      } else {
+        element.visitChildElements(visit);
+      }
+    }
+
+    listContext.visitChildElements(visit);
+    if (entries.isEmpty) return;
+    entries.sort((a, b) => a.$2.top.compareTo(b.$2.top));
+    var index = entries.indexWhere((entry) =>
+        entry.$1.widget.message.dedupeKey == _keyboardMessageKey &&
+        entry.$2.overlaps(bounds));
+    // A burst or filter can move the selection off screen. Restore the
+    // highlight first so opening a menu cannot silently target another row.
+    final selectionLost = index == -1 && _keyboardMessageKey != null;
+    if (index != -1 &&
+        step != 0 &&
+        (index + step < 0 || index + step >= entries.length)) {
+      final scroll = _scrollController.position;
+      scroll.jumpTo((scroll.pixels - step * scroll.viewportDimension * 0.8)
+          .clamp(scroll.minScrollExtent, scroll.maxScrollExtent));
+      return;
+    }
+    index = index == -1
+        ? entries.lastIndexWhere((entry) => entry.$2.overlaps(bounds))
+        : index + step;
+    if (index == -1) return;
+    final (entry, rect) = entries[index];
+    if (!identical(_keyboardEntry, entry)) {
+      _keyboardEntry?.setKeyboardSelected(false);
+      _keyboardEntry = entry..setKeyboardSelected(true);
+      _keyboardMessageKey = entry.widget.message.dedupeKey;
+    }
+    if (open && !selectionLost) {
+      unawaited(entry.showActions(rect.intersect(bounds).center));
+    } else if (step != 0 &&
+        (rect.top < bounds.top || rect.bottom > bounds.bottom)) {
+      unawaited(Scrollable.ensureVisible(entry.context, alignment: 0.5));
+    }
+  }
+
   Widget _chatListContent(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
     final chat = ref.watch(chatProvider);
@@ -626,18 +726,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               left: 16,
               right: 16,
               top: 12,
-              child: IgnorePointer(
-                child: Align(
-                  alignment: chatHorizontalAlignment(settings.chatTextAlign),
-                  child: TransientChatProviderEventBanner(
-                    key: _providerEventBannerKey,
-                    event: providerEvent,
-                    settings: settings,
-                    moderationEvents:
-                        ref.read(appControllerProvider).chatModerationEvents,
-                    visibleDuration: Duration(
-                      seconds: settings.providerEventBannerSeconds,
-                    ),
+              child: Align(
+                alignment: chatHorizontalAlignment(settings.chatTextAlign),
+                child: TransientChatProviderEventBanner(
+                  key: _providerEventBannerKey,
+                  event: providerEvent,
+                  settings: settings,
+                  moderationEvents:
+                      ref.read(appControllerProvider).chatModerationEvents,
+                  visibleDuration: Duration(
+                    seconds: settings.providerEventBannerSeconds,
                   ),
                 ),
               ),
@@ -832,26 +930,36 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         }
 
         return buildPane(withControls(
-          ListView.builder(
-            controller: _scrollController,
-            reverse: true,
-            padding: EdgeInsets.fromLTRB(
-              settings.chatHorizontalPadding,
-              24,
-              settings.chatHorizontalPadding,
-              20,
+          Focus(
+            focusNode: _chatMessagesFocus,
+            onFocusChange: _onChatListFocus,
+            onKeyEvent: _onChatListKey,
+            child: Semantics(
+              hint: l.chatMessageKeyboardHint,
+              child: ListView.builder(
+                controller: _scrollController,
+                reverse: true,
+                padding: EdgeInsets.fromLTRB(
+                  settings.chatHorizontalPadding,
+                  24,
+                  settings.chatHorizontalPadding,
+                  20,
+                ),
+                itemCount: messages.length,
+                itemBuilder: (_, i) =>
+                    _bubbleFor(messages[messages.length - 1 - i]),
+                // New messages enter at index 0 and shift every other one.
+                // Finding bubbles by key lets each keep its element (and its
+                // loaded avatar) instead of being rebuilt from scratch.
+                findChildIndexCallback: (key) {
+                  if (key is! ValueKey<String>) return null;
+                  final position = positions[key.value];
+                  return position == null
+                      ? null
+                      : messages.length - 1 - position;
+                },
+              ),
             ),
-            itemCount: messages.length,
-            itemBuilder: (_, i) =>
-                _bubbleFor(messages[messages.length - 1 - i]),
-            // New messages enter at index 0 and shift every other one.
-            // Finding bubbles by key lets each keep its element (and its
-            // loaded avatar) instead of being rebuilt from scratch.
-            findChildIndexCallback: (key) {
-              if (key is! ValueKey<String>) return null;
-              final position = positions[key.value];
-              return position == null ? null : messages.length - 1 - position;
-            },
           ),
         ));
       },
@@ -926,27 +1034,39 @@ String chatFilterRoleName(AppLocalizations l, ChatViewRole role) =>
 
 /// A chat message that opens its actions on click: show it on stream or
 /// copy it.
-class _ChatMessageEntry extends ConsumerWidget {
+class _ChatMessageEntry extends ConsumerStatefulWidget {
   const _ChatMessageEntry({super.key, required this.message});
 
   final ChatMessage message;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ChatMessageEntry> createState() => _ChatMessageEntryState();
+}
+
+class _ChatMessageEntryState extends ConsumerState<_ChatMessageEntry> {
+  bool _keyboardSelected = false;
+
+  void setKeyboardSelected(bool selected) {
+    if (mounted && _keyboardSelected != selected) {
+      setState(() => _keyboardSelected = selected);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapUp: (details) => _showActions(context, ref, details.globalPosition),
-      onSecondaryTapUp: (details) =>
-          _showActions(context, ref, details.globalPosition),
-      child: ChatBubble(message: message),
+      onTapUp: (details) => showActions(details.globalPosition),
+      onSecondaryTapUp: (details) => showActions(details.globalPosition),
+      child: ChatBubble(
+        message: widget.message,
+        keyboardSelected: _keyboardSelected,
+      ),
     );
   }
 
-  Future<void> _showActions(
-    BuildContext context,
-    WidgetRef ref,
-    Offset position,
-  ) async {
+  Future<void> showActions(Offset position) async {
+    final message = widget.message;
     final l = AppLocalizations.of(context)!;
     // The message can leave the lazy list while its popup is open.
     final screen = Scaffold.of(context).context;
@@ -960,7 +1080,7 @@ class _ChatMessageEntry extends ConsumerWidget {
       context: context,
       color: const Color(0xFF1E1E1E),
       position: RelativeRect.fromRect(
-        position & const Size(1, 1),
+        overlay.globalToLocal(position) & const Size(1, 1),
         Offset.zero & overlay.size,
       ),
       items: [

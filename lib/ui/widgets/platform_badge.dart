@@ -47,6 +47,7 @@ class PlatformBadge extends StatelessWidget {
             spec.icon,
             size: mode == PlatformBadgeMode.overlay ? 9 : 8,
             color: spec.foreground,
+            semanticLabel: platform.displayName,
           ),
         ),
       ),

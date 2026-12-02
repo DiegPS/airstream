@@ -657,9 +657,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
             sessionPhase == ChatSessionPhase.partiallyConnected;
         final connectionStatus =
             ref.watch(connectionStatusProvider).valueOrNull ?? {};
-        final youtubeMetadata =
-            ref.watch(youtubeMetadataProvider).valueOrNull ??
-                const YoutubeLiveMetadataSummary();
+        final youtubeMetadata = ref.watch(youtubeMetadataProvider);
         final hasChannels = (s.youtubeEnabled &&
                 (s.youtubeDualStreamEnabled
                     ? _dualYoutubeUrlsAreValid

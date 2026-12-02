@@ -216,31 +216,137 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('keyboard selects a chat row and reuses bubbles on append',
+      (tester) async {
+    final chat = StreamController<List<ChatMessage>>();
+    addTearDown(chat.close);
+    String? copied;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(() =>
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await _pumpChat(tester, const SettingsModel(overlayEnabled: false),
+        [chatProvider.overrideWith((_) => chat.stream)]);
+    final messages = List.generate(30, _message);
+    chat.add(messages);
+    await tester.pumpAndSettle();
+    final selected = find.byWidgetPredicate(
+        (widget) => widget is ChatBubble && widget.keyboardSelected);
+    for (var i = 0; i < 20 && selected.evaluate().isEmpty; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(tester.widget<ChatBubble>(selected).message, same(messages.last));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    final active = tester.widget<ChatBubble>(selected);
+    expect(active.message, same(messages[28]));
+    chat.add([...messages, _message(30)]);
+    await tester.pumpAndSettle();
+    expect(tester.widget<ChatBubble>(selected), same(active));
+
+    final copy = find.byKey(const Key('message-copy'));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f10);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pumpAndSettle();
+    expect(copy, findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(copy, findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+    await tester.pumpAndSettle();
+    expect(copy, findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(copied, 'Ana: Mensaje 28');
+  });
+
+  testWidgets('dismissing a Spanish event keeps its queue across resize',
+      (tester) async {
+    final events = StreamController<ChatProviderEvent>();
+    addTearDown(events.close);
+    await _pumpChat(
+      tester,
+      const SettingsModel(
+        appLanguageCode: 'es',
+        overlayEnabled: false,
+        providerEventBannerKinds: ['raid'],
+      ),
+      [chatProviderEventProvider.overrideWith((_) => events.stream)],
+    );
+    for (final id in ['primero', 'segundo']) {
+      events.add(ChatProviderEvent(
+        platform: Platform.twitch,
+        kind: ChatProviderEventKind.raid,
+        id: id,
+        authorName: '$id ${'A' * 200}',
+        count: 1234567,
+        data:
+            id == 'segundo' ? const {'amount': 1234.5, 'currency': 'EUR'} : {},
+        timestamp: DateTime.utc(2026),
+      ));
+      await tester.pumpAndSettle();
+    }
+    final dismiss = find.byTooltip('Cerrar aviso del chat');
+    expect(find.textContaining('primero'), findsOneWidget);
+    expect(find.textContaining('segundo'), findsNothing);
+    tester.view.physicalSize = const Size(900, 600);
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(360, 600);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1.234.567'), findsOneWidget);
+    await tester.tap(dismiss);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('primero'), findsNothing);
+    expect(find.textContaining('segundo'), findsOneWidget);
+    expect(find.textContaining('1.234,50'), findsOneWidget);
+    await tester.tap(dismiss);
+    await tester.pumpAndSettle();
+    expect(dismiss, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('RTL text, long URLs and failed emotes fit the narrow chat',
       (tester) async {
     final text = 'مرحبا! https://example.com/${'a' * 90}';
-    await _pumpChat(tester, const SettingsModel(overlayEnabled: false), [
-      chatProvider.overrideWith((_) => Stream.value([
-            ChatMessage(
-              platform: Platform.twitch,
-              id: 'rtl',
-              author: const ChatAuthor(
-                name: 'Ana Medina',
-                channelId: 'ana',
-                avatarUrl: 'invalid-avatar',
-                badge: AuthorBadge(label: 'Custom badge', imageUrl: 'invalid'),
-              ),
-              items: [
-                MessageItem.text(text),
-                for (var i = 0; i < 18; i++)
-                  const MessageItem.emoji(
-                    EmojiItem(url: 'invalid-emote', alt: 'wave'),
+    await _pumpChat(
+        tester,
+        const SettingsModel(
+          overlayEnabled: false,
+          chatHorizontalPadding: 64,
+          chatMaxMessageWidth: 0.4,
+          showAvatars: true,
+        ),
+        [
+          chatProvider.overrideWith((_) => Stream.value([
+                ChatMessage(
+                  platform: Platform.twitch,
+                  id: 'rtl',
+                  author: const ChatAuthor(
+                    name: 'Ana Medina',
+                    channelId: 'ana',
+                    avatarUrl: 'invalid-avatar',
+                    badge:
+                        AuthorBadge(label: 'Custom badge', imageUrl: 'invalid'),
                   ),
-              ],
-              timestamp: DateTime.utc(2026, 5, 9),
-            ),
-          ])),
-    ]);
+                  items: [
+                    MessageItem.text(text),
+                    for (var i = 0; i < 18; i++)
+                      const MessageItem.emoji(
+                        EmojiItem(url: 'invalid-emote', alt: 'wave'),
+                      ),
+                  ],
+                  timestamp: DateTime.utc(2026, 5, 9),
+                ),
+              ])),
+        ]);
     final richText = find.byWidgetPredicate(
       (widget) =>
           widget is RichText && widget.text.toPlainText().startsWith(text),

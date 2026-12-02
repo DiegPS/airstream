@@ -31,6 +31,27 @@ class UiCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveAccent = accentColor ?? const Color(0xFF53FC18);
+    final header = Row(
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 16, color: effectiveAccent),
+          const SizedBox(width: 8),
+        ],
+        Expanded(
+          child: Text(
+            title,
+            style: TextStyle(
+              color: effectiveAccent,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+            ),
+          ),
+        ),
+        if (trailing != null) trailing!,
+      ],
+    );
+    final wrappedHeader = wrapHeader?.call(header) ?? header;
 
     if (isCollapsible) {
       return Container(
@@ -60,26 +81,7 @@ class UiCard extends StatelessWidget {
             collapsedShape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(12)),
             ),
-            title: Row(
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 16, color: effectiveAccent),
-                  const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      color: effectiveAccent,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                ),
-                if (trailing != null) trailing!,
-              ],
-            ),
+            title: wrappedHeader,
             subtitle: description != null
                 ? Padding(
                     padding: const EdgeInsets.only(top: 2),
@@ -104,26 +106,6 @@ class UiCard extends StatelessWidget {
       );
     }
 
-    final header = Row(
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 16, color: effectiveAccent),
-          const SizedBox(width: 8),
-        ],
-        Expanded(
-          child: Text(
-            title,
-            style: TextStyle(
-              color: effectiveAccent,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-            ),
-          ),
-        ),
-        if (trailing != null) trailing!,
-      ],
-    );
     return Container(
       margin: margin,
       padding: padding,
@@ -135,7 +117,7 @@ class UiCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          wrapHeader?.call(header) ?? header,
+          wrappedHeader,
           if (description != null) ...[
             const SizedBox(height: 4),
             Text(

@@ -176,6 +176,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youtubeAudienceUnavailable => 'Audience unavailable';
 
   @override
+  String get youtubeAudienceLoading => 'Loading viewer count…';
+
+  @override
+  String get youtubeAudienceFailed => 'Could not load viewer count';
+
+  @override
   String get twitchChannel => 'Twitch channel';
 
   @override
@@ -1159,6 +1165,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatEventRaid => 'Raid';
 
   @override
+  String get chatEventDismiss => 'Dismiss chat event';
+
+  @override
   String get chatEventUnraid => 'Raid ended';
 
   @override
@@ -1572,6 +1581,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageCopy => 'Copy message';
+
+  @override
+  String get chatMessageKeyboardHint =>
+      'Use the up and down arrow keys to select a message. Press Enter or Shift+F10 for message actions.';
 
   @override
   String get messageCopied => 'Message copied';

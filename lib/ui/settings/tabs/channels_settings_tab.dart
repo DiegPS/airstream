@@ -72,7 +72,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
     ChatSessionPhase sessionPhase,
     bool hasChannels,
     Map<String, (ServiceStatus, String?)> statuses,
-    YoutubeLiveMetadataSummary youtubeMetadata,
+    AsyncValue<YoutubeLiveMetadataSummary> youtubeMetadata,
   ) {
     final dualYoutube = s.youtubeDualStreamEnabled;
     final chatRequested = sessionPhase != ChatSessionPhase.idle;
@@ -350,9 +350,17 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
               if (!s.youtubeEnabled && !_dualYoutubeUrlsAreValid)
                 Text(l.settingsDualYoutubeHelp, style: settingsHintStyle),
             ],
-            if (youtubeMetadata.totalViewerCount != null) ...[
+            if (hasConfiguredYoutubeChat(s) &&
+                (chatRequested ||
+                    youtubeMetadata.hasError ||
+                    youtubeMetadata.valueOrNull?.hasData == true)) ...[
               const SizedBox(height: 12),
-              YoutubeLiveStats(summary: youtubeMetadata),
+              YoutubeLiveStats(
+                summary: youtubeMetadata.valueOrNull ??
+                    const YoutubeLiveMetadataSummary(),
+                loading: youtubeMetadata.isLoading,
+                failed: youtubeMetadata.hasError,
+              ),
             ],
           ],
         ),

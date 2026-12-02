@@ -20,7 +20,7 @@ class _ConnectionDots extends ConsumerWidget {
         ),
       ),
     );
-    final metadata = ref.watch(youtubeMetadataProvider).valueOrNull;
+    final metadata = ref.watch(youtubeMetadataProvider);
     final kickViewers = ref.watch(platformMetadataProvider.select(
       (metadata) => metadata.valueOrNull?[Platform.kick]?.viewerCount,
     ));
@@ -106,9 +106,18 @@ class _ConnectionDots extends ConsumerWidget {
                     ),
                   ),
                   if (p.$3 == 'youtube' &&
-                      metadata?.totalViewerCount != null) ...[
+                      (metadata.hasError ||
+                          metadata.valueOrNull?.hasData == true ||
+                          serviceStatus == ServiceStatus.connecting ||
+                          serviceStatus == ServiceStatus.connected)) ...[
                     const SizedBox(width: 4),
-                    YoutubeLiveStats(summary: metadata!, compact: true),
+                    YoutubeLiveStats(
+                      summary: metadata.valueOrNull ??
+                          const YoutubeLiveMetadataSummary(),
+                      compact: true,
+                      loading: metadata.isLoading,
+                      failed: metadata.hasError,
+                    ),
                   ],
                   if (p.$3 == 'kick' && kickViewers != null) ...[
                     const SizedBox(width: 4),

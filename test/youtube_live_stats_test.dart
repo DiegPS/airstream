@@ -42,9 +42,14 @@ void main() {
     expect(find.text('Vertical'), findsOneWidget);
     expect(find.text('Noticias horizontal'), findsOneWidget);
     expect(find.text('Noticias vertical'), findsOneWidget);
-    expect(find.text('1.200'), findsOneWidget);
+    expect(find.textContaining('1,2'), findsOneWidget);
     expect(find.text('550'), findsOneWidget);
-    expect(find.text('1.750 en total'), findsOneWidget);
+    expect(find.textContaining('en total'), findsOneWidget);
+    expect(find.byTooltip('1.200 espectadores'), findsOneWidget);
+    expect(
+        find.byWidgetPredicate((widget) =>
+            widget is Tooltip && widget.message!.contains('1.750 en total')),
+        findsOneWidget);
   });
 
   testWidgets('a sum missing one stream is not called the total',
@@ -80,19 +85,27 @@ void main() {
     expect(find.text('1.8K'), findsOneWidget);
   });
 
-  testWidgets('renders nothing until a viewer count is available',
+  testWidgets('distinguishes missing, loading, failed and zero counts',
       (tester) async {
-    await tester.pumpWidget(_app(
-      locale: const Locale('en'),
-      child: const YoutubeLiveStats(
-        summary: YoutubeLiveMetadataSummary(
-          primary: YoutubeLiveMetadata(liveId: 'live'),
+    for (final (loading, failed, count, label) in [
+      (false, false, null, 'Audience unavailable'),
+      (true, false, null, 'Loading viewer count…'),
+      (false, true, null, 'Could not load viewer count'),
+      (false, false, 0, '0 total'),
+    ]) {
+      await tester.pumpWidget(_app(
+        locale: const Locale('en'),
+        child: YoutubeLiveStats(
+          loading: loading,
+          failed: failed,
+          summary: YoutubeLiveMetadataSummary(
+            primary: YoutubeLiveMetadata(liveId: 'live', viewerCount: count),
+          ),
         ),
-      ),
-    ));
-
-    expect(find.byKey(const Key('youtube-live-stats')), findsNothing);
-    expect(find.byKey(const Key('youtube-total-viewers')), findsNothing);
+      ));
+      expect(find.byKey(const Key('youtube-live-stats')), findsOneWidget);
+      expect(find.text(label), findsOneWidget);
+    }
   });
 }
 
