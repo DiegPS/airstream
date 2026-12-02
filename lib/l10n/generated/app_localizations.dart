@@ -6724,11 +6724,65 @@ abstract class AppLocalizations {
   /// **'No participants to export yet.'**
   String get sessionNoParticipantsExport;
 
+  /// No description provided for @clockModeChangeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Change mode and discard the timer’s current time?'**
+  String get clockModeChangeConfirm;
+
+  /// No description provided for @clockModeChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change mode'**
+  String get clockModeChange;
+
+  /// No description provided for @pollDeleteSetupConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the saved poll “{name}”?'**
+  String pollDeleteSetupConfirm(String name);
+
+  /// No description provided for @giveawayClearHistoryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all giveaway history?'**
+  String get giveawayClearHistoryConfirm;
+
+  /// No description provided for @queueSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the queue. Try again.'**
+  String get queueSaveFailed;
+
+  /// No description provided for @giveawayHistorySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the giveaway history. Try again.'**
+  String get giveawayHistorySaveFailed;
+
+  /// No description provided for @templatePreviewServerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the local server in OBS settings to preview this template.'**
+  String get templatePreviewServerOff;
+
+  /// No description provided for @nameColorHexFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Use #RRGGBB or #AARRGGBB. The alpha value is ignored.'**
+  String get nameColorHexFormat;
+
   /// No description provided for @nameColorHexInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter a hex color in #RRGGBB format.'**
+  /// **'Enter a valid #RRGGBB or #AARRGGBB hex color.'**
   String get nameColorHexInvalid;
+
+  /// No description provided for @alertTierDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Another tier already uses {amount}.'**
+  String alertTierDuplicate(String amount);
 }
 
 class _AppLocalizationsDelegate

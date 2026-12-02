@@ -120,7 +120,22 @@ class _ClockCardState extends ConsumerState<ClockCard> {
             ClockMode.stopwatch: l.clockStopwatch,
             ClockMode.clock: l.clockLocalTime,
           },
-          (mode) => _configure((clock) => clock.configure(mode: mode)),
+          (mode) async {
+            if (mode == clock.mode) return;
+            final before = ref.read(settingsProvider).clock;
+            if (before.expire(DateTime.now().millisecondsSinceEpoch).phase ==
+                    ClockPhase.running &&
+                !await confirmLiveAction(context,
+                    title: l.clockModeChangeConfirm,
+                    action: l.clockModeChange,
+                    actionKey: const Key('clock-mode-confirm'))) {
+              return;
+            }
+            if (mounted &&
+                ref.read(settingsProvider).clock.mode == before.mode) {
+              _configure((clock) => clock.configure(mode: mode));
+            }
+          },
         ),
         settingsLabel(l.clockLabel),
         TextField(

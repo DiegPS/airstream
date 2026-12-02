@@ -20,7 +20,6 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
   Widget _buildHighlightSounds(
     AppLocalizations l,
     SettingsModel s,
-    SettingsNotifier notifier,
   ) {
     final library = MediaLibraryEntries.sanitize(s.mediaLibrary)
       ..removeWhere((_, item) => item['kind'] != 'audio');
@@ -52,7 +51,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   ? s.highlightSounds[entry.key]!
                   : HighlightSounds.none,
               labels.keys.toList(),
-              (v) => notifier.update(s.copyWith(
+              (v) => _saveSetting(s.copyWith(
                 highlightSounds: {...s.highlightSounds, entry.key: v},
               )),
               optionLabel: (v) => labels[v]!,
@@ -69,7 +68,6 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
     BuildContext context,
     AppLocalizations l,
     SettingsModel s,
-    SettingsNotifier notifier,
     bool isRunning,
     ChatSessionPhase sessionPhase,
     bool hasChannels,
@@ -135,7 +133,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                     onChanged: _form.ytHandle.text.trim().isEmpty
                         ? null
                         : (value) =>
-                            notifier.update(s.copyWith(youtubeEnabled: value)),
+                            _saveSetting(s.copyWith(youtubeEnabled: value)),
                     activeThumbColor: const Color(0xFF53FC18),
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -164,7 +162,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   onChanged: _form.twitch.text.trim().isEmpty
                       ? null
                       : (value) =>
-                          notifier.update(s.copyWith(twitchEnabled: value)),
+                          _saveSetting(s.copyWith(twitchEnabled: value)),
                   activeThumbColor: const Color(0xFF53FC18),
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -192,8 +190,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   value: _form.kick.text.trim().isNotEmpty && s.kickEnabled,
                   onChanged: _form.kick.text.trim().isEmpty
                       ? null
-                      : (value) =>
-                          notifier.update(s.copyWith(kickEnabled: value)),
+                      : (value) => _saveSetting(s.copyWith(kickEnabled: value)),
                   activeThumbColor: const Color(0xFF53FC18),
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -271,7 +268,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
             _switchRow(
               l.connectChatOnLaunch,
               s.connectChatOnLaunch,
-              (v) => notifier.update(s.copyWith(connectChatOnLaunch: v)),
+              (v) => _saveSetting(s.copyWith(connectChatOnLaunch: v)),
             ),
             _searchSection(
               'sessionSummary',
@@ -291,7 +288,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
             _youtubeDualModeRow(
               l: l,
               enabled: dualYoutube,
-              onChanged: (enabled) => notifier.update(
+              onChanged: (enabled) => _saveSetting(
                 s.copyWith(youtubeDualStreamEnabled: enabled),
               ),
             ),
@@ -341,7 +338,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   Switch(
                     value: s.youtubeEnabled,
                     onChanged: s.youtubeEnabled || _dualYoutubeUrlsAreValid
-                        ? (value) => notifier.update(
+                        ? (value) => _saveSetting(
                               s.copyWith(youtubeEnabled: value),
                             )
                         : null,
@@ -424,7 +421,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
               l.highlightMentions,
               l.highlightMentionsDescription,
               s.highlightMentions,
-              (v) => notifier.update(s.copyWith(highlightMentions: v)),
+              (v) => _saveSetting(s.copyWith(highlightMentions: v)),
             ),
             const SizedBox(height: 8),
             _label(l.highlightWords),
@@ -452,10 +449,10 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
               l.highlightFirstMessages,
               l.highlightFirstMessagesDescription,
               s.highlightFirstMessages,
-              (v) => notifier.update(s.copyWith(highlightFirstMessages: v)),
+              (v) => _saveSetting(s.copyWith(highlightFirstMessages: v)),
             ),
             const SizedBox(height: 8),
-            _buildHighlightSounds(l, s, notifier),
+            _buildHighlightSounds(l, s),
           ],
         ),
         UiCard(
@@ -473,7 +470,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
               max: 20,
               divisions: 19,
               unit: 's',
-              onChanged: (value) => notifier.update(
+              onChanged: (value) => _saveSetting(
                 s.copyWith(providerEventBannerSeconds: value.round()),
               ),
             ),
@@ -495,7 +492,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   } else {
                     kinds.remove(kind.name);
                   }
-                  notifier.update(s.copyWith(providerEventBannerKinds: kinds));
+                  _saveSetting(s.copyWith(providerEventBannerKinds: kinds));
                 },
                 activeThumbColor: const Color(0xFF53FC18),
               ),

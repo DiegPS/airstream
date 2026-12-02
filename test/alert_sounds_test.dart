@@ -83,6 +83,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(overrides: [
       appControllerProvider.overrideWithValue(controller),
       settingsProvider.overrideWith((ref) => settings),
+      settingsInitializationProvider.overrideWith((ref) async {}),
       overlayUrlProvider.overrideWith((ref) => null),
     ], child: const AirstreamApp()));
     await tester.pump();

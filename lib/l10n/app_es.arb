@@ -1315,5 +1315,14 @@
   "sessionExportSaved": "CSV guardado.",
   "sessionNoChatExport": "Aún no hay mensajes de chat para exportar.",
   "sessionNoParticipantsExport": "Aún no hay participantes para exportar.",
-  "nameColorHexInvalid": "Escribe un color hexadecimal con el formato #RRGGBB."
+  "clockModeChangeConfirm": "¿Cambiar de modo y perder el tiempo actual del temporizador?",
+  "clockModeChange": "Cambiar modo",
+  "pollDeleteSetupConfirm": "¿Eliminar la encuesta guardada «{name}»?",
+  "giveawayClearHistoryConfirm": "¿Borrar todo el historial de sorteos?",
+  "queueSaveFailed": "No se pudo guardar la cola. Inténtalo de nuevo.",
+  "giveawayHistorySaveFailed": "No se pudo guardar el historial de sorteos. Inténtalo de nuevo.",
+  "templatePreviewServerOff": "Inicia el servidor local en los ajustes de OBS para ver la plantilla.",
+  "nameColorHexFormat": "Usa #RRGGBB o #AARRGGBB. El valor alfa se ignora.",
+  "nameColorHexInvalid": "Escribe un color hexadecimal válido en formato #RRGGBB o #AARRGGBB.",
+  "alertTierDuplicate": "Otro nivel ya usa {amount}."
 }

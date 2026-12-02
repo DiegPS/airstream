@@ -244,6 +244,10 @@ void main() {
                 .onPressed,
             isNull);
         await click(find.byTooltip(l.pollDeleteSetup));
+        await click(find.text(l.cancel));
+        expect(find.text('Renamed setup'), findsOneWidget);
+        await click(find.byTooltip(l.pollDeleteSetup));
+        await click(find.byKey(const Key('poll-delete-confirm')));
         expect(find.text('Renamed setup'), findsNothing);
         expect(tester.takeException(), isNull);
       } finally {

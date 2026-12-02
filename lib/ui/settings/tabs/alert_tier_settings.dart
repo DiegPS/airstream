@@ -61,6 +61,10 @@ class _AlertTierSettingsState extends State<_AlertTierSettings> {
             type: widget.type,
             index: index,
             tier: tier,
+            otherThresholds: {
+              for (final (other, entry) in tiers.indexed)
+                if (other != index) entry['from'] as num,
+            },
             library: library,
             inheritedMedia:
                 AlertTypeOptions.of(widget.settings, widget.type).media,
@@ -110,6 +114,7 @@ class _AlertTierRow extends StatefulWidget {
     required this.type,
     required this.index,
     required this.tier,
+    required this.otherThresholds,
     required this.library,
     required this.inheritedMedia,
     required this.onChanged,
@@ -119,6 +124,7 @@ class _AlertTierRow extends StatefulWidget {
   final String type;
   final int index;
   final Map<String, dynamic> tier;
+  final Set<num> otherThresholds;
   final Map<String, Map<String, dynamic>> library;
   final String inheritedMedia;
   final ValueChanged<Map<String, Object?>> onChanged;
@@ -177,17 +183,27 @@ class _AlertTierRowState extends State<_AlertTierRow> {
               child: TextFormField(
                 key: Key('alert-tier-from-${widget.type}-${widget.index}'),
                 style: const TextStyle(color: Colors.white, fontSize: 13),
-                decoration: settingsInput(),
+                decoration: settingsInput().copyWith(errorMaxLines: 2),
                 controller: _threshold,
                 focusNode: _thresholdFocus,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: (v) =>
-                    _amount(v ?? '') == null ? l.alertTierInvalid : null,
+                autovalidateMode: AutovalidateMode.always,
+                validator: (v) {
+                  final amount = _amount(v ?? '');
+                  if (amount == null) return l.alertTierInvalid;
+                  return widget.otherThresholds.contains(amount)
+                      ? l.alertTierDuplicate(
+                          NumberFormat.decimalPattern(l.localeName)
+                              .format(amount))
+                      : null;
+                },
                 onChanged: (v) {
                   final amount = _amount(v);
-                  if (amount != null) widget.onChanged({'from': amount});
+                  if (amount != null &&
+                      !widget.otherThresholds.contains(amount)) {
+                    widget.onChanged({'from': amount});
+                  }
                 },
               ),
             ),

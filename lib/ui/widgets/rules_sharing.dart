@@ -75,7 +75,6 @@ class _RulesImportDialogState extends ConsumerState<RulesImportDialog> {
   // instead of escaping the button with no feedback.
   bool _saving = false;
   bool _failed = false;
-  bool _published = false;
   late RuleImportReview _review = widget.review;
 
   Future<void> _confirm() async {
@@ -84,12 +83,9 @@ class _RulesImportDialogState extends ConsumerState<RulesImportDialog> {
       _failed = false;
     });
     final notifier = ref.read(settingsProvider.notifier);
-    final addedIds = <Object?>{};
     RuleImportReview? revised;
     try {
-      await notifier.updateLatest((current) {
-        // A failed disk write can leave the new rules published in memory.
-        if (_published) return current.copyWith();
+      await writeRuleList(notifier, (current) {
         final checked = RuleSharing.import(RuleSharing.export(_review.rules),
             existing: current.rules,
             mediaIds: current.mediaLibrary.keys.toSet());
@@ -100,7 +96,6 @@ class _RulesImportDialogState extends ConsumerState<RulesImportDialog> {
               _review.skipped + checked.skipped);
           return current;
         }
-        addedIds.addAll(checked.rules.map((rule) => rule['id']));
         return current.copyWith(rules: [...current.rules, ...checked.rules]);
       });
       if (!mounted) return;
@@ -114,11 +109,6 @@ class _RulesImportDialogState extends ConsumerState<RulesImportDialog> {
       Navigator.pop(context);
     } catch (_) {
       if (!mounted) return;
-      _published = _published ||
-          ref
-              .read(settingsProvider)
-              .rules
-              .any((rule) => addedIds.contains(rule['id']));
       setState(() {
         _saving = false;
         _failed = true;

@@ -4226,5 +4226,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionNoParticipantsExport => 'No participants to export yet.';
 
   @override
-  String get nameColorHexInvalid => 'Enter a hex color in #RRGGBB format.';
+  String get clockModeChangeConfirm =>
+      'Change mode and discard the timer’s current time?';
+
+  @override
+  String get clockModeChange => 'Change mode';
+
+  @override
+  String pollDeleteSetupConfirm(String name) {
+    return 'Delete the saved poll “$name”?';
+  }
+
+  @override
+  String get giveawayClearHistoryConfirm => 'Clear all giveaway history?';
+
+  @override
+  String get queueSaveFailed => 'Could not save the queue. Try again.';
+
+  @override
+  String get giveawayHistorySaveFailed =>
+      'Could not save the giveaway history. Try again.';
+
+  @override
+  String get templatePreviewServerOff =>
+      'Start the local server in OBS settings to preview this template.';
+
+  @override
+  String get nameColorHexFormat =>
+      'Use #RRGGBB or #AARRGGBB. The alpha value is ignored.';
+
+  @override
+  String get nameColorHexInvalid =>
+      'Enter a valid #RRGGBB or #AARRGGBB hex color.';
+
+  @override
+  String alertTierDuplicate(String amount) {
+    return 'Another tier already uses $amount.';
+  }
 }

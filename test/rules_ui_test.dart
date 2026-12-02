@@ -181,11 +181,11 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('rules-import-failed')).hitTestable(),
         findsOneWidget);
-    final publishedId = settings.state.rules.single['id'];
+    expect(settings.state.rules, isEmpty);
     await t.tap(confirm);
     await t.pumpAndSettle();
     expect(find.byKey(const Key('rules-import-dialog')), findsNothing);
-    expect(settings.state.rules.single['id'], publishedId);
+    expect(settings.state.rules, hasLength(1));
     expect(settings.state.rules.single['enabled'], false);
     expect(settings.state.rules.single['id'], isNot('incoming'));
     expect(settings.state.rules.single['actions'].last['url'], '');
@@ -329,12 +329,12 @@ void main() {
     final command = find.byKey(const Key('rule-trigger-command'));
     await visible(t, command);
     await t.enterText(command, 'invalid');
-    await t.pump();
+    await t.pump(const Duration(milliseconds: 150));
     expect(
         t.widget<ElevatedButton>(find.byKey(const Key('rule-save'))).onPressed,
         isNull);
     await t.enterText(command, '!hello');
-    await t.pump();
+    await t.pump(const Duration(milliseconds: 150));
     await t.tap(find.byKey(const Key('rule-test')));
     await t.pumpAndSettle();
     await visible(t, find.byKey(const Key('rule-test-result')));
@@ -427,7 +427,7 @@ void main() {
     final cooldown = find.byKey(const Key('rule-cooldownSeconds'));
     await visible(t, cooldown);
     await t.enterText(cooldown, 'NaN');
-    await t.pump();
+    await t.pump(const Duration(milliseconds: 150));
     final save = find.byKey(const Key('rule-save'));
     expect(t.widget<ElevatedButton>(save).onPressed, isNull);
     expect(save.hitTestable(), findsOneWidget);

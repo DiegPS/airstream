@@ -53,6 +53,8 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
 
   bool saving = false;
   bool _confirmingClose = false;
+  Timer? _validationTimer;
+  late Map<String, String> _problems = _validate();
 
   @override
   void initState() {
@@ -69,7 +71,7 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
     saved = widget.saved;
   }
 
-  Map<String, String> get problems {
+  Map<String, String> _validate() {
     final result = ruleProblems(draft);
     final t = draft['trigger'] as Map;
     final name = t['webhook'];
@@ -97,6 +99,7 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
 
   @override
   void dispose() {
+    _validationTimer?.cancel();
     for (final c in controllers.values) {
       c.dispose();
     }
@@ -104,13 +107,29 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
     super.dispose();
   }
 
-  void change(VoidCallback mutation) => setState(() {
-        mutation();
-        simulation = null;
-        notice = null;
+  void change(VoidCallback mutation, {bool typing = false}) {
+    _validationTimer?.cancel();
+    setState(() {
+      mutation();
+      simulation = null;
+      notice = null;
+      if (!typing) _problems = _validate();
+    });
+    if (typing) {
+      _validationTimer = Timer(const Duration(milliseconds: 150), () {
+        setState(() => _problems = _validate());
       });
+    }
+  }
+
+  bool _validateNow() {
+    _validationTimer?.cancel();
+    setState(() => _problems = _validate());
+    return _problems.isEmpty;
+  }
 
   Future<void> _save() async {
+    if (!_validateNow()) return;
     setState(() {
       saving = true;
       notice = null;
@@ -122,7 +141,7 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
       final submitted = jsonEncode(draft);
       final id = clean['id'];
       var atLimit = false;
-      await ref.read(settingsProvider.notifier).updateLatest((current) {
+      await writeRuleList(ref.read(settingsProvider.notifier), (current) {
         final exists = current.rules.any((rule) => rule['id'] == id);
         atLimit = !exists && current.rules.length >= RuleSchema.maxRules;
         if (atLimit) return current;
@@ -140,6 +159,7 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
         }
         if (jsonEncode(draft) == submitted) {
           draft = clean;
+          _problems = _validate();
           notice = 'saved';
         }
         baseline = jsonEncode(clean);
@@ -233,7 +253,7 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
       bool multiline = false}) {
     final l = AppLocalizations.of(context)!;
 
-    final problem = problems[path];
+    final problem = _problems[path];
 
     // The label sits above the field, as everywhere else in the app.
     final decoration = settingsInput(
@@ -302,7 +322,8 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
             onChanged: (v) {
               final number = field?.numeric == true ? num.tryParse(v) : null;
               change(
-                  () => update(number != null && number.isFinite ? number : v));
+                  () => update(number != null && number.isFinite ? number : v),
+                  typing: true);
             }),
         if (placeholders.isNotEmpty) ...[
           const SizedBox(height: 6),
@@ -400,6 +421,9 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!,
         settings = ref.watch(settingsProvider);
+    ref.listen(settingsProvider.select((s) => s.rules), (_, __) {
+      if (draft['trigger']['type'] == 'manual') _validateNow();
+    });
 
     final t = draft['trigger'] as Map<String, dynamic>,
         type = t['type'] as String;
@@ -495,7 +519,7 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
                 })
         ];
 
-    final valid = problems.isEmpty;
+    final valid = _problems.isEmpty;
     final runHint = !saved || dirty ? 'saveBeforeRun' : null;
     final status = saving ? 'saving' : notice ?? (!valid ? 'invalid' : null);
     final statusColor = switch (status) {
@@ -1040,6 +1064,7 @@ class _RuleEditorDialogState extends ConsumerState<RuleEditorDialog> {
                                                     Size(100, 40))),
                                         onPressed: valid
                                             ? () {
+                                                if (!_validateNow()) return;
                                                 setState(() => simulation =
                                                         widget.engine.simulate({
                                                       ...draft,

@@ -151,7 +151,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
               _switchRow(
                 l.obsConnectOnLaunch,
                 s.obsConnectOnLaunch,
-                (v) => notifier.update(s.copyWith(obsConnectOnLaunch: v)),
+                (v) => _saveSetting(s.copyWith(obsConnectOnLaunch: v)),
               ),
               const SizedBox(height: 10),
               _ObsStatusCard(
@@ -174,46 +174,46 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
               _switchRow(
                 l.currentScene,
                 s.obsShowCurrentScene,
-                (v) => notifier.update(s.copyWith(obsShowCurrentScene: v)),
+                (v) => _saveSetting(s.copyWith(obsShowCurrentScene: v)),
               ),
               _switchRow(
                 l.fps,
                 s.obsShowFps,
-                (v) => notifier.update(s.copyWith(obsShowFps: v)),
+                (v) => _saveSetting(s.copyWith(obsShowFps: v)),
               ),
               const SizedBox(height: 6),
               _obsHudGroupLabel(l.streamHud),
               _switchRow(
                 l.streamState,
                 s.obsShowStreamState,
-                (v) => notifier.update(s.copyWith(obsShowStreamState: v)),
+                (v) => _saveSetting(s.copyWith(obsShowStreamState: v)),
               ),
               _switchRow(
                 l.bitrate,
                 s.obsShowBitrate,
-                (v) => notifier.update(s.copyWith(obsShowBitrate: v)),
+                (v) => _saveSetting(s.copyWith(obsShowBitrate: v)),
               ),
               _switchRow(
                 l.droppedFrames,
                 s.obsShowDroppedFrames,
-                (v) => notifier.update(s.copyWith(obsShowDroppedFrames: v)),
+                (v) => _saveSetting(s.copyWith(obsShowDroppedFrames: v)),
               ),
               const SizedBox(height: 6),
               _obsHudGroupLabel(l.recordingHud),
               _switchRow(
                 l.recordingState,
                 s.obsShowRecordingState,
-                (v) => notifier.update(s.copyWith(obsShowRecordingState: v)),
+                (v) => _saveSetting(s.copyWith(obsShowRecordingState: v)),
               ),
               _switchRow(
                 l.recordingDuration,
                 s.obsShowRecordingDuration,
-                (v) => notifier.update(s.copyWith(obsShowRecordingDuration: v)),
+                (v) => _saveSetting(s.copyWith(obsShowRecordingDuration: v)),
               ),
               _switchRow(
                 l.recordingSize,
                 s.obsShowRecordingSize,
-                (v) => notifier.update(s.copyWith(obsShowRecordingSize: v)),
+                (v) => _saveSetting(s.copyWith(obsShowRecordingSize: v)),
               ),
             ] else ...[
               Text(
@@ -230,7 +230,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
           description: l.overlayServerDescription,
           trailing: Switch(
             value: s.overlayEnabled,
-            onChanged: (v) => notifier.update(s.copyWith(overlayEnabled: v)),
+            onChanged: (v) => _saveSetting(s.copyWith(overlayEnabled: v)),
             activeThumbColor: const Color(0xFF53FC18),
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
@@ -386,7 +386,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 min: 18,
                 max: 56,
                 unit: 'px',
-                onChanged: (v) => notifier.update(s.copyWith(alertFontSize: v)),
+                onChanged: (v) => _saveSetting(s.copyWith(alertFontSize: v)),
               ),
               StyledSliderRow(
                 wrapLabel: true,
@@ -395,20 +395,20 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 min: 3,
                 max: 20,
                 unit: 's',
-                onChanged: (v) => notifier.update(
+                onChanged: (v) => _saveSetting(
                   s.copyWith(alertDisplaySeconds: v.round()),
                 ),
               ),
               _switchRow(
                 l.alertAvatars,
                 s.alertShowAvatars,
-                (v) => notifier.update(s.copyWith(alertShowAvatars: v)),
+                (v) => _saveSetting(s.copyWith(alertShowAvatars: v)),
               ),
               _dropdownRow(
                   l.alertPosition,
                   s.alertPosition,
                   const ['top', 'center', 'bottom'],
-                  (v) => notifier.update(s.copyWith(alertPosition: v)),
+                  (v) => _saveSetting(s.copyWith(alertPosition: v)),
                   optionLabel: (v) => {
                         'top': l.alertPositionTop,
                         'center': l.alertPositionCenter,
@@ -418,14 +418,14 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   l.alertLayout,
                   s.alertLayout,
                   const ['row', 'stacked'],
-                  (v) => notifier.update(s.copyWith(alertLayout: v)),
+                  (v) => _saveSetting(s.copyWith(alertLayout: v)),
                   optionLabel: (v) =>
                       v == 'stacked' ? l.alertLayoutStacked : l.alertLayoutRow),
               _dropdownRow(
                   l.alertEntrance,
                   s.alertAnimation,
                   const ['pop', 'slide-up', 'slide-down', 'fade', 'zoom'],
-                  (v) => notifier.update(s.copyWith(alertAnimation: v)),
+                  (v) => _saveSetting(s.copyWith(alertAnimation: v)),
                   optionLabel: (v) => {
                         'pop': l.alertAnimationPop,
                         'slide-up': l.alertAnimationSlideUp,
@@ -443,7 +443,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 unit: '%',
                 formatValue: (v) => '${v.round()}%',
                 onChanged: (v) =>
-                    notifier.update(s.copyWith(alertSoundVolume: v.round())),
+                    _saveSetting(s.copyWith(alertSoundVolume: v.round())),
               ),
               Text(l.alertSoundObsHint,
                   style: const TextStyle(color: Colors.white38, fontSize: 10)),
@@ -465,7 +465,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                         controlAffinity: ListTileControlAffinity.leading,
                         title: Text(label),
                         value: s.alertPlatforms.contains(id),
-                        onChanged: (enabled) => notifier.update(s.copyWith(
+                        onChanged: (enabled) => _saveSetting(s.copyWith(
                           alertPlatforms: {
                             ...s.alertPlatforms
                                 .where((platform) => platform != id),
@@ -492,8 +492,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   id: id,
                   label: label,
                   settings: s,
-                  onChanged: (next) =>
-                      saveLiveSettings(context, notifier.update(next)),
+                  onChanged: (next) => _saveSetting(next),
                   onTest: () {
                     final sent = appController.testOverlayAlert(id);
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -524,7 +523,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 l.alertPosition,
                 s.featuredPosition,
                 const ['top', 'center', 'bottom'],
-                (v) => notifier.update(s.copyWith(featuredPosition: v)),
+                (v) => _saveSetting(s.copyWith(featuredPosition: v)),
                 optionLabel: (v) => {
                   'top': l.alertPositionTop,
                   'center': l.alertPositionCenter,
@@ -540,12 +539,12 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 unit: '%',
                 formatValue: (v) => '${v.round()}%',
                 onChanged: (v) =>
-                    notifier.update(s.copyWith(featuredFontScale: v.round())),
+                    _saveSetting(s.copyWith(featuredFontScale: v.round())),
               ),
               _switchRow(
                   l.featuredKeepVisible,
                   s.featuredSeconds == 0,
-                  (v) => notifier.update(s.copyWith(
+                  (v) => _saveSetting(s.copyWith(
                         featuredSeconds:
                             v ? 0 : s.alertDisplaySeconds.clamp(5, 120),
                       ))),
@@ -559,24 +558,24 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   unit: 's',
                   divisions: 115,
                   onChanged: (v) =>
-                      notifier.update(s.copyWith(featuredSeconds: v.round())),
+                      _saveSetting(s.copyWith(featuredSeconds: v.round())),
                 ),
               const SizedBox(height: 12),
               _searchSection('overlayMode', _section(l.overlayMode)),
               _switchRow(
                 l.chromaKey,
                 s.overlayChromaMode,
-                (v) => notifier.update(s.copyWith(overlayChromaMode: v)),
+                (v) => _saveSetting(s.copyWith(overlayChromaMode: v)),
               ),
               _switchRow(
                 l.showGrid,
                 s.overlayShowGrid,
-                (v) => notifier.update(s.copyWith(overlayShowGrid: v)),
+                (v) => _saveSetting(s.copyWith(overlayShowGrid: v)),
               ),
               _switchRow(
                 l.hideScrollbar,
                 s.overlayHideScrollbar,
-                (v) => notifier.update(s.copyWith(overlayHideScrollbar: v)),
+                (v) => _saveSetting(s.copyWith(overlayHideScrollbar: v)),
               ),
               if (s.overlayChromaMode) ...[
                 const SizedBox(height: 6),
@@ -594,21 +593,21 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
               _switchRow(
                 l.platformIcon,
                 s.overlayShowPlatformIcons,
-                (v) => notifier.update(
+                (v) => _saveSetting(
                   s.copyWith(overlayShowPlatformIcons: v),
                 ),
               ),
               _switchRow(
                 l.twitchAccent,
                 s.overlayTwitchBubbleAccent,
-                (v) => notifier.update(
+                (v) => _saveSetting(
                   s.copyWith(overlayTwitchBubbleAccent: v),
                 ),
               ),
               _switchRow(
                 l.kickAccent,
                 s.overlayKickBubbleAccent,
-                (v) => notifier.update(
+                (v) => _saveSetting(
                   s.copyWith(overlayKickBubbleAccent: v),
                 ),
               ),
@@ -630,8 +629,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 min: 12,
                 max: 32,
                 unit: 'px',
-                onChanged: (v) =>
-                    notifier.update(s.copyWith(overlayFontSize: v)),
+                onChanged: (v) => _saveSetting(s.copyWith(overlayFontSize: v)),
               ),
               StyledSliderRow(
                 wrapLabel: true,
@@ -640,7 +638,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 min: 1,
                 max: 2,
                 onChanged: (v) =>
-                    notifier.update(s.copyWith(overlayLineHeight: v)),
+                    _saveSetting(s.copyWith(overlayLineHeight: v)),
               ),
               StyledSliderRow(
                 wrapLabel: true,
@@ -650,7 +648,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 max: 900,
                 divisions: 8,
                 onChanged: (v) =>
-                    notifier.update(s.copyWith(overlayFontWeight: v)),
+                    _saveSetting(s.copyWith(overlayFontWeight: v)),
               ),
               StyledSliderRow(
                 wrapLabel: true,
@@ -659,36 +657,35 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 min: 0,
                 max: 1,
                 unit: '%',
-                onChanged: (v) =>
-                    notifier.update(s.copyWith(overlayBgOpacity: v)),
+                onChanged: (v) => _saveSetting(s.copyWith(overlayBgOpacity: v)),
               ),
               _switchRow(
                 l.avatars,
                 s.overlayShowAvatars,
-                (v) => notifier.update(s.copyWith(overlayShowAvatars: v)),
+                (v) => _saveSetting(s.copyWith(overlayShowAvatars: v)),
               ),
               _switchRow(
                 l.badges,
                 s.overlayShowBadges,
-                (v) => notifier.update(s.copyWith(overlayShowBadges: v)),
+                (v) => _saveSetting(s.copyWith(overlayShowBadges: v)),
               ),
               if (s.youtubeDualStreamEnabled)
                 _switchRow(
                   l.youtubeStreamBadges,
                   s.overlayShowYoutubeStreamBadges,
-                  (v) => notifier.update(
+                  (v) => _saveSetting(
                     s.copyWith(overlayShowYoutubeStreamBadges: v),
                   ),
                 ),
               _switchRow(
                 l.timestamp,
                 s.overlayShowTimestamp,
-                (v) => notifier.update(s.copyWith(overlayShowTimestamp: v)),
+                (v) => _saveSetting(s.copyWith(overlayShowTimestamp: v)),
               ),
               _switchRow(
                 l.textShadow,
                 s.overlayTextShadow,
-                (v) => notifier.update(s.copyWith(overlayTextShadow: v)),
+                (v) => _saveSetting(s.copyWith(overlayTextShadow: v)),
               ),
               StyledSliderRow(
                 wrapLabel: true,
@@ -698,7 +695,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 max: 4,
                 unit: 'px',
                 onChanged: (v) =>
-                    notifier.update(s.copyWith(overlayTextStroke: v)),
+                    _saveSetting(s.copyWith(overlayTextStroke: v)),
               ),
               if (s.overlayTextStroke > 0) ...[
                 const SizedBox(height: 6),
@@ -716,13 +713,13 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
               _switchRow(
                 l.bubbleBackground,
                 s.overlayShowBubble,
-                (v) => notifier.update(s.copyWith(overlayShowBubble: v)),
+                (v) => _saveSetting(s.copyWith(overlayShowBubble: v)),
               ),
               _dropdownRow(
                 l.textAlignment,
                 s.overlayTextAlign,
                 const ['left', 'center', 'right'],
-                (v) => notifier.update(s.copyWith(overlayTextAlign: v)),
+                (v) => _saveSetting(s.copyWith(overlayTextAlign: v)),
                 optionLabel: (v) => _alignmentLabel(l, v),
               ),
               StyledSliderRow(
@@ -733,7 +730,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 max: 1,
                 unit: '%',
                 onChanged: (v) =>
-                    notifier.update(s.copyWith(overlayMessageOpacity: v)),
+                    _saveSetting(s.copyWith(overlayMessageOpacity: v)),
               ),
               StyledSliderRow(
                 wrapLabel: true,
@@ -743,7 +740,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 max: 30,
                 unit: 'px',
                 onChanged: (v) =>
-                    notifier.update(s.copyWith(overlayBorderRadius: v)),
+                    _saveSetting(s.copyWith(overlayBorderRadius: v)),
               ),
               StyledSliderRow(
                 wrapLabel: true,
@@ -753,7 +750,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 max: 30,
                 unit: 'px',
                 onChanged: (v) =>
-                    notifier.update(s.copyWith(overlayMessageGap: v)),
+                    _saveSetting(s.copyWith(overlayMessageGap: v)),
               ),
               StyledSliderRow(
                 wrapLabel: true,
@@ -762,7 +759,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 min: 10,
                 max: 500,
                 onChanged: (v) =>
-                    notifier.update(s.copyWith(overlayMaxMessages: v.round())),
+                    _saveSetting(s.copyWith(overlayMaxMessages: v.round())),
               ),
               StyledSliderRow(
                 wrapLabel: true,
@@ -771,14 +768,14 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 min: 5,
                 max: 120,
                 unit: 's',
-                onChanged: (v) => notifier.update(
+                onChanged: (v) => _saveSetting(
                   s.copyWith(overlayMessageTtlSeconds: v.round()),
                 ),
               ),
               _switchRow(
                 l.superChatColorBar,
                 s.overlaySuperChatBarEnabled,
-                (v) => notifier.update(
+                (v) => _saveSetting(
                   s.copyWith(overlaySuperChatBarEnabled: v),
                 ),
               ),
@@ -799,7 +796,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   min: 1,
                   max: 8,
                   unit: 'px',
-                  onChanged: (v) => notifier.update(
+                  onChanged: (v) => _saveSetting(
                     s.copyWith(overlaySuperChatBarWidth: v),
                   ),
                 ),
@@ -810,7 +807,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 l.entrance,
                 s.overlayAnimation,
                 const ['slide-up', 'slide-left', 'fade-in', 'zoom-in'],
-                (v) => notifier.update(s.copyWith(overlayAnimation: v)),
+                (v) => _saveSetting(s.copyWith(overlayAnimation: v)),
                 optionLabel: (v) => _animationLabel(l, v),
               ),
               StyledSliderRow(
@@ -820,7 +817,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 min: 0.1,
                 max: 2,
                 unit: 's',
-                onChanged: (v) => notifier.update(
+                onChanged: (v) => _saveSetting(
                   s.copyWith(overlayAnimationDuration: v),
                 ),
               ),
@@ -829,7 +826,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
               _switchRow(
                 l.enable3dEffect,
                 s.overlayThreeDEnabled,
-                (v) => notifier.update(s.copyWith(overlayThreeDEnabled: v)),
+                (v) => _saveSetting(s.copyWith(overlayThreeDEnabled: v)),
               ),
               if (s.overlayThreeDEnabled) ...[
                 StyledSliderRow(
@@ -839,7 +836,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   min: 500,
                   max: 2500,
                   onChanged: (v) =>
-                      notifier.update(s.copyWith(overlayPerspective: v)),
+                      _saveSetting(s.copyWith(overlayPerspective: v)),
                 ),
                 StyledSliderRow(
                   wrapLabel: true,
@@ -848,8 +845,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   min: -180,
                   max: 180,
                   unit: '°',
-                  onChanged: (v) =>
-                      notifier.update(s.copyWith(overlayRotateX: v)),
+                  onChanged: (v) => _saveSetting(s.copyWith(overlayRotateX: v)),
                 ),
                 StyledSliderRow(
                   wrapLabel: true,
@@ -858,8 +854,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   min: -180,
                   max: 180,
                   unit: '°',
-                  onChanged: (v) =>
-                      notifier.update(s.copyWith(overlayRotateY: v)),
+                  onChanged: (v) => _saveSetting(s.copyWith(overlayRotateY: v)),
                 ),
                 StyledSliderRow(
                   wrapLabel: true,
@@ -868,8 +863,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   min: -180,
                   max: 180,
                   unit: '°',
-                  onChanged: (v) =>
-                      notifier.update(s.copyWith(overlayRotateZ: v)),
+                  onChanged: (v) => _saveSetting(s.copyWith(overlayRotateZ: v)),
                 ),
                 StyledSliderRow(
                   wrapLabel: true,
@@ -878,8 +872,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   min: -45,
                   max: 45,
                   unit: '°',
-                  onChanged: (v) =>
-                      notifier.update(s.copyWith(overlaySkewX: v)),
+                  onChanged: (v) => _saveSetting(s.copyWith(overlaySkewX: v)),
                 ),
                 StyledSliderRow(
                   wrapLabel: true,
@@ -888,8 +881,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   min: 0.5,
                   max: 2,
                   unit: 'x',
-                  onChanged: (v) =>
-                      notifier.update(s.copyWith(overlayScale: v)),
+                  onChanged: (v) => _saveSetting(s.copyWith(overlayScale: v)),
                 ),
               ],
             ] else ...[

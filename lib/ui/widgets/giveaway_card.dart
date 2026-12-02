@@ -57,8 +57,19 @@ class _GiveawayCardState extends ConsumerState<GiveawayCard> {
                   icon: const Icon(Icons.copy_outlined),
                   label: Text(l.copy),
                 ),
-                TextButton(
-                    onPressed: clear, child: Text(l.giveawayClearHistory)),
+                OutlinedButton(
+                    style: secondarySettingsStyle(destructive: true),
+                    onPressed: () async {
+                      if (await confirmLiveAction(context,
+                              title: l.giveawayClearHistoryConfirm,
+                              action: l.giveawayClearHistory,
+                              actionKey:
+                                  const Key('giveaway-history-confirm')) &&
+                          mounted) {
+                        clear();
+                      }
+                    },
+                    child: Text(l.giveawayClearHistory)),
               ],
             ),
             for (final round in rounds)

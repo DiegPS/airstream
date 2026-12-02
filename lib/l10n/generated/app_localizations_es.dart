@@ -4253,6 +4253,43 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aún no hay participantes para exportar.';
 
   @override
+  String get clockModeChangeConfirm =>
+      '¿Cambiar de modo y perder el tiempo actual del temporizador?';
+
+  @override
+  String get clockModeChange => 'Cambiar modo';
+
+  @override
+  String pollDeleteSetupConfirm(String name) {
+    return '¿Eliminar la encuesta guardada «$name»?';
+  }
+
+  @override
+  String get giveawayClearHistoryConfirm =>
+      '¿Borrar todo el historial de sorteos?';
+
+  @override
+  String get queueSaveFailed =>
+      'No se pudo guardar la cola. Inténtalo de nuevo.';
+
+  @override
+  String get giveawayHistorySaveFailed =>
+      'No se pudo guardar el historial de sorteos. Inténtalo de nuevo.';
+
+  @override
+  String get templatePreviewServerOff =>
+      'Inicia el servidor local en los ajustes de OBS para ver la plantilla.';
+
+  @override
+  String get nameColorHexFormat =>
+      'Usa #RRGGBB o #AARRGGBB. El valor alfa se ignora.';
+
+  @override
   String get nameColorHexInvalid =>
-      'Escribe un color hexadecimal con el formato #RRGGBB.';
+      'Escribe un color hexadecimal válido en formato #RRGGBB o #AARRGGBB.';
+
+  @override
+  String alertTierDuplicate(String amount) {
+    return 'Otro nivel ya usa $amount.';
+  }
 }

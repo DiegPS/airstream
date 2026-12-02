@@ -10,6 +10,7 @@ import 'package:airstream/ui/widgets/clock_card.dart';
 import 'package:airstream/ui/widgets/giveaway_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -99,9 +100,21 @@ void main() {
       expect(find.text('1:30'), findsOneWidget);
       await click(find.byKey(const Key('clock-toggle')));
       expect(find.text(l.clockPause), findsOneWidget);
+      await click(find.text(l.clockCountdown));
+      await click(find.text(l.clockStopwatch).last);
+      expect(find.byKey(const Key('clock-mode-confirm')), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text(l.clockPause), findsOneWidget);
       await click(find.byKey(const Key('clock-toggle')));
       await click(find.text(l.clockPlusMinute));
       expect(find.text('2:30'), findsOneWidget);
+      await click(find.byKey(const Key('clock-toggle')));
+      await click(find.text(l.clockCountdown));
+      await click(find.text(l.clockStopwatch).last);
+      await click(find.byKey(const Key('clock-mode-confirm')));
+      expect(find.text(l.clockStopwatch), findsOneWidget);
+      expect(find.text('0:00'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await mount(const GiveawayCard());
@@ -126,6 +139,7 @@ void main() {
       expect(find.textContaining('Ana (Kick)'), findsOneWidget);
       expect(find.textContaining('Beto (Twitch)'), findsOneWidget);
       await click(find.text(l.giveawayClearHistory));
+      await click(find.byKey(const Key('giveaway-history-confirm')));
       expect(find.text(l.giveawayHistoryEmpty), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

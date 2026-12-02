@@ -24,6 +24,7 @@ import 'package:airstream/ui/widgets/diagnostics_card.dart';
 import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/ui/widgets/recent_alerts_card.dart';
 import 'package:airstream/application/app_controller.dart';
+import 'package:airstream/application/chat_queue.dart' show QueueStatus;
 import 'package:airstream/application/overlay_coordinator.dart';
 import 'application/coordinator_fakes.dart';
 import 'dart:async';
@@ -74,6 +75,13 @@ class _WidgetTestSettings extends SettingsNotifier {
         );
   }
 }
+
+final _offlineApp = appControllerProvider.overrideWith((ref) {
+  final app = AppController(
+      overlayCoordinator: OverlayCoordinator(overlay: FakeOverlayClient()));
+  ref.onDispose(() => unawaited(app.dispose()));
+  return app;
+});
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -909,6 +917,11 @@ void main() {
     );
 
     expect(find.text('Dashboard'), findsNothing);
+    expect(find.byKey(const Key('settings-loading')), findsOneWidget);
+    expect(find.byType(SidebarTabBar), findsNothing);
+    initialization.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings-loading')), findsNothing);
     expect(find.text('Connections'), findsWidgets);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -923,6 +936,7 @@ void main() {
         child: const AirstreamApp(),
       ),
     );
+    await tester.pumpAndSettle();
     expect(find.byType(AirstreamApp), findsOneWidget);
     expect(find.text('Dashboard'), findsNothing);
     expect(find.text('Ctrl+B'), findsNothing);
@@ -1011,6 +1025,7 @@ void main() {
       ),
     );
 
+    await tester.pumpAndSettle();
     expect(find.text('Connections'), findsWidgets);
     for (final tab in const <(String, String)>[
       ('TTS & Voice', 'Voice reader (TTS)'),
@@ -1066,6 +1081,7 @@ void main() {
       container: container,
       child: const AirstreamApp(),
     ));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('TTS & Voice'));
     await tester.pumpAndSettle();
     final choose = find.text('Choose WAV');
@@ -1535,8 +1551,7 @@ void main() {
       overrides: [
         settingsProvider.overrideWith((ref) => settings),
         chatConnectionProvider.overrideWith((ref) => true),
-        settingsInitializationProvider
-            .overrideWith((ref) => Completer<void>().future),
+        _offlineApp,
       ],
       child: const AirstreamApp(),
     ));
@@ -1572,8 +1587,7 @@ void main() {
       overrides: [
         settingsProvider.overrideWith((ref) => settings),
         chatConnectionProvider.overrideWith((ref) => true),
-        settingsInitializationProvider
-            .overrideWith((ref) => Completer<void>().future),
+        _offlineApp,
         connectionStatusProvider.overrideWith(
             (ref) => Stream.value({'youtube': (ServiceStatus.ended, null)})),
       ],
@@ -1715,9 +1729,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          settingsInitializationProvider.overrideWith(
-            (ref) => Completer<void>().future,
-          ),
+          _offlineApp,
           settingsProvider.overrideWith(
             (ref) => _WidgetTestSettings(
               'en',
@@ -1874,9 +1886,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          settingsInitializationProvider.overrideWith(
-            (ref) => Completer<void>().future,
-          ),
+          _offlineApp,
           settingsProvider.overrideWith(
             (ref) => _WidgetTestSettings(
               'en',
@@ -2059,9 +2069,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(overrides: [
-      settingsInitializationProvider.overrideWith(
-        (ref) => Completer<void>().future,
-      ),
+      _offlineApp,
       settingsProvider.overrideWith((ref) =>
           _RecordingSettings(const SettingsModel(overlayEnabled: false)))
     ], child: const AirstreamApp()));
@@ -2125,11 +2133,25 @@ void main() {
             twitch: FakeChannelChatClient(),
             kick: FakeChannelChatClient()),
         overlayCoordinator: OverlayCoordinator(overlay: FakeOverlayClient()));
+    final settings = _WidgetTestSettings();
+    controller.applySettings(settings.state, connectChats: false);
+    controller.queueSettingsWriter = (_) async => throw StateError('disk full');
+    controller.ruleSettingsWriter = (_) async => throw StateError('disk full');
     await tester.pumpWidget(ProviderScope(overrides: [
-      settingsProvider.overrideWith((ref) => _WidgetTestSettings()),
+      settingsProvider.overrideWith((ref) => settings),
       appControllerProvider.overrideWithValue(controller),
     ], child: const AirstreamApp()));
-    await tester.pump();
+    tester.view.physicalSize = const Size(360, 600);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Show sidebar (Ctrl+B)'));
+    await tester.pumpAndSettle();
+    controller.queue.setStatus(QueueStatus.open);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not save the queue. Try again.').hitTestable(),
+        findsOneWidget);
+    tester.view.physicalSize = const Size(1280, 1600);
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Live'));
     await tester.pumpAndSettle();
     final start = find.byKey(const Key('giveaway-start'));
@@ -2158,6 +2180,8 @@ void main() {
     expect(find.byKey(const Key('giveaway-winner')), findsOneWidget);
     expect(tester.widget<Text>(find.byKey(const Key('giveaway-winner'))).data,
         'Ana');
+    expect(find.text('Could not save the giveaway history. Try again.'),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     unawaited(controller.dispose());
@@ -2709,6 +2733,20 @@ void main() {
           tester.view.physicalSize = const Size(1000, 1000);
           await tester.pumpAndSettle();
           expect(settings.state.alertTypeOptions['superchat'], isNull);
+          for (var i = 0; i < 2; i++) {
+            await tester.ensureVisible(add);
+            await tester.tap(add);
+            await tester.pumpAndSettle();
+          }
+          final second = find.byKey(const Key('alert-tier-from-superchat-1'));
+          await tester.ensureVisible(second);
+          await tester.enterText(second, '1,0');
+          await tester.pump();
+          expect(find.text(l.alertTierDuplicate('1')), findsOneWidget);
+          expect(settings.state.alertTypeOptions['superchat']!['tiers'], [
+            {'from': 1},
+            {'from': 2},
+          ]);
           expect(tester.takeException(), isNull);
         }
         expect(tester.takeException(), isNull);

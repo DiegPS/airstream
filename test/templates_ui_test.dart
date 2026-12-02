@@ -111,8 +111,20 @@ void main() {
     await tester.ensureVisible(menu);
     await tester.tap(menu);
     await tester.pumpAndSettle();
+    final l = lookupAppLocalizations(const Locale('es'));
+    final preview = find.byKey(const Key('template-preview-test'));
+    expect(tester.widget<PopupMenuItem<String>>(preview).enabled, isFalse);
+    expect(find.byTooltip(l.templatePreviewServerOff), findsOneWidget);
     await tester.tap(find.byKey(const Key('template-edit-test')));
     await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, l.templatesPreview),
+          )
+          .onPressed,
+      isNull,
+    );
     final field = find.byKey(const Key('template-editor-html'));
     await tester.enterText(field, '<p>Draft</p>');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -180,6 +192,33 @@ void main() {
     expect(media.deletes, 1);
     expect(delete, findsNothing);
     expect(find.textContaining('Usa Añadir archivos'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Media library builds rows as the list scrolls', (tester) async {
+    String id(int index) => index.toRadixString(16).padLeft(16, '0');
+    await mount(tester, const MediaLibraryCard(),
+        templates: _Templates(),
+        media: _Media(),
+        model: SettingsModel(mediaLibrary: {
+          for (var i = 0; i < 30; i++)
+            id(i): {
+              'name': 'Clip ${i.toString().padLeft(2, '0')}',
+              'kind': 'audio',
+              'ext': 'wav',
+              'bytes': 50,
+              'addedAt': 0,
+            },
+        }));
+    final first = find.byKey(Key('media-item-${id(0)}'));
+    final last = find.byKey(Key('media-preview-${id(29)}'));
+    final list = find.byKey(const PageStorageKey('media-items'));
+    expect(first, findsOneWidget);
+    expect(last, findsNothing);
+    await tester.dragUntilVisible(
+        last.hitTestable(), list, const Offset(0, -160));
+    await tester.pumpAndSettle();
+    expect(last.hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

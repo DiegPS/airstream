@@ -164,7 +164,11 @@ class _TextAndNamesCardState extends State<_TextAndNamesCard> {
             decoration: settingsInput(
               hint: l.chatFontOther,
               error: _invalidFont ? l.chatFontInvalid : null,
-            ).copyWith(errorMaxLines: 3),
+            ).copyWith(
+              helperText: l.nameColorHexFormat,
+              helperMaxLines: 3,
+              errorMaxLines: 3,
+            ),
             style: const TextStyle(color: Colors.white, fontSize: 13),
           ),
         ],
@@ -268,12 +272,16 @@ class _NameColorDialog extends StatefulWidget {
 }
 
 class _NameColorDialogState extends State<_NameColorDialog> {
+  static final _argb = RegExp(r'^#?[0-9A-Fa-f]{8}$');
   late String _hex = widget.color;
 
   @override
   Widget build(BuildContext context) {
     final l = widget.l;
-    final color = SettingsInputNormalizer.hexColor(_hex, fallback: '');
+    final input = _hex.trim();
+    final color = SettingsInputNormalizer.hexColor(
+        _argb.hasMatch(input) ? input.substring(input.length - 6) : input,
+        fallback: '');
     return AlertDialog(
       title: Text(l.nameColorSingle),
       content: SingleChildScrollView(
@@ -303,6 +311,7 @@ class _NameColorDialogState extends State<_NameColorDialog> {
                 hint: '#RRGGBB',
                 error: color.isEmpty ? l.nameColorHexInvalid : null,
               ).copyWith(errorMaxLines: 3),
+              textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) {
                 if (color.isNotEmpty) Navigator.pop(context, color);
               },

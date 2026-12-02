@@ -254,11 +254,22 @@ class _PollCardState extends ConsumerState<PollCard> {
                         ),
                         IconButton(
                           tooltip: l.pollDeleteSetup,
-                          onPressed: () => _writeSaved([
-                            for (final current
-                                in ref.read(settingsProvider).savedPolls)
-                              if (!identical(current, poll)) current,
-                          ]),
+                          color: const Color(0xFFFF6B6B),
+                          onPressed: () async {
+                            if (!await confirmLiveAction(context,
+                                    title: l.pollDeleteSetupConfirm(poll.name),
+                                    action: l.ruleLabel('kdelete'),
+                                    actionKey:
+                                        const Key('poll-delete-confirm')) ||
+                                !mounted) {
+                              return;
+                            }
+                            await _writeSaved([
+                              for (final current
+                                  in ref.read(settingsProvider).savedPolls)
+                                if (!identical(current, poll)) current,
+                            ]);
+                          },
                           icon: const Icon(Icons.delete_outline),
                         ),
                       ],

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'rules_sharing.dart';
 import 'rules_webhook_card.dart';
 import 'dart:convert';
@@ -53,6 +54,44 @@ Future<bool> ruleConfirm(BuildContext context, String title,
       false;
 }
 
+final _ruleWrites = Expando<Future<void>>();
+
+// Keep rule UI operations in order so a later edit is based on the outcome of
+// the previous one. Roll back only the rule list and only while it is ours.
+Future<void> writeRuleList(
+  SettingsNotifier notifier,
+  SettingsModel Function(SettingsModel) change,
+) async {
+  final previousWrite = _ruleWrites[notifier];
+  final done = Completer<void>();
+  _ruleWrites[notifier] = done.future;
+  List<Map<String, dynamic>>? before, published;
+  try {
+    if (previousWrite != null) await previousWrite;
+    await notifier.updateLatest((current) {
+      final next = change(current);
+      if (!identical(next.rules, current.rules)) {
+        before = current.rules;
+        published = next.rules;
+      }
+      return next;
+    });
+  } catch (error, stack) {
+    try {
+      if (before != null) {
+        await notifier.updateLatest((current) =>
+            identical(current.rules, published)
+                ? current.copyWith(rules: before)
+                : current);
+      }
+    } finally {
+      Error.throwWithStackTrace(error, stack);
+    }
+  } finally {
+    done.complete();
+  }
+}
+
 class RulesCard extends ConsumerStatefulWidget {
   const RulesCard({super.key, this.engine});
   final RuleEngine? engine;
@@ -98,7 +137,7 @@ class _RulesCardState extends ConsumerState<RulesCard> {
             change) async {
       var changed = false;
       try {
-        await notifier.updateLatest((current) {
+        await writeRuleList(notifier, (current) {
           final rules = change(current.rules);
           changed = !identical(rules, current.rules);
           return changed

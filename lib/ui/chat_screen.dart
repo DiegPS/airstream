@@ -17,6 +17,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:window_manager/window_manager.dart';
@@ -24,6 +25,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/application/app_providers.dart';
 import 'package:airstream/application/app_controller.dart';
+import 'package:airstream/application/chat_queue.dart' show QueueState;
 import 'package:airstream/application/name_colors.dart';
 import 'package:airstream/models/app_notice.dart';
 import 'package:airstream/models/chat_session_state.dart';
@@ -111,6 +113,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   static const _minInlineChatWidth = 360.0;
 
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final _drawerScaffoldKey = GlobalKey<ScaffoldState>();
   final _scrollController = ScrollController();
   bool _autoScroll = true;
 
@@ -124,13 +127,61 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   ChatProviderEvent? _bannerEvent;
   bool _sidebarVisible = true;
   bool _topBarVisible = true;
+  VoidCallback? _restorePersistenceWriters;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
     FocusManager.instance.addEarlyKeyEventHandler(_handleGlobalKeyEvent);
+    ref.listenManual(appControllerProvider, (_, controller) {
+      _restorePersistenceWriters?.call();
+      _restorePersistenceWriters = _reportLivePersistenceFailures(controller);
+    }, fireImmediately: true);
     unawaited(_connectOnLaunch());
+  }
+
+  VoidCallback _reportLivePersistenceFailures(AppController controller) {
+    final writeQueue = controller.queueSettingsWriter;
+    final writeSettings = controller.ruleSettingsWriter;
+    Future<void> report(
+        Future<void> write, String Function(AppLocalizations) message) async {
+      try {
+        await write;
+      } catch (_) {
+        if (mounted && _scaffoldKey.currentContext != null) {
+          final target = _scaffoldKey.currentState?.isDrawerOpen == true
+              ? _drawerScaffoldKey.currentContext ?? context
+              : context;
+          if (target.mounted) {
+            showLiveMessage(target, message(AppLocalizations.of(target)!));
+          }
+        }
+        rethrow; // The controller still logs the original failure.
+      }
+    }
+
+    Future<void> queue(QueueState state) =>
+        report(Future.sync(() => writeQueue!(state)), (l) => l.queueSaveFailed);
+    Future<void> rules(SettingsModel settings) {
+      final historyChanged = !identical(
+          settings.giveawayHistory, ref.read(settingsProvider).giveawayHistory);
+      final write = Future<void>.sync(() => writeSettings!(settings));
+      return historyChanged
+          ? report(write, (l) => l.giveawayHistorySaveFailed)
+          : write;
+    }
+
+    if (writeQueue != null) controller.queueSettingsWriter = queue;
+    if (writeSettings != null) controller.ruleSettingsWriter = rules;
+    return () {
+      if (controller.queueSettingsWriter == queue) {
+        controller.queueSettingsWriter = writeQueue;
+      }
+      if (controller.ruleSettingsWriter == rules) {
+        controller.ruleSettingsWriter = writeSettings;
+      }
+    };
   }
 
   Future<void> _connectOnLaunch() async {
@@ -155,6 +206,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   void dispose() {
+    _restorePersistenceWriters?.call();
     FocusManager.instance.removeEarlyKeyEventHandler(_handleGlobalKeyEvent);
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
@@ -347,7 +399,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ? Drawer(
                 width: _drawerWidth(availableWidth),
                 backgroundColor: const Color(0xFF141414),
-                child: const _SettingsSidebar(),
+                // A drawer covers the main scaffold's snackbars.
+                child: ScaffoldMessenger(
+                  child: Scaffold(
+                    key: _drawerScaffoldKey,
+                    primary: false,
+                    backgroundColor: const Color(0xFF141414),
+                    body: const _SettingsSidebar(),
+                  ),
+                ),
               )
             : null,
         drawerEnableOpenDragGesture: usesSidebarDrawer,

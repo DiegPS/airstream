@@ -271,7 +271,13 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
         await _refresh();
 
       case 'preview':
-        await _explore('${_url(info.id)}?demo=1');
+        final l = AppLocalizations.of(context)!;
+        final url = ref.read(overlayUrlProvider);
+        if (url != null) {
+          await _explore('$url/custom/${info.id}/?demo=1');
+        } else if (mounted) {
+          showLiveMessage(context, l.templatePreviewServerOff);
+        }
       case 'folder':
         final safe = await _library!.get(info.id);
         if (safe == null) throw StateError('Template unavailable');
@@ -281,8 +287,7 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
         await showDialog<void>(
             context: context,
             barrierDismissible: false,
-            builder: (_) => _TemplateEditor(
-                library: _library!, info: info, url: _url(info.id)));
+            builder: (_) => _TemplateEditor(library: _library!, info: info));
       case 'delete':
         if (!mounted) return;
         final l = AppLocalizations.of(context)!;
@@ -449,11 +454,19 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                                         key:
                                             Key('template-${e.key}-${info.id}'),
                                         value: e.key,
-                                        child: Text(e.value,
-                                            style: e.key == 'delete'
-                                                ? const TextStyle(
-                                                    color: Color(0xFFFF6B6B))
-                                                : null))
+                                        enabled: e.key != 'preview' ||
+                                            overlayUrl != null,
+                                        child: Tooltip(
+                                            message: e.key == 'preview' &&
+                                                    overlayUrl == null
+                                                ? l.templatePreviewServerOff
+                                                : '',
+                                            child: Text(e.value,
+                                                style: e.key == 'delete'
+                                                    ? const TextStyle(
+                                                        color:
+                                                            Color(0xFFFF6B6B))
+                                                    : null)))
                                 ])
                       ]),
                       if (_workingOn == 'export-${info.id}')
@@ -614,11 +627,9 @@ class _NewTemplateDialogState extends State<_NewTemplateDialog> {
 }
 
 class _TemplateEditor extends StatefulWidget {
-  const _TemplateEditor(
-      {required this.library, required this.info, required this.url});
+  const _TemplateEditor({required this.library, required this.info});
   final TemplateLibrary library;
   final TemplateInfo info;
-  final String url;
   @override
   State<_TemplateEditor> createState() => _TemplateEditorState();
 }
@@ -735,17 +746,33 @@ class _TemplateEditorState extends State<_TemplateEditor> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          OutlinedButton(
-            style: editorButtonStyle(secondarySettingsStyle()),
-            onPressed: () async {
-              try {
-                await _explore('${widget.url}?demo=1');
-              } catch (_) {
-                if (mounted) setState(() => _notice = l.templatesFailed);
-              }
-            },
-            child: Text(l.templatesPreview),
-          ),
+          Consumer(builder: (context, ref, _) {
+            final ready = ref.watch(overlayUrlProvider) != null;
+            return Tooltip(
+              message: ready ? '' : l.templatePreviewServerOff,
+              child: OutlinedButton(
+                style: editorButtonStyle(secondarySettingsStyle()),
+                onPressed: !ready
+                    ? null
+                    : () async {
+                        final url = ref.read(overlayUrlProvider);
+                        if (url == null) {
+                          setState(() => _notice = l.templatePreviewServerOff);
+                          return;
+                        }
+                        try {
+                          await _explore(
+                              '$url/custom/${widget.info.id}/?demo=1');
+                        } catch (_) {
+                          if (mounted) {
+                            setState(() => _notice = l.templatesFailed);
+                          }
+                        }
+                      },
+                child: Text(l.templatesPreview),
+              ),
+            );
+          }),
         ]),
         TabBar(tabs: [
           for (final label in ['HTML', 'CSS', 'JS'])

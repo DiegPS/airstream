@@ -330,89 +330,105 @@ class _MediaLibraryCardState extends ConsumerState<MediaLibraryCard> {
               padding: const EdgeInsets.only(top: 12),
               child: Text(l.mediaNoMatches),
             ),
-          for (final e in matches)
-            Padding(
-                key: Key('media-item-${e.key}'),
-                padding: const EdgeInsets.only(top: 12),
-                child: Row(children: [
-                  SizedBox(
-                      width: 40,
-                      height: 40,
-                      // The kind picks the icon; the library service only
-                      // adds the thumbnail. Before, an image showed the audio
-                      // icon while the service loaded or if it failed.
-                      child: e.value['kind'] == 'image' && service != null
-                          ? FutureBuilder<File?>(
-                              future: _thumbnail(service, e),
-                              builder: (context, snapshot) =>
-                                  snapshot.data == null
-                                      ? const Icon(Icons.image_outlined)
-                                      : Image.file(snapshot.data!,
-                                          cacheWidth: 96,
-                                          fit: BoxFit.contain,
-                                          errorBuilder: (_, error, stack) =>
-                                              const Icon(Icons.image_outlined)))
-                          : Icon(switch (e.value['kind']) {
-                              'image' => Icons.image_outlined,
-                              'video' => Icons.videocam_outlined,
-                              _ => Icons.audio_file_outlined,
-                            })),
-                  const SizedBox(width: 8),
-                  Expanded(
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                        Text(e.value['name'] as String,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: settingsItemTitleStyle),
-                        Text(
-                            '${(e.value['bytes'] / 1048576).toStringAsFixed(1)} MB · ${switch (e.value['kind']) {
-                              'image' => l.mediaImage,
-                              'video' => l.mediaVideo,
-                              _ => l.mediaAudio
-                            }}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: settingsHintStyle),
-                      ])),
-                  IconButton(
-                    key: Key('media-preview-${e.key}'),
-                    tooltip: _busy
-                        ? l.mediaWorking
-                        : service != null
-                            ? l.mediaPreview
-                            : library.hasError
-                                ? l.mediaLoadFailed
-                                : l.loading,
-                    visualDensity: VisualDensity.compact,
-                    onPressed: _busy || service == null
-                        ? null
-                        : () => _preview(service, e),
-                    // Images are looked at, sounds and videos are played.
-                    icon: Icon(
-                        e.value['kind'] == 'image'
-                            ? Icons.visibility_outlined
-                            : Icons.play_circle_outline,
-                        size: 18),
-                  ),
-                  IconButton(
-                    key: Key('media-rename-${e.key}'),
-                    tooltip: l.mediaRename,
-                    visualDensity: VisualDensity.compact,
-                    onPressed: _busy ? null : () => _rename(e),
-                    icon: const Icon(Icons.edit_outlined, size: 18),
-                  ),
-                  IconButton(
-                    key: Key('media-delete-${e.key}'),
-                    tooltip: l.mediaDelete,
-                    visualDensity: VisualDensity.compact,
-                    color: const Color(0xFFFF6B6B),
-                    onPressed:
-                        _busy || service == null ? null : () => _delete(e),
-                    icon: const Icon(Icons.delete_outline, size: 18),
-                  ),
-                ])),
+          if (matches.isNotEmpty)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 240),
+              child: ListView.builder(
+                key: const PageStorageKey('media-items'),
+                primary: false,
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                itemCount: matches.length,
+                itemBuilder: (context, index) {
+                  final e = matches[index];
+                  return Padding(
+                      key: Key('media-item-${e.key}'),
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Row(children: [
+                        SizedBox(
+                            width: 40,
+                            height: 40,
+                            // The kind picks the icon; the library service only
+                            // adds the thumbnail. Before, an image showed the audio
+                            // icon while the service loaded or if it failed.
+                            child: e.value['kind'] == 'image' && service != null
+                                ? FutureBuilder<File?>(
+                                    future: _thumbnail(service, e),
+                                    builder: (context, snapshot) => snapshot
+                                                .data ==
+                                            null
+                                        ? const Icon(Icons.image_outlined)
+                                        : Image.file(snapshot.data!,
+                                            cacheWidth: 96,
+                                            fit: BoxFit.contain,
+                                            errorBuilder: (_, error, stack) =>
+                                                const Icon(
+                                                    Icons.image_outlined)))
+                                : Icon(switch (e.value['kind']) {
+                                    'image' => Icons.image_outlined,
+                                    'video' => Icons.videocam_outlined,
+                                    _ => Icons.audio_file_outlined,
+                                  })),
+                        const SizedBox(width: 8),
+                        Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                              Text(e.value['name'] as String,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: settingsItemTitleStyle),
+                              Text(
+                                  '${(e.value['bytes'] / 1048576).toStringAsFixed(1)} MB · ${switch (e.value['kind']) {
+                                    'image' => l.mediaImage,
+                                    'video' => l.mediaVideo,
+                                    _ => l.mediaAudio
+                                  }}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: settingsHintStyle),
+                            ])),
+                        IconButton(
+                          key: Key('media-preview-${e.key}'),
+                          tooltip: _busy
+                              ? l.mediaWorking
+                              : service != null
+                                  ? l.mediaPreview
+                                  : library.hasError
+                                      ? l.mediaLoadFailed
+                                      : l.loading,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: _busy || service == null
+                              ? null
+                              : () => _preview(service, e),
+                          // Images are looked at, sounds and videos are played.
+                          icon: Icon(
+                              e.value['kind'] == 'image'
+                                  ? Icons.visibility_outlined
+                                  : Icons.play_circle_outline,
+                              size: 18),
+                        ),
+                        IconButton(
+                          key: Key('media-rename-${e.key}'),
+                          tooltip: l.mediaRename,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: _busy ? null : () => _rename(e),
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                        ),
+                        IconButton(
+                          key: Key('media-delete-${e.key}'),
+                          tooltip: l.mediaDelete,
+                          visualDensity: VisualDensity.compact,
+                          color: const Color(0xFFFF6B6B),
+                          onPressed: _busy || service == null
+                              ? null
+                              : () => _delete(e),
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                        ),
+                      ]));
+                },
+              ),
+            ),
         ]);
   }
 }

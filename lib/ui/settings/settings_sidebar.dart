@@ -108,6 +108,9 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
     if (!ref.read(chatConnectionProvider)) _queueTextSettingsSave();
   }
 
+  Future<void> _saveSetting(SettingsModel settings) => saveLiveSettings(
+      context, ref.read(settingsProvider.notifier).update(settings));
+
   Future<void> _saveTextSettings({TextEditingController? onlyChannel}) async {
     if (onlyChannel == null) _textSettingsDebounce?.cancel();
     final notifier = ref.read(settingsProvider.notifier);
@@ -635,7 +638,6 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           context,
           l,
           s,
-          notifier,
           isRunning,
           sessionPhase,
           hasChannels,
@@ -664,7 +666,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           overlayState.phase == OverlayServerPhase.ready,
         );
       case 2:
-        return _buildStyleTab(ref, context, l, s, notifier);
+        return _buildStyleTab(ref, context, l, s);
       case 3:
         final overlayUrl = ref.watch(overlayUrlProvider);
         final overlayCopyUrl =
@@ -719,7 +721,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
       case 6:
         return _searchSection('templates', const TemplatesCard());
       default:
-        return _buildSystemTab(ref, context, l, s, notifier);
+        return _buildSystemTab(ref, context, l, s);
     }
   }
 
@@ -807,6 +809,18 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    if (ref.watch(settingsInitializationProvider).isLoading) {
+      return ColoredBox(
+        color: const Color(0xFF141414),
+        child: Center(
+          key: const Key('settings-loading'),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(l.loading, style: settingsBodyStyle),
+          ),
+        ),
+      );
+    }
     final searching = _search.text.trim().isNotEmpty;
     final results = searching
         ? searchSettings(l, _search.text)

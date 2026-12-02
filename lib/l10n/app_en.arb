@@ -1586,7 +1586,22 @@
   "sessionExportSaved": "CSV saved.",
   "sessionNoChatExport": "No chat messages to export yet.",
   "sessionNoParticipantsExport": "No participants to export yet.",
-  "nameColorHexInvalid": "Enter a hex color in #RRGGBB format.",
+  "clockModeChangeConfirm": "Change mode and discard the timer’s current time?",
+  "clockModeChange": "Change mode",
+  "pollDeleteSetupConfirm": "Delete the saved poll “{name}”?",
+  "giveawayClearHistoryConfirm": "Clear all giveaway history?",
+  "queueSaveFailed": "Could not save the queue. Try again.",
+  "giveawayHistorySaveFailed": "Could not save the giveaway history. Try again.",
+  "templatePreviewServerOff": "Start the local server in OBS settings to preview this template.",
+  "nameColorHexFormat": "Use #RRGGBB or #AARRGGBB. The alpha value is ignored.",
+  "nameColorHexInvalid": "Enter a valid #RRGGBB or #AARRGGBB hex color.",
+  "alertTierDuplicate": "Another tier already uses {amount}.",
+  "@pollDeleteSetupConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "@alertTierDuplicate": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
   "@profileLimit": {
     "placeholders": {
       "count": {

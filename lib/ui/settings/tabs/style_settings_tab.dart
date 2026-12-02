@@ -6,14 +6,13 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
     BuildContext context,
     AppLocalizations l,
     SettingsModel s,
-    SettingsNotifier notifier,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _previewCard(ref, l),
         _searchSection('textAndNames',
-            _TextAndNamesCard(settings: s, onChanged: notifier.update)),
+            _TextAndNamesCard(settings: s, onChanged: _saveSetting)),
         UiCard(
           wrapHeader: _searchHeader('appearance'),
           title: l.appearance,
@@ -26,7 +25,7 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
               min: 10,
               max: 28,
               unit: 'px',
-              onChanged: (v) => notifier.update(s.copyWith(fontSize: v)),
+              onChanged: (v) => _saveSetting(s.copyWith(fontSize: v)),
             ),
             StyledSliderRow(
               label: l.lineHeight,
@@ -34,7 +33,7 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
               value: s.chatLineHeight,
               min: 1,
               max: 2,
-              onChanged: (v) => notifier.update(s.copyWith(chatLineHeight: v)),
+              onChanged: (v) => _saveSetting(s.copyWith(chatLineHeight: v)),
             ),
             StyledSliderRow(
               label: l.fontWeight,
@@ -43,13 +42,13 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
               min: 100,
               max: 900,
               divisions: 8,
-              onChanged: (v) => notifier.update(s.copyWith(chatFontWeight: v)),
+              onChanged: (v) => _saveSetting(s.copyWith(chatFontWeight: v)),
             ),
             _dropdownRow(
               l.textAlignment,
               s.chatTextAlign,
               const ['left', 'center', 'right'],
-              (v) => notifier.update(s.copyWith(chatTextAlign: v)),
+              (v) => _saveSetting(s.copyWith(chatTextAlign: v)),
               optionLabel: (v) => _alignmentLabel(l, v),
             ),
             StyledSliderRow(
@@ -60,7 +59,7 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
               max: 1.0,
               unit: '%',
               onChanged: (v) =>
-                  notifier.update(s.copyWith(chatMaxMessageWidth: v)),
+                  _saveSetting(s.copyWith(chatMaxMessageWidth: v)),
             ),
             StyledSliderRow(
               label: l.horizontalPadding,
@@ -70,7 +69,7 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
               max: 64,
               unit: 'px',
               onChanged: (v) =>
-                  notifier.update(s.copyWith(chatHorizontalPadding: v)),
+                  _saveSetting(s.copyWith(chatHorizontalPadding: v)),
             ),
           ],
         ),
@@ -86,7 +85,7 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
               min: 0,
               max: 1,
               unit: '%',
-              onChanged: (v) => notifier.update(s.copyWith(bgOpacity: v)),
+              onChanged: (v) => _saveSetting(s.copyWith(bgOpacity: v)),
             ),
             StyledSliderRow(
               label: l.bubbleOpacity,
@@ -95,7 +94,7 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
               min: 0,
               max: 1,
               unit: '%',
-              onChanged: (v) => notifier.update(s.copyWith(messageOpacity: v)),
+              onChanged: (v) => _saveSetting(s.copyWith(messageOpacity: v)),
             ),
             StyledSliderRow(
               label: l.borderRadius,
@@ -104,7 +103,7 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
               min: 0,
               max: 24,
               unit: 'px',
-              onChanged: (v) => notifier.update(s.copyWith(borderRadius: v)),
+              onChanged: (v) => _saveSetting(s.copyWith(borderRadius: v)),
             ),
             StyledSliderRow(
               label: l.messageGap,
@@ -113,22 +112,22 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
               min: 0,
               max: 16,
               unit: 'px',
-              onChanged: (v) => notifier.update(s.copyWith(messageGap: v)),
+              onChanged: (v) => _saveSetting(s.copyWith(messageGap: v)),
             ),
             _switchRow(
               l.bubble,
               s.showBubble,
-              (v) => notifier.update(s.copyWith(showBubble: v)),
+              (v) => _saveSetting(s.copyWith(showBubble: v)),
             ),
             _switchRow(
               l.bubbleShadow,
               s.showBubbleShadow,
-              (v) => notifier.update(s.copyWith(showBubbleShadow: v)),
+              (v) => _saveSetting(s.copyWith(showBubbleShadow: v)),
             ),
             _switchRow(
               l.textShadow,
               s.chatTextShadow,
-              (v) => notifier.update(s.copyWith(chatTextShadow: v)),
+              (v) => _saveSetting(s.copyWith(chatTextShadow: v)),
             ),
             StyledSliderRow(
               label: l.textOutline,
@@ -137,7 +136,7 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
               min: 0,
               max: 4,
               unit: 'px',
-              onChanged: (v) => notifier.update(s.copyWith(chatTextStroke: v)),
+              onChanged: (v) => _saveSetting(s.copyWith(chatTextStroke: v)),
             ),
           ],
         ),
@@ -149,30 +148,30 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
             _switchRow(
               l.avatars,
               s.showAvatars,
-              (v) => notifier.update(s.copyWith(showAvatars: v)),
+              (v) => _saveSetting(s.copyWith(showAvatars: v)),
             ),
             _switchRow(
               l.platformIcon,
               s.showPlatformIcons,
-              (v) => notifier.update(s.copyWith(showPlatformIcons: v)),
+              (v) => _saveSetting(s.copyWith(showPlatformIcons: v)),
             ),
             _switchRow(
               l.badges,
               s.showBadges,
-              (v) => notifier.update(s.copyWith(showBadges: v)),
+              (v) => _saveSetting(s.copyWith(showBadges: v)),
             ),
             if (s.youtubeDualStreamEnabled)
               _switchRow(
                 l.youtubeStreamBadges,
                 s.showYoutubeStreamBadges,
-                (v) => notifier.update(
+                (v) => _saveSetting(
                   s.copyWith(showYoutubeStreamBadges: v),
                 ),
               ),
             _switchRow(
               l.timestamp,
               s.showTimestamp,
-              (v) => notifier.update(s.copyWith(showTimestamp: v)),
+              (v) => _saveSetting(s.copyWith(showTimestamp: v)),
             ),
           ],
         ),

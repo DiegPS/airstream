@@ -4,7 +4,6 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
   Widget _buildWhatToRead(
     AppLocalizations l,
     SettingsModel s,
-    SettingsNotifier notifier,
   ) {
     final roles = {
       TtsRole.everyone: l.ttsRoleEveryone,
@@ -46,7 +45,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                   } else {
                     next.remove(role.key);
                   }
-                  notifier.update(s.copyWith(ttsRoles: next));
+                  _saveSetting(s.copyWith(ttsRoles: next));
                 },
               ),
           ],
@@ -64,21 +63,21 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                 onSelected: (selected) {
                   final next = {...s.ttsPlatforms};
                   selected ? next.add(platform.key) : next.remove(platform.key);
-                  notifier.update(s.copyWith(ttsPlatforms: next));
+                  _saveSetting(s.copyWith(ttsPlatforms: next));
                 },
               ),
           ],
         ),
         _switchRow(l.ttsAlwaysReadSupport, s.ttsAlwaysReadSupport,
-            (v) => notifier.update(s.copyWith(ttsAlwaysReadSupport: v))),
+            (v) => _saveSetting(s.copyWith(ttsAlwaysReadSupport: v))),
         KeyedSubtree(
           key: const Key('tts-links'),
           child: _dropdownRow(
             l.ttsLinks,
             s.ttsLinks.name,
             TtsLinks.values.map((link) => link.name).toList(),
-            (v) => notifier
-                .update(s.copyWith(ttsLinks: TtsLinks.values.byName(v))),
+            (v) =>
+                _saveSetting(s.copyWith(ttsLinks: TtsLinks.values.byName(v))),
             optionLabel: (v) => switch (TtsLinks.values.byName(v)) {
               TtsLinks.read => l.ttsLinksRead,
               TtsLinks.sayLink => l.ttsLinksSay,
@@ -87,7 +86,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
           ),
         ),
         _switchRow(l.ttsSkipEmoteOnly, s.ttsSkipEmoteOnly,
-            (v) => notifier.update(s.copyWith(ttsSkipEmoteOnly: v))),
+            (v) => _saveSetting(s.copyWith(ttsSkipEmoteOnly: v))),
       ],
     );
   }
@@ -115,7 +114,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
           description: l.ttsDescription,
           trailing: Switch(
             value: s.ttsEnabled,
-            onChanged: (v) => notifier.update(s.copyWith(ttsEnabled: v)),
+            onChanged: (v) => _saveSetting(s.copyWith(ttsEnabled: v)),
             activeThumbColor: const Color(0xFF53FC18),
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
@@ -162,7 +161,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                                 ? TtsModelCatalog.piperSpain
                                 : TtsModelCatalog.piperMexico)
                             : TtsModelCatalog.byId(id);
-                        notifier.update(s.copyWith(
+                        _saveSetting(s.copyWith(
                           ttsModelId: next.id,
                           ttsVoice: next.voices.first.id,
                           ttsLanguage: next.languages.first.code,
@@ -250,7 +249,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                       l.voice,
                       voice,
                       model.voices.map((v) => v.id).toList(),
-                      (v) => notifier.update(s.copyWith(ttsVoice: v)),
+                      (v) => _saveSetting(s.copyWith(ttsVoice: v)),
                       optionLabel: (id) => _ttsVoiceLabel(l, model, id),
                     ),
                     _dropdownRow(
@@ -259,13 +258,13 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                       languageOptions,
                       (value) {
                         if (model.family != TtsModelFamily.vits) {
-                          notifier.update(s.copyWith(ttsLanguage: value));
+                          _saveSetting(s.copyWith(ttsLanguage: value));
                           return;
                         }
                         final next = value == 'es-ES'
                             ? TtsModelCatalog.piperSpain
                             : TtsModelCatalog.piperMexico;
-                        notifier.update(s.copyWith(
+                        _saveSetting(s.copyWith(
                           ttsModelId: next.id,
                           ttsVoice: next.voices.first.id,
                           ttsLanguage: value,
@@ -336,7 +335,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                           if (s.ttsReferenceAudioPath.isNotEmpty)
                             IconButton(
                               tooltip: l.useBundledSample,
-                              onPressed: () => notifier.update(s.copyWith(
+                              onPressed: () => _saveSetting(s.copyWith(
                                 ttsReferenceAudioPath: '',
                                 ttsReferenceText: '',
                               )),
@@ -366,8 +365,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                             ? s.ttsSteps.toString()
                             : model.defaultSteps.toString(),
                         const ['3', '4', '5', '6', '8', '12'],
-                        (v) =>
-                            notifier.update(s.copyWith(ttsSteps: int.parse(v))),
+                        (v) => _saveSetting(s.copyWith(ttsSteps: int.parse(v))),
                         optionLabel: (v) => l.ttsInferenceSteps(int.parse(v)),
                       ),
                     StyledSliderRow(
@@ -377,8 +375,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                       max: 1.6,
                       divisions: 20,
                       unit: 'x',
-                      onChanged: (v) =>
-                          notifier.update(s.copyWith(ttsSpeed: v)),
+                      onChanged: (v) => _saveSetting(s.copyWith(ttsSpeed: v)),
                     ),
                   ],
                 );
@@ -409,7 +406,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                 ),
               ),
               const SizedBox(height: 12),
-              _buildWhatToRead(l, s, notifier),
+              _buildWhatToRead(l, s),
               const SizedBox(height: 8),
               StyledSliderRow(
                 label: l.ttsUserCooldown,
@@ -419,7 +416,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                 max: 60,
                 divisions: 12,
                 unit: 's',
-                onChanged: (v) => notifier.update(
+                onChanged: (v) => _saveSetting(
                   s.copyWith(ttsUserCooldownSeconds: v.round()),
                 ),
               ),
@@ -435,7 +432,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                 min: 40,
                 max: ttsMaxCharactersLimit.toDouble(),
                 divisions: 22,
-                onChanged: (v) => notifier.update(
+                onChanged: (v) => _saveSetting(
                   s.copyWith(ttsMaxCharacters: v.round()),
                 ),
               ),
@@ -459,7 +456,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
               _switchRow(
                 l.commandMode,
                 s.ttsCommandMode,
-                (v) => notifier.update(s.copyWith(ttsCommandMode: v)),
+                (v) => _saveSetting(s.copyWith(ttsCommandMode: v)),
               ),
               if (s.ttsCommandMode) ...[
                 const SizedBox(height: 8),
@@ -474,7 +471,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                 _switchRow(
                   l.ignoreCommandCase,
                   s.ttsCommandIgnoreCase,
-                  (v) => notifier.update(s.copyWith(ttsCommandIgnoreCase: v)),
+                  (v) => _saveSetting(s.copyWith(ttsCommandIgnoreCase: v)),
                 ),
               ],
               const SizedBox(height: 8),
@@ -501,7 +498,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
           description: l.captionsDescription,
           trailing: Switch(
             value: s.liveCaptionsEnabled,
-            onChanged: (v) => unawaited(notifier.update(
+            onChanged: (v) => unawaited(_saveSetting(
               s.copyWith(liveCaptionsEnabled: v),
             )),
             activeThumbColor: const Color(0xFF53FC18),
@@ -523,7 +520,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                       l.spokenLanguage,
                       source,
                       model.languages.map((item) => item.code).toList(),
-                      (value) => notifier.update(s.copyWith(
+                      (value) => _saveSetting(s.copyWith(
                         liveCaptionsSourceLanguage: value,
                         liveCaptionsTargetLanguage: value,
                       )),
@@ -536,7 +533,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                           ? s.liveCaptionsTargetLanguage
                           : source,
                       targets.map((item) => item.code).toList(),
-                      (value) => notifier.update(s.copyWith(
+                      (value) => _saveSetting(s.copyWith(
                         liveCaptionsTargetLanguage: value,
                       )),
                       optionLabel: (value) => _languageLabel(l, value),
@@ -547,21 +544,21 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
               _switchRow(
                 l.sendCaptionsToObs,
                 s.liveCaptionsOverlayEnabled,
-                (value) => notifier.update(
+                (value) => _saveSetting(
                   s.copyWith(liveCaptionsOverlayEnabled: value),
                 ),
               ),
               _switchRow(
                 l.noiseReduction,
                 s.liveCaptionsDenoiseEnabled,
-                (value) => notifier.update(
+                (value) => _saveSetting(
                   s.copyWith(liveCaptionsDenoiseEnabled: value),
                 ),
               ),
               _switchRow(
                 l.voiceCommandsObs,
                 s.voiceCommandsEnabled,
-                (value) => notifier.update(
+                (value) => _saveSetting(
                   s.copyWith(voiceCommandsEnabled: value),
                 ),
               ),

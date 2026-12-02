@@ -6,7 +6,6 @@ extension _SystemSettingsTabBuilder on _SettingsSidebarState {
     BuildContext context,
     AppLocalizations l,
     SettingsModel s,
-    SettingsNotifier notifier,
   ) {
     final win = ref.watch(windowStateProvider);
     final winNotifier = ref.read(windowStateProvider.notifier);
@@ -51,7 +50,7 @@ extension _SystemSettingsTabBuilder on _SettingsSidebarState {
               l.language,
               s.appLanguageCode,
               const ['en', 'es'],
-              (v) => notifier.update(s.copyWith(appLanguageCode: v)),
+              (v) => _saveSetting(s.copyWith(appLanguageCode: v)),
               optionLabel: (v) => v == 'es' ? l.spanish : l.english,
             ),
           ],
@@ -106,7 +105,7 @@ extension _SystemSettingsTabBuilder on _SettingsSidebarState {
               l.chatLogSave,
               l.chatLogDescription,
               s.saveChatLog,
-              (v) => notifier.update(s.copyWith(saveChatLog: v)),
+              (v) => _saveSetting(s.copyWith(saveChatLog: v)),
             ),
             Align(
               alignment: Alignment.centerLeft,
