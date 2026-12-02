@@ -41,8 +41,8 @@ void main() {
     expect(es.alignmentLeft, 'Izquierda');
     expect(en.animationFadeIn, 'Fade in');
     expect(es.animationFadeIn, 'Aparecer gradualmente');
-    expect(en.obsStatusConnected, 'OBS: Connected');
-    expect(es.obsStatusConnected, 'OBS: Conectado');
+    expect(en.obsStatusConnected, 'OBS: connected');
+    expect(es.obsStatusConnected, 'OBS: conectado');
   });
 }
 

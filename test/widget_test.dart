@@ -755,7 +755,8 @@ void main() {
     await tester.ensureVisible(rules);
     await tester.tap(rules);
     await tester.pumpAndSettle();
-    expect(find.text('Seconds per subscription or gifted sub'), findsOneWidget);
+    expect(find.text('Seconds per subscription or gifted subscription'),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -783,12 +784,12 @@ void main() {
           error: 'Connection refused', statusMessage: 'Connection refused'))),
     ], child: const AirstreamApp()));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('System & Window'));
+    await tester.tap(find.byTooltip('System and window'));
     await tester.pumpAndSettle();
     final card = find.byKey(const Key('diagnostics-card'));
     expect(card, findsOneWidget);
     expect(tester.getTopLeft(card).dy,
-        lessThan(tester.getTopLeft(find.text('Desktop Window')).dy));
+        lessThan(tester.getTopLeft(find.text('Desktop window')).dy));
     final obs = find.byKey(const Key('diagnostics-obs'));
     expect(find.descendant(of: obs, matching: find.text('Connection refused')),
         findsOneWidget);
@@ -874,8 +875,7 @@ void main() {
     await tester.tap(replay);
     await tester.pumpAndSettle();
     expect(overlay.replayed, ['one']);
-    expect(
-        find.textContaining('Replay sent to the alerts page'), findsOneWidget);
+    expect(find.textContaining('Alert queued for replay.'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(ProviderScope(
@@ -895,7 +895,7 @@ void main() {
     overlay.hasClients = false;
     await tester.tap(find.byKey(const Key('recent-alert-replay-two')));
     await tester.pumpAndSettle();
-    expect(find.text('Open the alerts overlay in OBS/browser first'),
+    expect(find.text('Open the alerts overlay in OBS or a browser first.'),
         findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     unawaited(app.dispose());
@@ -944,7 +944,7 @@ void main() {
     expect(find.text('Panel'), findsNothing);
     expect(find.text('Conexiones'), findsNothing);
 
-    await tester.tap(find.byTooltip('TTS & Voice'));
+    await tester.tap(find.byTooltip('TTS and voice'));
     await tester.pump();
     expect(find.text('Voice reader (TTS)'), findsOneWidget);
     expect(find.text('Lector de voz (TTS)'), findsNothing);
@@ -966,7 +966,7 @@ void main() {
     Finder youtubeInput() => find.byWidgetPredicate(
           (widget) =>
               widget is TextField &&
-              widget.decoration?.hintText == '@handle · channel ID · video ID',
+              widget.decoration?.hintText == '@handle, channel ID, or video ID',
         );
     Finder youtubeInputDecorator() => find.descendant(
           of: youtubeInput(),
@@ -1028,11 +1028,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Connections'), findsWidgets);
     for (final tab in const <(String, String)>[
-      ('TTS & Voice', 'Voice reader (TTS)'),
-      ('Appearance', 'Message Design'),
-      ('OBS & Overlay', 'OBS Integration'),
-      ('System & Window', 'Desktop Window'),
-      ('Connections', 'YouTube handle, channel ID, video ID, or URL'),
+      ('TTS and voice', 'Voice reader (TTS)'),
+      ('Appearance', 'Message design'),
+      ('OBS and overlay', 'OBS integration'),
+      ('System and window', 'Desktop window'),
+      ('Connections', 'YouTube channel, video, or URL'),
     ]) {
       await tester.tap(find.byTooltip(tab.$1));
       await tester.pump();
@@ -1082,7 +1082,7 @@ void main() {
       child: const AirstreamApp(),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('TTS & Voice'));
+    await tester.tap(find.byTooltip('TTS and voice · Enabled'));
     await tester.pumpAndSettle();
     final choose = find.text('Choose WAV');
     await tester.ensureVisible(choose);
@@ -1321,8 +1321,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Retry'), findsWidgets);
-    expect(find.textContaining('could not connect'), findsNWidgets(2));
-    expect(find.textContaining('YouTube could not connect'), findsOneWidget);
+    expect(find.textContaining('Could not connect'), findsNWidgets(2));
+    expect(find.textContaining('Could not connect to YouTube'), findsOneWidget);
     expect(find.text('Stop'), findsOneWidget);
     expect(find.text('Retry YouTube'), findsOneWidget);
 
@@ -1406,7 +1406,7 @@ void main() {
         .toList();
     expect(tooltips, contains('YouTube: connected'));
     expect(tooltips, contains('Twitch: connecting…'));
-    expect(tooltips, contains(contains('Kick could not connect')));
+    expect(tooltips, contains(contains('Could not connect to Kick')));
     expect(tooltips, isNot(contains('HTTP 404')));
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -1557,7 +1557,7 @@ void main() {
     ));
     await tester.pump();
     final youtube =
-        find.widgetWithText(TextField, '@handle · channel ID · video ID');
+        find.widgetWithText(TextField, '@handle, channel ID, or video ID');
     final twitch = find.widgetWithText(TextField, 'channel_name');
     await tester.enterText(youtube, '@new');
     await settings.update(settings.state.copyWith(fontSize: 24));
@@ -1594,8 +1594,8 @@ void main() {
       child: const AirstreamApp(),
     ));
     await tester.pump();
-    expect(find.byTooltip('YouTube broadcast ended'), findsOneWidget);
-    expect(find.text('YouTube broadcast ended'), findsNWidgets(2));
+    expect(find.byTooltip('YouTube stream ended'), findsOneWidget);
+    expect(find.text('YouTube stream ended'), findsNWidgets(2));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -1612,7 +1612,7 @@ void main() {
       child: const AirstreamApp(),
     ));
     await tester.pump();
-    await tester.tap(find.byTooltip('OBS & Overlay'));
+    await tester.tap(find.byTooltip('OBS and overlay'));
     await tester.pump();
     final warning = find.text('OBS password not saved');
     expect(warning, findsNothing);
@@ -1646,7 +1646,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.byTooltip('OBS & Overlay'));
+    await tester.tap(find.byTooltip('OBS and overlay'));
     await tester.pump();
 
     final port = find.widgetWithText(TextField, '8080');
@@ -1821,7 +1821,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Blocked users'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('System & Window'));
+    await tester.tap(find.byTooltip('System and window'));
     await tester.pump();
     expect(find.text('Blocked users'), findsNothing);
 
@@ -2278,7 +2278,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.byTooltip('System & Window'));
+    await tester.tap(find.byTooltip('System and window'));
     await tester.pump();
 
     final name = find.byKey(const Key('profile-name'));
@@ -2359,7 +2359,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.byTooltip('System & Window'));
+    await tester.tap(find.byTooltip('System and window'));
     await tester.pump();
 
     final record = find.byKey(const Key('shortcut-record-silenceTts'));
@@ -2403,7 +2403,7 @@ void main() {
       child: const AirstreamApp(),
     ));
     await tester.pump();
-    await tester.tap(find.byTooltip('OBS & Overlay'));
+    await tester.tap(find.byTooltip('OBS and overlay'));
     await tester.pump();
     final raid = find.descendant(
         of: find.byKey(const Key('alert-type-raid')),
@@ -2435,7 +2435,7 @@ void main() {
     final container =
         ProviderScope.containerOf(tester.element(find.byType(AirstreamApp)));
     expect(container.read(chatPreviewProvider), isFalse);
-    await tester.tap(find.byTooltip('OBS & Overlay'));
+    await tester.tap(find.byTooltip('OBS and overlay'));
     await tester.pump();
     final row = find.byKey(const Key('overlay-style-preset-bigBubbles'));
     expect(
@@ -2472,7 +2472,7 @@ void main() {
       overlayUrlProvider.overrideWith((ref) => null),
     ], child: const AirstreamApp()));
     await tester.pump();
-    await tester.tap(find.byTooltip('OBS & Overlay'));
+    await tester.tap(find.byTooltip('OBS and overlay'));
     await tester.pump();
     final expand = find.byKey(const Key('alert-type-options-raid'));
     await tester.ensureVisible(expand);
@@ -2503,7 +2503,7 @@ void main() {
     expect(settings.state.alertTypeOptions['raid']!['animation'], 'fade');
     await tester.tap(entrance);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Use general').last);
+    await tester.tap(find.text('Use default duration').last);
     await tester.pumpAndSettle();
     expect(settings.state.alertTypeOptions['raid']!.containsKey('animation'),
         isFalse);
@@ -2537,7 +2537,7 @@ void main() {
       overlayUrlProvider.overrideWith((ref) => null)
     ], child: const AirstreamApp()));
     await tester.pump();
-    await tester.tap(find.byTooltip('OBS & Overlay'));
+    await tester.tap(find.byTooltip('OBS and overlay'));
     await tester.pump();
     final expand = find.byKey(const Key('alert-type-options-raid'));
     await tester.ensureVisible(expand);
@@ -2577,7 +2577,7 @@ void main() {
       overlayUrlProvider.overrideWith((ref) => null),
     ], child: const AirstreamApp()));
     await tester.pump();
-    await tester.tap(find.byTooltip('OBS & Overlay'));
+    await tester.tap(find.byTooltip('OBS and overlay'));
     await tester.pump();
     final expand = find.byKey(const Key('alert-type-options-raid'));
     await tester.ensureVisible(expand);
@@ -2596,7 +2596,7 @@ void main() {
     await tester.ensureVisible(test);
     await tester.tap(test);
     await tester.pump();
-    expect(find.text('Open the alerts overlay in OBS/browser first'),
+    expect(find.text('Open the alerts overlay in OBS or a browser first.'),
         findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -2652,8 +2652,9 @@ void main() {
             )));
         await tester.pumpAndSettle();
         expect(tester.getSize(sidebarFinder).width, 360);
-        final live = language == 'en' ? 'Live' : 'En directo';
-        final obs = language == 'en' ? 'OBS & Overlay' : 'OBS y superposición';
+        final live = language == 'en' ? 'Live' : 'En vivo';
+        final obs =
+            language == 'en' ? 'OBS and overlay' : 'OBS y superposición';
         await tester.tap(find.byTooltip(obs));
         await tester.pumpAndSettle();
         expect(find.byType(PollCard), findsNothing);
@@ -2860,7 +2861,7 @@ void main() {
           await tester.pump();
           expect(
               find.text(
-                  language == 'en' ? 'OBS Integration' : 'Integración OBS'),
+                  language == 'en' ? 'OBS integration' : 'Integración con OBS'),
               findsOneWidget);
         }
         await tester
@@ -2979,11 +2980,12 @@ void main() {
         'recent-support': spanish ? 'Apoyos recientes' : 'Recent support',
         'starting-soon': spanish ? 'Empezamos pronto' : 'Starting soon',
         'be-right-back': spanish ? 'Vuelvo enseguida' : 'Be right back',
-        'stream-ending': spanish ? 'Fin del directo' : 'Stream ending',
+        'stream-ending': spanish ? 'Fin de la transmisión' : 'Stream ending',
         'credits': spanish ? 'Créditos' : 'Credits',
         'ticker': spanish ? 'Barra informativa' : 'Ticker',
         'latest-support': spanish ? 'Último apoyo' : 'Latest support',
-        'top-supporters': spanish ? 'Top del directo' : 'Top of the stream',
+        'top-supporters':
+            spanish ? 'Top de la transmisión' : 'Top of the stream',
         'poll': spanish ? 'Encuesta' : 'Poll',
         'scoreboard': spanish ? 'Marcador' : 'Scoreboard',
         'word-cloud': spanish ? 'Nube de palabras' : 'Word cloud',

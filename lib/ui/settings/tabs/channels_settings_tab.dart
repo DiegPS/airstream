@@ -40,8 +40,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _label(l.highlightSound),
-        Text(l.highlightSoundDescription,
-            style: const TextStyle(color: Colors.white54, fontSize: 11)),
+        Text(l.highlightSoundDescription, style: settingsHintStyle),
         for (final entry in kinds.entries)
           KeyedSubtree(
             key: Key('highlight-sound-${entry.key.name}'),
@@ -57,8 +56,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
               optionLabel: (v) => labels[v]!,
             ),
           ),
-        Text(l.highlightSoundPriority,
-            style: const TextStyle(color: Colors.white54, fontSize: 11)),
+        Text(l.highlightSoundPriority, style: settingsHintStyle),
       ],
     );
   }
@@ -76,6 +74,9 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
   ) {
     final dualYoutube = s.youtubeDualStreamEnabled;
     final chatRequested = sessionPhase != ChatSessionPhase.idle;
+    final hasYoutubeInput = _form.ytHandle.text.trim().isNotEmpty;
+    final hasTwitchInput = _form.twitch.text.trim().isNotEmpty;
+    final hasKickInput = _form.kick.text.trim().isNotEmpty;
 
     Widget status(String id, String label, bool configured) {
       if (!configured) return const SizedBox.shrink();
@@ -127,18 +128,22 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Switch(
-                    value: _form.ytHandle.text.trim().isNotEmpty &&
-                        s.youtubeEnabled,
-                    onChanged: _form.ytHandle.text.trim().isEmpty
-                        ? null
-                        : (value) =>
-                            _saveSetting(s.copyWith(youtubeEnabled: value)),
-                    activeThumbColor: const Color(0xFF53FC18),
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  Semantics(
+                    label: 'YouTube',
+                    child: Switch(
+                      value: hasYoutubeInput && s.youtubeEnabled,
+                      onChanged: hasYoutubeInput
+                          ? (value) =>
+                              _saveSetting(s.copyWith(youtubeEnabled: value))
+                          : null,
+                      activeThumbColor: const Color(0xFF53FC18),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
                   ),
                 ],
               ),
+              if (!hasYoutubeInput)
+                Text(l.settingsEnableChannelHelp, style: settingsHintStyle),
               status('youtube', 'YouTube', hasSingleYoutubeChat(s)),
               const SizedBox(height: 12),
             ],
@@ -157,17 +162,22 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Switch(
-                  value: _form.twitch.text.trim().isNotEmpty && s.twitchEnabled,
-                  onChanged: _form.twitch.text.trim().isEmpty
-                      ? null
-                      : (value) =>
-                          _saveSetting(s.copyWith(twitchEnabled: value)),
-                  activeThumbColor: const Color(0xFF53FC18),
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                Semantics(
+                  label: 'Twitch',
+                  child: Switch(
+                    value: hasTwitchInput && s.twitchEnabled,
+                    onChanged: hasTwitchInput
+                        ? (value) =>
+                            _saveSetting(s.copyWith(twitchEnabled: value))
+                        : null,
+                    activeThumbColor: const Color(0xFF53FC18),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                 ),
               ],
             ),
+            if (!hasTwitchInput)
+              Text(l.settingsEnableChannelHelp, style: settingsHintStyle),
             status('twitch', 'Twitch',
                 s.twitchEnabled && s.twitchChannel.trim().isNotEmpty),
             const SizedBox(height: 12),
@@ -186,16 +196,22 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Switch(
-                  value: _form.kick.text.trim().isNotEmpty && s.kickEnabled,
-                  onChanged: _form.kick.text.trim().isEmpty
-                      ? null
-                      : (value) => _saveSetting(s.copyWith(kickEnabled: value)),
-                  activeThumbColor: const Color(0xFF53FC18),
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                Semantics(
+                  label: 'Kick',
+                  child: Switch(
+                    value: hasKickInput && s.kickEnabled,
+                    onChanged: hasKickInput
+                        ? (value) =>
+                            _saveSetting(s.copyWith(kickEnabled: value))
+                        : null,
+                    activeThumbColor: const Color(0xFF53FC18),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                 ),
               ],
             ),
+            if (!hasKickInput)
+              Text(l.settingsEnableChannelHelp, style: settingsHintStyle),
             status(
                 'kick', 'Kick', s.kickEnabled && s.kickSlug.trim().isNotEmpty),
             const SizedBox(height: 14),
@@ -227,40 +243,22 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   ),
                 ],
               )
+            else if (isRunning)
+              OutlinedButton.icon(
+                onPressed: _stopChat,
+                icon: const Icon(Icons.stop_rounded, size: 20),
+                label: Text(l.stop),
+                style: secondarySettingsStyle(destructive: true),
+              )
             else
               SizedBox(
                 width: double.infinity,
                 height: 40,
                 child: ElevatedButton.icon(
-                  onPressed:
-                      isRunning ? _stopChat : (hasChannels ? _startChat : null),
-                  icon: Icon(
-                    isRunning ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                    size: 20,
-                  ),
-                  label: Text(
-                    isRunning
-                        ? l.stop
-                        : sessionPhase == ChatSessionPhase.failed
-                            ? l.retry
-                            : l.startChat,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isRunning
-                        ? const Color(0xFFFF5252)
-                        : const Color(0xFF53FC18),
-                    foregroundColor: Colors.black,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    disabledBackgroundColor: const Color(0xFF262626),
-                    disabledForegroundColor: Colors.white38,
-                  ),
+                  onPressed: hasChannels ? _startChat : null,
+                  icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                  label: Text(l.startChat),
+                  style: primarySettingsStyle(),
                 ),
               ),
             if (!hasChannels && !isRunning)
@@ -391,7 +389,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
             const SizedBox(height: 4),
             Text(
               l.blockedUsersHelp,
-              style: const TextStyle(color: Colors.white38, fontSize: 11),
+              style: settingsHintStyle,
             ),
             const SizedBox(height: 12),
             _label(l.blockedWordsOrPhrases),
@@ -412,7 +410,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
             const SizedBox(height: 4),
             Text(
               l.blockedWordsHelp,
-              style: const TextStyle(color: Colors.white38, fontSize: 11),
+              style: settingsHintStyle,
             ),
           ],
         ),
@@ -450,7 +448,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
             const SizedBox(height: 4),
             Text(
               l.highlightWordsHelp,
-              style: const TextStyle(color: Colors.white38, fontSize: 11),
+              style: settingsHintStyle,
             ),
             const SizedBox(height: 8),
             _switchTileWithSubtitle(

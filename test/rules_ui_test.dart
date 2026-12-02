@@ -482,7 +482,7 @@ void main() {
       final warning = find.descendant(
         of: dialog,
         matching: find.text(spanish
-            ? 'Lo que escriba el chat saldrá en tu directo'
+            ? 'Los mensajes del chat pueden aparecer en tu transmisión'
             : 'Chat text will appear on your stream'),
       );
 
@@ -516,7 +516,7 @@ void main() {
       expect(warning.hitTestable(), findsOneWidget);
 
       await add(
-          spanish ? 'Activar / desactivar filtro' : 'Turn filter on / off');
+          spanish ? 'Activar o desactivar filtro' : 'Turn filter on / off');
       field(1, 'source', source, 'Camera');
       field(1, 'filter', spanish ? 'Filtro' : 'Filter', 'Filter');
       final state = find.byKey(const Key('rule-action-1-state'));

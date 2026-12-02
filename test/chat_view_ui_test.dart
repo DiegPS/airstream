@@ -109,7 +109,7 @@ void main() {
       recordingBytes: 4000000000,
     ));
     await tester.pump();
-    final title = find.text('OBS: En directo · Grabación en pausa');
+    final title = find.text('OBS: en vivo · grabación en pausa');
     final viewport = tester.getRect(find.byType(ListView));
     expect(tester.getTopLeft(title).dy, greaterThan(viewport.bottom));
     expect(tester.getTopLeft(find.byTooltip('Tasa de bits')).dy,
@@ -120,7 +120,7 @@ void main() {
 
     obs.add(const ObsState(error: 'private error'));
     await tester.pump();
-    expect(find.text('OBS: Error de conexión'), findsOneWidget);
+    expect(find.text('OBS: error de conexión'), findsOneWidget);
     expect(find.textContaining('private error'), findsNothing);
   });
 

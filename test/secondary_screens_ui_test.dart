@@ -8,6 +8,7 @@ import 'package:airstream/l10n/app_localization_delegates.dart';
 import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/main.dart';
 import 'package:airstream/models/chat_message.dart';
+import 'package:airstream/models/chat_session_state.dart';
 import 'package:airstream/services/overlay_server.dart';
 import 'package:airstream/settings/settings_notifier.dart';
 import 'package:airstream/ui/widgets/diagnostics_card.dart';
@@ -15,6 +16,7 @@ import 'package:airstream/ui/widgets/global_shortcuts_card.dart';
 import 'package:airstream/ui/widgets/recent_alerts_card.dart';
 import 'package:airstream/ui/widgets/session_summary_dialog.dart';
 import 'package:airstream/ui/widgets/settings_profiles_card.dart';
+import 'package:airstream/ui/widgets/sidebar_tab_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +43,100 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
+  testWidgets('sidebar exposes distinct connection states at 360 px',
+      (tester) async {
+    narrow(tester);
+    final settings = SettingsNotifier(systemLanguageCode: () => 'es');
+    await settings.ready;
+    final phase = StateProvider((_) => ChatSessionPhase.idle);
+    final container = ProviderContainer(overrides: [
+      settingsProvider.overrideWith((_) => settings),
+      chatSessionPhaseProvider.overrideWith((ref) => ref.watch(phase)),
+    ]);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const AirstreamApp(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Mostrar menú lateral (Ctrl+B)'));
+    await tester.pumpAndSettle();
+
+    final bar = find.byType(SidebarTabBar);
+    final idleSize = tester.getSize(bar);
+    expect(idleSize.width, lessThanOrEqualTo(360));
+    for (final (state, icon, description) in [
+      (
+        ChatSessionPhase.connecting,
+        Icons.schedule_rounded,
+        'Conectando al chat…'
+      ),
+      (
+        ChatSessionPhase.partiallyConnected,
+        Icons.warning_amber_rounded,
+        'Conexión parcial',
+      ),
+      (ChatSessionPhase.connected, Icons.check_rounded, 'Conexión activa'),
+      (ChatSessionPhase.failed, Icons.close_rounded, 'Error de conexión'),
+    ]) {
+      container.read(phase.notifier).state = state;
+      await tester.pumpAndSettle();
+      final label = 'Conexiones · $description';
+      final tab = find.byTooltip(label);
+      final badge = find.descendant(of: tab, matching: find.byIcon(icon));
+      expect(badge, findsOneWidget);
+      expect(tester.getRect(tab).contains(tester.getCenter(badge)), isTrue);
+      expect(find.bySemanticsLabel(label), findsOneWidget);
+      expect(tester.getSize(bar), idleSize);
+      expect(tester.takeException(), isNull);
+    }
+  }, semanticsEnabled: true);
+
+  testWidgets('empty channel fields explain their disabled switches at 360 px',
+      (tester) async {
+    narrow(tester);
+    final settings = SettingsNotifier(systemLanguageCode: () => 'es');
+    await settings.ready;
+    await tester.pumpWidget(ProviderScope(
+      overrides: [settingsProvider.overrideWith((_) => settings)],
+      child: const AirstreamApp(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Mostrar menú lateral (Ctrl+B)'));
+    await tester.pumpAndSettle();
+
+    final help = find.text('Completa este campo para activar la conexión.');
+    Finder toggle(String platform) => find.descendant(
+          of: find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics && widget.properties.label == platform,
+          ),
+          matching: find.byType(Switch),
+        );
+
+    expect(help.hitTestable(), findsNWidgets(3));
+    for (final platform in ['YouTube', 'Twitch', 'Kick']) {
+      expect(tester.widget<Switch>(toggle(platform)).onChanged, isNull);
+    }
+    final twitch = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField &&
+          widget.decoration?.hintText == 'nombre_del_canal',
+    );
+    await tester.enterText(twitch, '   ');
+    await tester.pump();
+    expect(tester.widget<Switch>(toggle('Twitch')).onChanged, isNull);
+    expect(help, findsNWidgets(3));
+
+    await tester.enterText(twitch, 'canal');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(settings.state.twitchChannel, 'canal');
+    expect(tester.widget<Switch>(toggle('Twitch')).onChanged, isNotNull);
+    expect(help, findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('profile submit works and overwrite and delete can be cancelled',
       (tester) async {
     narrow(tester);
@@ -62,7 +158,7 @@ void main() {
     await submit();
     expect(container.read(settingsProvider).profiles.keys, [name]);
     await submit();
-    expect(find.text('¿Sobrescribir el perfil guardado?'), findsOneWidget);
+    expect(find.text('¿Reemplazar el perfil guardado?'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile-delete-$name')));
@@ -131,7 +227,7 @@ void main() {
       child: _host(const RecentAlertsCard()),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Vaciar alertas en espera'));
+    await tester.tap(find.byTooltip('Vaciar alertas pendientes'));
     await tester.pumpAndSettle();
     expect(overlay.alertQueueOperations, isEmpty);
     await tester.tap(find.text('Limpiar'));

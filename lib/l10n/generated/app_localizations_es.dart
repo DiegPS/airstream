@@ -66,7 +66,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nameColorBrand => 'Color de marca de la plataforma';
 
   @override
-  String get nameRoleColors => 'Colores de dueño, moderador y VIP';
+  String get nameRoleColors => 'Colores de propietario, moderador y VIP';
 
   @override
   String get nameReadability => 'Mejorar la legibilidad';
@@ -92,7 +92,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get channelsSavedStartPrompt =>
-      'Canales guardados.\nPulsa Iniciar cuando quieras escuchar.';
+      'Canales guardados.\nPulsa «Iniciar» para abrir el chat.';
 
   @override
   String get noChannelsConfigured =>
@@ -120,15 +120,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connections => 'Conexiones';
 
   @override
-  String get youtubeInputLabel =>
-      'Usuario, ID de canal, ID de video o URL de YouTube';
+  String get youtubeInputLabel => 'Canal, video o URL de YouTube';
 
   @override
   String get youtubeDualMode => 'Horizontal + vertical';
 
   @override
   String get youtubeDualModeDescription =>
-      'Conecta ambas transmisiones de YouTube al mismo tiempo';
+      'Conecta ambas transmisiones de YouTube al mismo tiempo.';
 
   @override
   String get youtubeHorizontalUrl => 'URL de transmisión horizontal';
@@ -141,10 +140,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get youtubeInvalidStreamUrl =>
-      'Escribe una URL directa de video o transmisión de YouTube';
+      'Escribe la URL de un video o una transmisión de YouTube.';
 
   @override
-  String get youtubeDuplicateStreamUrl => 'Usa la URL de otra transmisión';
+  String get youtubeDuplicateStreamUrl =>
+      'Usa una URL distinta para cada transmisión.';
 
   @override
   String get youtubeStreamBadges => 'Insignia horizontal / vertical';
@@ -181,13 +181,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get youtubeAudienceFailed =>
-      'No se pudo cargar el número de espectadores';
+      'No se pudo cargar el número de espectadores.';
 
   @override
   String get twitchChannel => 'Canal de Twitch';
 
   @override
-  String get kickSlug => 'Identificador de Kick';
+  String get kickSlug => 'Canal de Kick';
 
   @override
   String get startChat => 'Iniciar chat';
@@ -239,7 +239,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get filtersDescription =>
-      'Los usuarios y palabras bloqueados se eliminan del chat local, del TTS y de la superposición web.';
+      'Los mensajes de usuarios bloqueados o con palabras bloqueadas se ocultan en el chat y en la superposición de OBS. El TTS los omite.';
 
   @override
   String get blockedUsers => 'Usuarios bloqueados';
@@ -252,11 +252,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get blockedWordsHelp =>
-      'Las palabras sueltas respetan límites de token. Las frases se comparan después de normalizar.';
+      'El filtro busca palabras completas e ignora las mayúsculas y los signos de puntuación.';
 
   @override
   String get ttsDescription =>
-      'Lee mensajes del chat en voz alta con voz, idioma y comportamiento de comandos configurables.';
+      'Lee en voz alta los mensajes del chat. Elige la voz, el idioma y cómo se activa la lectura.';
 
   @override
   String get enabled => 'Activado';
@@ -274,7 +274,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get commandPrefixHint => '!v';
 
   @override
-  String get ignoreCommandCase => 'Ignorar mayúsculas/minúsculas en el prefijo';
+  String get ignoreCommandCase => 'Ignorar mayúsculas y minúsculas';
 
   @override
   String get separatorText => 'Texto separador';
@@ -304,14 +304,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get speed => 'Velocidad';
 
   @override
-  String get removeTtsModel => 'Eliminar modelo descargado';
+  String get removeTtsModel => 'Eliminar modelo';
 
   @override
   String get downloadTtsModel => 'Descargar modelo';
 
   @override
   String get removeTtsModelConfirmation =>
-      'El TTS se desactivará y el modelo seleccionado se eliminará de este dispositivo. Podrás descargarlo de nuevo después.';
+      'El TTS se desactivará y el modelo seleccionado se eliminará de este dispositivo. Podrás volver a descargarlo.';
 
   @override
   String removeTtsModelTitle(String model) {
@@ -320,7 +320,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String removeTtsModelConfirmationNamed(String model) {
-    return '$model se eliminará de este dispositivo y el TTS se desactivará. Podrás descargarlo nuevamente después.';
+    return '$model se eliminará de este dispositivo y el TTS se desactivará. Podrás volver a descargarlo.';
   }
 
   @override
@@ -339,20 +339,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get testText => 'Texto de prueba';
 
   @override
-  String get playingTts => 'Reproduciendo TTS...';
+  String get playingTts => 'Reproduciendo TTS…';
 
   @override
-  String get loadingTts => 'Cargando TTS...';
+  String get loadingTts => 'Cargando TTS…';
 
   @override
   String get testTts => 'Probar TTS';
 
   @override
   String get ttsDisabledHelp =>
-      'Actívalo para configurar voz, idioma y probar la reproducción.';
+      'Activa el TTS para elegir la voz y el idioma, y probar la reproducción.';
 
   @override
-  String get obsIntegration => 'Integración OBS';
+  String get obsIntegration => 'Integración con OBS';
 
   @override
   String get obsDescription =>
@@ -368,16 +368,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get optionalPassword => 'Contraseña opcional';
 
   @override
-  String get connectingToObs => 'Conectando con OBS...';
+  String get connectingToObs => 'Conectando con OBS…';
 
   @override
-  String get disconnectObs => 'Desconectar OBS';
+  String get disconnectObs => 'Desconectar de OBS';
 
   @override
-  String get reconnectObs => 'Reconectar OBS';
+  String get reconnectObs => 'Reconectar a OBS';
 
   @override
-  String get connectObs => 'Conectar OBS';
+  String get connectObs => 'Conectar a OBS';
 
   @override
   String get hudElements => 'Elementos del panel';
@@ -417,14 +417,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get obsDisabledHelp =>
-      'Actívalo para ingresar el servidor, la contraseña y conectar cuando quieras.';
+      'Activa la integración para ingresar el servidor y la contraseña de OBS.';
 
   @override
   String get overlayServer => 'Servidor de superposición';
 
   @override
   String get overlayServerDescription =>
-      'Activa una fuente local de navegador para OBS. Cuando está habilitada, Airstream genera una URL de superposición que puedes pegar en OBS.';
+      'Activa el servidor para generar una URL que puedas agregar a OBS como fuente de navegador.';
 
   @override
   String get port => 'Puerto';
@@ -447,7 +447,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alertsObsUrlDescription =>
-      'Úsalo como una fuente de navegador separada para Super Chats, membresías y los mensajes del chat que muestres en el directo.';
+      'Usa esta URL como fuente de navegador independiente para las alertas y los mensajes que muestras en vivo.';
 
   @override
   String get alertsOverlayUrlCopied =>
@@ -477,10 +477,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alertsDescription =>
-      'Muestra Super Chats y membresías de YouTube, Bits, suscripciones, regalos y raids de Twitch, y suscripciones, regalos, hosts y Kicks de Kick en /alerts. Puedes desactivar cada tipo abajo.';
+      'Muestra Super Chats y membresías de YouTube, Bits, suscripciones, regalos y raids de Twitch, y suscripciones, regalos, hosts y Kicks de Kick. Puedes desactivar cada tipo abajo.';
 
   @override
-  String get alertFontSize => 'Tamaño de fuente de alerta';
+  String get alertFontSize => 'Tamaño del texto de alerta';
 
   @override
   String get alertDuration => 'Duración de alerta';
@@ -493,7 +493,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get openAlertsOverlayFirst =>
-      'Abre primero la superposición de alertas en OBS o en el navegador';
+      'Abre primero la superposición de alertas en OBS o en el navegador.';
 
   @override
   String get overlayMode => 'Modo de superposición';
@@ -562,13 +562,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get messageLifetime => 'Duración del mensaje';
 
   @override
-  String get superChatColorBar => 'Barra de color SuperChat';
+  String get superChatColorBar => 'Barra del Super Chat';
 
   @override
-  String get superChatBarColor => 'Color de barra SuperChat';
+  String get superChatBarColor => 'Color de la barra del Super Chat';
 
   @override
-  String get superChatWidth => 'Ancho SuperChat';
+  String get superChatWidth => 'Ancho del Super Chat';
 
   @override
   String get animation => 'Animación';
@@ -624,7 +624,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatConnectionsFailed =>
-      'Airstream no pudo conectarse a ningún chat configurado. Revisa los errores rojos de cada plataforma e inténtalo de nuevo.';
+      'No se pudo conectar a los chats configurados. Revisa el error de cada plataforma y vuelve a intentarlo.';
 
   @override
   String get retry => 'Reintentar';
@@ -637,7 +637,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get youtubePartiallyConnected =>
-      'YouTube: una de las dos transmisiones no se pudo conectar';
+      'No se pudo conectar una de las dos transmisiones de YouTube.';
 
   @override
   String retryPlatform(String platform) {
@@ -646,14 +646,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatPartiallyConnected =>
-      'Algunos chats están conectados. Revisa las plataformas marcadas en rojo.';
+      'Algunos chats están conectados. Revisa los errores de conexión de cada plataforma.';
 
   @override
   String get overlayStarting => 'Iniciando el servidor local de superposición…';
 
   @override
   String overlayStartFailed(int port) {
-    return 'No se pudo iniciar el servidor de superposición en el puerto $port. Prueba otro puerto y pulsa Intro.';
+    return 'No se pudo iniciar el servidor de superposición en el puerto $port. Prueba otro puerto y pulsa Enter.';
   }
 
   @override
@@ -677,7 +677,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String currentFile(String file) {
-    return 'Actual: $file';
+    return 'Archivo actual: $file';
   }
 
   @override
@@ -707,7 +707,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get testAlerts => 'Probar alertas';
 
   @override
-  String get superChat => 'SuperChat';
+  String get superChat => 'Super Chat';
 
   @override
   String get noMessage => 'Sin mensaje';
@@ -720,7 +720,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String usingBundledVoice(String voice) {
-    return 'Usando muestra incluida: $voice';
+    return 'Muestra en uso: $voice';
   }
 
   @override
@@ -750,7 +750,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get captionsDescription =>
-      'Escucha el micrófono, detecta la voz y crea subtítulos o traducción en tiempo real sin enviar audio a Internet.';
+      'Escucha el micrófono, detecta la voz y crea subtítulos o traducción en tiempo real sin enviar audio a internet.';
 
   @override
   String get captionsEnabled => 'Activados';
@@ -775,11 +775,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get voiceCommandsExamples =>
-      'Ejemplos: “Airstream inicia grabación”, “Airstream pausa grabación” o “Airstream cambia a escena cámara”. También en alemán y francés, por ejemplo «Airstream démarre l\'enregistrement».';
+      'Prueba «Airstream inicia grabación», «Airstream pausa grabación» o «Airstream cambia a escena cámara». También puedes usar comandos en alemán y francés.';
 
   @override
   String get voiceCommandsTranslationNote =>
-      'Con la traducción de subtítulos activa, los comandos se leen del texto traducido. Los de grabación funcionan en español, inglés, alemán y francés; el nombre de una escena puede salir traducido.';
+      'Si activas la traducción de subtítulos, Airstream usa el texto traducido para interpretar los comandos. Los comandos de grabación funcionan en español, inglés, alemán y francés. El nombre de una escena puede aparecer traducido.';
 
   @override
   String get captionModelManual => 'Subtítulos sin conexión · descarga manual';
@@ -793,15 +793,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get captionStatusMissingModel =>
-      'Descarga el reconocimiento de voz para comenzar.';
+      'Descarga el modelo de voz a texto para empezar.';
 
   @override
   String get captionStatusDownloading =>
-      'Descargando el reconocimiento de voz sin conexión…';
+      'Descargando el modelo de voz a texto…';
 
   @override
-  String get captionStatusLoading =>
-      'Preparando el reconocimiento de voz sin conexión…';
+  String get captionStatusLoading => 'Preparando el modelo de voz a texto…';
 
   @override
   String get captionStatusListening => 'Escuchando el micrófono…';
@@ -814,7 +813,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudieron iniciar los subtítulos sin conexión.';
 
   @override
-  String get obsCaptions => 'Subtítulos OBS';
+  String get obsCaptions => 'Subtítulos para OBS';
 
   @override
   String get obsCaptionsDescription =>
@@ -843,58 +842,55 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alwaysOnTop => 'Siempre visible';
 
   @override
-  String get alwaysOnTopDescription =>
-      'Mantener sobre todas las demás ventanas';
+  String get alwaysOnTopDescription => 'Mantén la ventana encima de las demás.';
 
   @override
-  String get antiCapture => 'Protección de captura (privacidad)';
+  String get antiCapture => 'Protección de captura';
 
   @override
   String get antiCaptureDescription =>
-      'Ocultar la ventana de capturas de pantalla y OBS';
+      'Oculta la ventana en las capturas de pantalla y en OBS.';
 
   @override
   String get keyboardShortcuts => 'Atajos de teclado';
 
   @override
-  String get toggleTopBarShortcut => 'Mostrar / ocultar barra superior';
+  String get toggleTopBarShortcut => 'Mostrar u ocultar la barra superior';
 
   @override
-  String get toggleSidebarShortcut => 'Mostrar / ocultar menú lateral';
+  String get toggleSidebarShortcut => 'Mostrar u ocultar el menú lateral';
 
   @override
-  String get toggleAlwaysOnTopShortcut =>
-      'Activar / desactivar Siempre visible';
+  String get toggleAlwaysOnTopShortcut => 'Alternar «Siempre visible»';
 
   @override
-  String get toggleClickThroughShortcut => 'Activar / desactivar Ignorar clics';
+  String get toggleClickThroughShortcut => 'Alternar «Ignorar clics»';
 
   @override
   String get globalClickThroughShortcutUnavailable =>
-      'Para desactivar Ignorar clics hace falta Ctrl+Shift+C, y otra aplicación usa ese atajo. Ciérrala e inténtalo de nuevo.';
+      'Otra aplicación usa Ctrl+Shift+C, el atajo para desactivar «Ignorar clics». Ciérrala y vuelve a intentarlo.';
 
   @override
   String get alwaysOnTopActiveTooltip =>
-      'Desactivar Siempre visible (Ctrl+Shift+P)';
+      'Desactivar «Siempre visible» (Ctrl+Shift+P)';
 
   @override
   String get alwaysOnTopInactiveTooltip => 'Siempre visible (Ctrl+Shift+P)';
 
   @override
   String get clickThroughActiveTooltip =>
-      'Ignorar clics está activo. Desactivar (Ctrl+Shift+C)';
+      'Desactivar «Ignorar clics» (Ctrl+Shift+C)';
 
   @override
   String get clickThroughInactiveTooltip =>
-      'Activar ignorar clics (Ctrl+Shift+C)';
+      'Activar «Ignorar clics» (Ctrl+Shift+C)';
 
   @override
   String get antiCaptureActiveTooltip =>
-      'Modo privacidad activo — ventana oculta de capturas/OBS';
+      'Protección de captura activa. La ventana está oculta en capturas y en OBS.';
 
   @override
-  String get antiCaptureInactiveTooltip =>
-      'Ocultar de capturas y pantalla compartida';
+  String get antiCaptureInactiveTooltip => 'Activar protección de captura';
 
   @override
   String get minimize => 'Minimizar';
@@ -909,25 +905,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get close => 'Cerrar';
 
   @override
-  String get obsStatusConnecting => 'OBS: Conectando...';
+  String get obsStatusConnecting => 'OBS: conectando…';
 
   @override
-  String get obsStatusDisconnected => 'OBS: Desconectado';
+  String get obsStatusDisconnected => 'OBS: desconectado';
 
   @override
-  String get obsStatusLiveAndRec => 'OBS: En vivo + Grabando';
+  String get obsStatusLiveAndRec => 'OBS: en vivo y grabando';
 
   @override
-  String get obsStatusReconnecting => 'OBS: Reconectando la transmisión…';
+  String get obsStatusReconnecting => 'OBS: reconectando la transmisión…';
 
   @override
-  String get obsStatusLive => 'OBS: En vivo';
+  String get obsStatusLive => 'OBS: en vivo';
 
   @override
-  String get obsStatusRecording => 'OBS: Grabando';
+  String get obsStatusRecording => 'OBS: grabando';
 
   @override
-  String get obsStatusConnected => 'OBS: Conectado';
+  String get obsStatusConnected => 'OBS: conectado';
 
   @override
   String obsScenePrefix(String scene) {
@@ -935,16 +931,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get obsOutputLive => 'Salida: En vivo';
+  String get obsOutputLive => 'Salida: en vivo';
 
   @override
-  String get obsOutputOffline => 'Salida: Fuera de línea';
+  String get obsOutputOffline => 'Salida: sin transmisión';
 
   @override
-  String get obsRecordingPaused => 'Grabación: Pausada';
+  String get obsRecordingPaused => 'Grabación: pausada';
 
   @override
-  String get obsRecordingActive => 'Grabación: Activa';
+  String get obsRecordingActive => 'Grabación: activa';
 
   @override
   String get ttsCardTitle => 'Lector de voz (TTS)';
@@ -983,7 +979,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ttsModelSupertonicDescription =>
-      '10 voces incluidas optimizadas para calidad y velocidad.';
+      'Incluye 10 voces optimizadas para ofrecer calidad y velocidad.';
 
   @override
   String get ttsModelPiperMexicoDescription =>
@@ -1020,8 +1016,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get spanishSpain => 'Español (España)';
 
   @override
-  String get ttsStatusIdleDescription =>
-      'Descarga este modelo exacto cuando quieras utilizarlo.';
+  String get ttsStatusIdleDescription => 'Descarga este modelo para usarlo.';
 
   @override
   String get ttsStatusCheckingDescription =>
@@ -1036,7 +1031,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cargando el modelo seleccionado en memoria…';
 
   @override
-  String get ttsStatusReadyDescription => 'Listo para síntesis local.';
+  String get ttsStatusReadyDescription => 'Listo para leer en voz alta.';
 
   @override
   String get ttsStatusErrorDescription =>
@@ -1048,7 +1043,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get ttsTestTextHint => 'Escribe algo para probar el TTS seleccionado…';
+  String get ttsTestTextHint => 'Escribe algo para probar la voz seleccionada…';
 
   @override
   String get ttsDefaultTestText =>
@@ -1067,7 +1062,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get includedSample => 'Muestra incluida';
 
   @override
-  String get youtubeInputHint => '@usuario · ID de canal · ID de video';
+  String get youtubeInputHint => '@usuario, ID de canal o video';
 
   @override
   String get channelNameHint => 'nombre_del_canal';
@@ -1086,12 +1081,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String platformConnectionFailed(String platform) {
-    return 'No se pudo conectar con $platform. Revisa el canal y tu conexión a Internet.';
+    return 'No se pudo conectar con $platform. Revisa el canal y tu conexión a internet.';
   }
 
   @override
   String get obsConnectionProblem =>
-      'OBS no pudo completar la acción. Comprueba que OBS esté abierto, que WebSocket esté activado y que el servidor y la contraseña coincidan con los de OBS.';
+      'No se pudo completar la acción en OBS. Comprueba que OBS esté abierto, que WebSocket esté activo y que el servidor y la contraseña coincidan.';
 
   @override
   String get defaultVoice => 'Predeterminada';
@@ -1127,39 +1122,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String droppedFramesBadge(String percentage, int count) {
-    return 'PERDIDOS $percentage% ($count)';
+    return 'Perdidos: $percentage% ($count)';
   }
 
   @override
-  String get badgeOwner => 'DUEÑO';
+  String get badgeOwner => 'Propietario';
 
   @override
-  String get badgeModerator => 'MOD';
+  String get badgeModerator => 'Moderador';
 
   @override
-  String get badgeMember => 'MIEMBRO';
+  String get badgeMember => 'Miembro';
 
   @override
-  String get badgeSubscriber => 'SUB';
+  String get badgeSubscriber => 'Suscriptor';
 
   @override
-  String get badgeVerified => 'VERIFICADO';
+  String get badgeVerified => 'Verificado';
 
   @override
-  String get badgeFirstMessage => 'PRIMER MENSAJE';
+  String get badgeFirstMessage => 'Primer mensaje';
 
   @override
-  String get badgeReturningChatter => 'HA VUELTO';
+  String get badgeReturningChatter => 'Regresó';
 
   @override
-  String get badgeReward => 'RECOMPENSA';
+  String get badgeReward => 'Recompensa';
 
   @override
   String get newSubscriberEvent => '¡Nuevo suscriptor!';
 
   @override
   String resubscriptionEvent(int months) {
-    return 'Se resuscribió por $months meses';
+    return 'Renovó su suscripción por $months meses';
   }
 
   @override
@@ -1172,7 +1167,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get membershipUpdateEvent => 'Actualización de membresía';
 
   @override
-  String get chatSharedSource => 'COMPARTIDO';
+  String get chatSharedSource => 'Compartido';
 
   @override
   String get chatEventRaid => 'Raid';
@@ -1187,7 +1182,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatEventPinnedMessage => 'Mensaje fijado';
 
   @override
-  String get chatEventUnpinnedMessage => 'Mensaje desfijado';
+  String get chatEventUnpinnedMessage => 'Se quitó el mensaje fijado';
 
   @override
   String get chatEventPoll => 'Encuesta';
@@ -1199,7 +1194,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatEventSupport => 'Apoyo';
 
   @override
-  String get chatEventHost => 'Alojamiento';
+  String get chatEventHost => 'Host';
 
   @override
   String get chatEventGoal => 'Meta';
@@ -1208,7 +1203,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatEventNotice => 'Aviso';
 
   @override
-  String get chatEventModiversary => 'Aniversario de moderador';
+  String get chatEventModiversary => 'Aniversario de moderación';
 
   @override
   String get chatEventViewerMilestone => 'Hito de audiencia';
@@ -1229,11 +1224,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatEventStreamOffline => 'Transmisión finalizada';
 
   @override
-  String get eventBanners => 'Banners de eventos';
+  String get eventBanners => 'Avisos de eventos';
 
   @override
   String get eventBannersDescription =>
-      'Elige qué avisos de las plataformas (raids, encuestas, mensajes fijados…) aparecen sobre el chat.';
+      'Elige qué avisos aparecen sobre el chat, como raids, encuestas o mensajes fijados.';
 
   @override
   String get eventBannerDuration => 'Tiempo visible';
@@ -1246,11 +1241,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String chatRoomFollowersOnly(int minutes) {
-    return 'Seguidores $minutes min';
+    return 'Solo seguidores ($minutes min)';
   }
 
   @override
-  String get chatRoomUnique => 'Chat único';
+  String get chatRoomUnique => 'Sin mensajes repetidos';
 
   @override
   String chatRoomSlowMode(int seconds) {
@@ -1359,7 +1354,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get firstRunChannelHint =>
-      'Añade un canal en Conexiones para ver su chat aquí. Puedes configurar OBS y las superposiciones después.';
+      'Agrega un canal en Conexiones para ver su chat aquí. Puedes configurar OBS y las superposiciones después.';
 
   @override
   String get closeSettings => 'Cerrar ajustes';
@@ -1408,7 +1403,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clickThroughEnabledNotice =>
-      'Ignorar clics activado: los clics llegan a la ventana de detrás. Pulsa Ctrl+Shift+C para desactivarlo.';
+      '«Ignorar clics» está activo. Los clics llegan a la ventana que está detrás. Pulsa Ctrl+Shift+C para desactivarlo.';
 
   @override
   String get chatPaused => 'Chat en pausa';
@@ -1418,21 +1413,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatSettingsLoadFailed =>
-      'No se pudo cargar la configuración. Airstream está usando los valores predeterminados.';
+      'No se pudieron cargar los ajustes. Airstream está usando los valores predeterminados.';
 
   @override
   String get windowActionFailed =>
       'Windows no pudo completar la acción de la ventana. Inténtalo de nuevo.';
 
   @override
-  String get obsStatusLiveAndRecPaused =>
-      'OBS: En directo · Grabación en pausa';
+  String get obsStatusLiveAndRecPaused => 'OBS: en vivo · grabación en pausa';
 
   @override
-  String get obsStatusRecPaused => 'OBS: Grabación en pausa';
+  String get obsStatusRecPaused => 'OBS: grabación en pausa';
 
   @override
-  String get obsStatusConnectionFailed => 'OBS: Error de conexión';
+  String get obsStatusConnectionFailed => 'OBS: error de conexión';
 
   @override
   String get chatResumeLive => 'Volver al chat en vivo';
@@ -1449,15 +1443,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get silenceTts => 'Silenciar TTS (salta este mensaje y la cola)';
+  String get silenceTts =>
+      'Silenciar TTS (omite la lectura actual y las pendientes)';
 
   @override
-  String get youtubeWaitingForLive =>
-      'Esperando a que empiece el directo de YouTube…';
+  String get youtubeWaitingForLive => 'Esperando la transmisión de YouTube…';
 
   @override
   String get youtubeWaitingForLiveDetail =>
-      'El canal todavía no está en directo. Airstream vuelve a comprobarlo cada 30 segundos.';
+      'El canal todavía no está en vivo. Airstream vuelve a comprobarlo cada 30 segundos.';
 
   @override
   String get connectChatOnLaunch => 'Iniciar el chat al abrir Airstream';
@@ -1474,7 +1468,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String overlayPortFallback(int requested, int port) {
-    return 'Otra aplicación usa el puerto $requested, así que la superposición usa el $port. Las URL de OBS de abajo ya lo incluyen.';
+    return 'Otra aplicación usa el puerto $requested. Airstream usa el puerto $port en las URL de abajo.';
   }
 
   @override
@@ -1488,7 +1482,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Destaca en el chat de Airstream las menciones a tu canal y las palabras que elijas.';
 
   @override
-  String get highlightMentions => 'Menciones a mi canal';
+  String get highlightMentions => 'Menciones a tu canal';
 
   @override
   String get highlightMentionsDescription =>
@@ -1502,17 +1496,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get highlightWordsHelp =>
-      'Palabras completas; da igual mayúsculas o minúsculas.';
+      'Se buscan palabras completas sin distinguir mayúsculas de minúsculas.';
 
   @override
   String get highlightSound => 'Sonidos de resaltado';
 
   @override
   String get highlightSoundDescription =>
-      'Los sonidos se reproducen como mucho una vez cada 3 segundos. Se silencian mientras habla el lector de voz.';
+      'Los sonidos se reproducen como máximo una vez cada 3 segundos. Se silencian mientras habla el lector de voz.';
 
   @override
-  String get badgeFirstInSession => 'Primer mensaje en el directo';
+  String get badgeFirstInSession => 'Primer mensaje de la sesión';
 
   @override
   String get highlightFirstMessages => 'Primer mensaje de cada persona';
@@ -1526,10 +1520,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ttsUserCooldownHelp =>
-      'Tras leer un mensaje, los siguientes de la misma persona esperan este tiempo. 0 s lo desactiva.';
+      'Espera entre lecturas de mensajes de la misma persona. Usa 0 s para desactivarla.';
 
   @override
-  String get ttsMaxCharacters => 'Mensaje más largo que se lee';
+  String get ttsMaxCharacters => 'Límite de caracteres por mensaje';
 
   @override
   String get ttsIgnoredUsers => 'Usuarios que el lector de voz ignora';
@@ -1572,14 +1566,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ningún mensaje coincide con el filtro todavía.';
 
   @override
-  String get messageShowOnStream => 'Mostrar en el directo';
+  String get messageShowOnStream => 'Mostrar en vivo';
 
   @override
   String get messageShowOnStreamNeedsOverlay =>
-      'Activa el servidor de superposición y añade la URL de alertas a OBS';
+      'Activa el servidor de superposición y agrega a OBS la URL de la página de destacados o de alertas.';
 
   @override
-  String get messageSentToOverlay => 'Enviado a la página de alertas de OBS';
+  String get messageSentToOverlay => 'Mensaje enviado a OBS';
 
   @override
   String get messageOverlayDisconnected =>
@@ -1594,14 +1588,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Enviado, pero OBS no confirmó que se mostrara';
 
   @override
-  String get messageShownOnStream => 'Mostrado en el directo';
+  String get messageShownOnStream => 'Mostrado en vivo';
 
   @override
   String get messageCopy => 'Copiar mensaje';
 
   @override
   String get chatMessageKeyboardHint =>
-      'Usa las flechas arriba y abajo para seleccionar un mensaje. Pulsa Intro o Mayús+F10 para ver sus acciones.';
+      'Selecciona un mensaje con las flechas arriba y abajo. Pulsa Enter o Shift+F10 para ver sus acciones.';
 
   @override
   String get messageCopied => 'Mensaje copiado';
@@ -1623,10 +1617,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pollModeWord => 'Por palabra';
 
   @override
-  String get pollModeYesNo => 'Sí / No';
+  String get pollModeYesNo => 'Sí o no';
 
   @override
-  String get pollModeRating => 'Valoración del 1 al 10';
+  String get pollModeRating => 'Calificación del 1 al 10';
 
   @override
   String get pollModeFreeAnswer => 'Respuesta libre';
@@ -1665,7 +1659,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pollAmbiguousOptions =>
-      'Escribe opciones que se distingan sin tildes, mayúsculas ni espacios de más.';
+      'Escribe opciones que sigan siendo distintas al ignorar tildes, mayúsculas y espacios de más.';
 
   @override
   String get pollOptionTooLong => 'Cada opción admite hasta 40 caracteres.';
@@ -1691,7 +1685,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get galleryPollDescription =>
-      'Muestra cómo votar, el recuento en directo y los resultados finales.';
+      'Muestra cómo votar, el recuento en vivo y los resultados finales.';
 
   @override
   String get pollQuestionHint => 'Pregunta';
@@ -1702,7 +1696,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get pollAddOption => 'Añadir opción';
+  String get pollAddOption => 'Agregar opción';
 
   @override
   String get pollRemoveOption => 'Quitar opción';
@@ -1719,7 +1713,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pollStart => 'Iniciar encuesta';
 
   @override
-  String get pollEnd => 'Terminar encuesta';
+  String get pollEnd => 'Finalizar encuesta';
 
   @override
   String get pollNew => 'Nueva encuesta';
@@ -1748,11 +1742,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pollOverlayOff =>
-      'Activa el servidor de superposición para mostrarlo en OBS.';
+      'Activa el servidor de superposición para mostrar la encuesta en OBS.';
 
   @override
   String pollOverlayUrl(String url) {
-    return 'Añade $url a OBS como fuente de navegador para mostrarla.';
+    return 'Agrega $url a OBS como fuente de navegador para mostrar la encuesta.';
   }
 
   @override
@@ -1780,7 +1774,7 @@ class AppLocalizationsEs extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String chattersString = chattersNumberFormat.format(chatters);
 
-    return '$duration · $messagesString mensajes · $chattersString personas escribieron';
+    return '$duration · $messagesString mensajes · $chattersString participantes';
   }
 
   @override
@@ -1826,7 +1820,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get sessionChatters => 'Personas que escribieron';
+  String get sessionChatters => 'Participantes';
 
   @override
   String get sessionTopChatters => 'Más activos';
@@ -1835,8 +1829,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sessionSupporters => 'Apoyos';
 
   @override
-  String get sessionNoSupporters =>
-      'Esta vez no hubo Super Chats, miembros ni raids.';
+  String get sessionNoSupporters => 'No se registraron apoyos en esta sesión.';
 
   @override
   String sessionSupportSuperChat(String name, String amount) {
@@ -1938,14 +1931,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profilesDescription =>
-      'Guarda y reutiliza el estilo, el lector de voz, la superposición y los resaltados para distintos directos.';
+      'Guarda y reutiliza el estilo, el lector de voz, la superposición y los resaltados para distintas transmisiones.';
 
   @override
   String get profilesEmpty =>
-      'Guarda tu configuración actual para crear tu primer perfil.';
+      'Guarda tus ajustes actuales para crear tu primer perfil.';
 
   @override
-  String get profileNameHint => 'P. ej., partidas';
+  String get profileNameHint => 'Por ejemplo, partidas';
 
   @override
   String get profileNameLabel => 'Nombre del perfil';
@@ -1957,16 +1950,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileApply => 'Aplicar';
 
   @override
-  String get profileDelete => 'Borrar perfil';
+  String get profileDelete => 'Eliminar perfil';
 
   @override
   String profileSaved(String name) {
-    return 'Perfil \"$name\" guardado';
+    return 'Perfil «$name» guardado';
   }
 
   @override
   String profileApplied(String name) {
-    return 'Perfil \"$name\" aplicado';
+    return 'Perfil «$name» aplicado';
   }
 
   @override
@@ -1974,7 +1967,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsBackupDescription =>
-      'Guarda todos los ajustes en un archivo, recupéralos en otro equipo o vuelve a los valores de fábrica. La contraseña de OBS nunca se guarda en el archivo.';
+      'Guarda tus ajustes en un archivo, impórtalos en otro equipo o restablécelos. La contraseña de OBS se excluye de este archivo.';
 
   @override
   String get settingsExport => 'Exportar';
@@ -1990,21 +1983,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsExportFailed =>
-      'No se pudieron guardar los ajustes en ese archivo.';
+      'No se pudieron exportar los ajustes. Revisa el destino y vuelve a intentarlo.';
 
   @override
   String get settingsImported => 'Ajustes importados';
 
   @override
   String get settingsImportFailed =>
-      'Ese archivo no es un archivo de ajustes de Airstream.';
+      'Este archivo no contiene ajustes válidos de Airstream.';
 
   @override
   String get settingsResetTitle => '¿Restablecer los ajustes?';
 
   @override
   String get settingsResetConfirmation =>
-      'El estilo, el lector de voz, la superposición, los resaltados y lo demás vuelven a sus valores de fábrica. Tus canales, la conexión con OBS, el idioma y los perfiles se conservan.';
+      'Se restablecerán el estilo, el lector de voz, la superposición y los resaltados. Se conservarán tus canales, la conexión con OBS, el idioma y los perfiles.';
 
   @override
   String get settingsResetDone => 'Ajustes restablecidos';
@@ -2019,14 +2012,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatSearchClose => 'Cerrar búsqueda';
 
   @override
-  String get chatLogTitle => 'Registro del chat';
+  String get chatLogTitle => 'Historial del chat';
 
   @override
   String get chatLogSave => 'Guardar el chat de cada sesión';
 
   @override
   String get chatLogDescription =>
-      'Escribe cada mensaje en un archivo de texto en Documentos\\Airstream\\Chat mientras el chat está activo.';
+      'Guarda los mensajes en un archivo de texto en Documentos\\Airstream\\Chat mientras el chat está activo.';
 
   @override
   String get chatLogOpenFolder => 'Abrir carpeta';
@@ -2036,7 +2029,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get globalShortcutsDescription =>
-      'Funcionan desde cualquier aplicación, por ejemplo durante una partida. Cada uno está desactivado hasta que lo asignes, para no quitarle atajos a otras aplicaciones.';
+      'Los atajos funcionan desde cualquier aplicación, incluso durante una partida. Se activan cuando les asignas una combinación de teclas.';
 
   @override
   String get globalShortcutSilenceTts => 'Silenciar el lector de voz';
@@ -2059,7 +2052,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get globalShortcutReserved =>
-      'Ctrl + Shift + C está reservado para ignorar clics.';
+      'Ctrl+Shift+C está reservado para «Ignorar clics».';
 
   @override
   String get globalShortcutDuplicate =>
@@ -2109,7 +2102,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get testAlertKicks => 'Kicks';
 
   @override
-  String get overlayStylePresetsTitle => 'Estilos listos';
+  String get overlayStylePresetsTitle => 'Estilos predefinidos';
 
   @override
   String get overlayStylePresetsDescription =>
@@ -2163,7 +2156,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get overlayStyleVerticalDescription =>
-      'Pensado para directos verticales como Shorts o TikTok.';
+      'Pensado para transmisiones verticales, como las de YouTube o TikTok.';
 
   @override
   String get alertPosition => 'Posición';
@@ -2202,16 +2195,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alertAnimationFade => 'Aparecer';
 
   @override
-  String get alertAnimationZoom => 'Zoom';
+  String get alertAnimationZoom => 'Acercar';
 
   @override
   String get alertTypeOptions => 'Opciones de este tipo';
 
   @override
-  String get alertTypeOwnDuration => 'Duración propia';
+  String get alertTypeOwnDuration => 'Duración personalizada';
 
   @override
-  String get alertTypeUseGeneral => 'Usar la general';
+  String get alertTypeUseGeneral => 'Usar duración general';
 
   @override
   String get alertTypeCustomized => 'Personalizado';
@@ -2223,7 +2216,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alertSoundNone => 'Sin sonido';
 
   @override
-  String get alertSoundChime => 'Campanilla';
+  String get alertSoundChime => 'Campanada';
 
   @override
   String get alertSoundCoin => 'Moneda';
@@ -2249,7 +2242,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alertSoundObsHint =>
-      'Los sonidos se reproducen desde la página de alertas. En OBS, activa «Controlar audio mediante OBS» en esa fuente de navegador para que tu audiencia los oiga.';
+      'En OBS, activa «Controlar audio mediante OBS» en la fuente de navegador de alertas para que tu audiencia escuche los sonidos.';
 
   @override
   String get alertTypeTest => 'Probar';
@@ -2262,18 +2255,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recentAlertsDescription =>
-      'Los apoyos de esta sesión que salieron en el directo. Puedes volver a mostrar cualquiera.';
+      'Consulta los apoyos de esta sesión y vuelve a mostrar sus alertas en vivo.';
 
   @override
   String get recentAlertsEmpty =>
-      'Aquí aparecerán las alertas que se reproduzcan en directo durante esta sesión.';
+      'Aquí aparecerán las alertas que se reproduzcan en vivo durante esta sesión.';
 
   @override
-  String get recentAlertsReplay => 'Volver a mostrar en el directo';
+  String get recentAlertsReplay => 'Repetir alerta';
 
   @override
   String get recentAlertsReplayed =>
-      'Repetición enviada a la página de alertas. Sale cuando le toque en la cola.';
+      'Alerta agregada a la cola de reproducción.';
 
   @override
   String get recentAlertsMember => 'Nuevo miembro';
@@ -2326,7 +2319,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diagnosticsLogsFailed =>
-      'No se pudo abrir la carpeta de registros';
+      'No se pudo abrir la carpeta de registros.';
 
   @override
   String diagnosticsHeader(int count) {
@@ -2345,18 +2338,17 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       kind,
       {
-        'set': 'configurada',
-        'off': 'Apagado',
+        'set': 'Configurado',
+        'off': 'Desactivado',
         'idle': 'Sin conexión',
         'connected': 'Conectado',
-        'partial':
-            'Conectado, pero una de las dos transmisiones de YouTube falló',
-        'connecting': 'Conectando / reconectando',
+        'partial': 'Solo se conectó una transmisión de YouTube',
+        'connecting': 'Conectando o reconectando',
         'waiting': 'Esperando la transmisión en vivo',
         'verticalWaiting':
-            'Horizontal en vivo; la vertical espera su transmisión',
+            'La transmisión horizontal está en vivo. Esperando la vertical.',
         'horizontalWaiting':
-            'Vertical en vivo; la horizontal espera su transmisión',
+            'La transmisión vertical está en vivo. Esperando la horizontal.',
         'ended': 'Transmisión terminada',
         'failed': 'Error (detalles privados omitidos)',
         'portBusy': 'El puerto ya está en uso',
@@ -2371,14 +2363,14 @@ class AppLocalizationsEs extends AppLocalizations {
         'ready': 'Listo: $value',
         'listening': 'Escuchando',
         'downloading': 'Descargando $value',
-        'missingModel': 'Se requiere descargar el modelo',
+        'missingModel': 'Descarga el modelo para continuar',
         'commandsOn': 'Comandos de voz activados',
         'commandsOff': 'Comandos de voz desactivados',
         'shortcutsOk': 'Todos registrados',
         'shortcutsNone': 'Ninguno asignado',
         'shortcutTaken': 'Atajo usado por otra aplicación: $value',
         'silenceTts': 'Silenciar lector de voz',
-        'toggleTts': 'Activar / desactivar lector de voz',
+        'toggleTts': 'Activar o desactivar el lector de voz',
         'channelSet': 'Canal configurado',
         'channelUnset': 'Canal sin configurar',
         'scene': 'Escena: $value',
@@ -2425,7 +2417,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get giveawayStart => 'Iniciar';
 
   @override
-  String get giveawayClose => 'Cerrar participación';
+  String get giveawayClose => 'Cerrar inscripciones';
 
   @override
   String get giveawayDraw => 'Sortear';
@@ -2437,7 +2429,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get giveawayClear => 'Borrar';
 
   @override
-  String get giveawayClosed => 'Participación cerrada';
+  String get giveawayClosed => 'Inscripciones cerradas';
 
   @override
   String get giveawayWinner => 'Ganador';
@@ -2446,7 +2438,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get giveawayDrawing => 'Sorteando…';
 
   @override
-  String get giveawayPageTitle => 'Sorteo Airstream';
+  String get giveawayPageTitle => 'Sorteo de Airstream';
 
   @override
   String giveawayParticipants(int count) {
@@ -2455,7 +2447,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get giveawayPageOff =>
-      'Activa el servidor de superposición para mostrarlo en OBS.';
+      'Activa el servidor de superposición para mostrar el sorteo en OBS.';
 
   @override
   String giveawayPageUrl(String url) {
@@ -2470,10 +2462,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalsDescription =>
-      'Sigue los apoyos y ajusta el progreso durante tu directo.';
+      'Sigue los apoyos y ajusta el progreso durante tu transmisión.';
 
   @override
-  String get goalsAdd => 'Añadir meta';
+  String get goalsAdd => 'Agregar meta';
 
   @override
   String get goalsEdit => 'Editar';
@@ -2522,7 +2514,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get goalsReached => '¡Meta cumplida!';
 
   @override
-  String get goalsPageTitle => 'Metas Airstream';
+  String get goalsPageTitle => 'Metas de Airstream';
 
   @override
   String get goalsInvalid =>
@@ -2530,7 +2522,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalsPageOff =>
-      'Activa el servidor de superposición para mostrarlo en OBS.';
+      'Activa el servidor de superposición para mostrar las metas en OBS.';
 
   @override
   String goalsPageUrl(String url) {
@@ -2598,11 +2590,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get subathonPageOff =>
-      'Activa el servidor de superposición para mostrarlo en OBS.';
+      'Activa el servidor de superposición para mostrar el subatón en OBS.';
 
   @override
   String get subathonDescription =>
-      'Añade tiempo con los apoyos durante tu directo.';
+      'Extiende tu transmisión cuando recibas apoyos.';
 
   @override
   String get subathonUrlCopied => 'URL de la página del temporizador copiada';
@@ -2616,18 +2608,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get mediaAdd => 'Añadir archivos';
+  String get mediaAdd => 'Agregar archivos';
 
   @override
   String get mediaDelete => 'Eliminar';
 
   @override
   String get mediaRejectType =>
-      'Tipo de archivo no admitido o contenido inválido.';
+      'El tipo de archivo no es compatible o el contenido no es válido.';
 
   @override
   String get mediaRejectSize =>
-      'El archivo supera su límite (imágenes 10 MB, videos 50 MB, audio 5 MB).';
+      'El archivo supera el límite de su tipo (imágenes: 10 MB, videos: 50 MB, audio: 5 MB).';
 
   @override
   String get mediaRejectTotal => 'La biblioteca superaría los 500 MB.';
@@ -2660,7 +2652,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get templatesDescription =>
-      'Una plantilla es una carpeta con HTML, CSS y JavaScript en Documentos\\Airstream\\Templates. Cada plantilla tiene su propia URL para OBS.';
+      'Cada plantilla tiene su propia URL para OBS. Sus archivos HTML, CSS y JavaScript están en Documentos\\Airstream\\Templates.';
 
   @override
   String get templatesNew => 'Nueva plantilla';
@@ -2669,7 +2661,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get templatesOpenFolder => 'Abrir carpeta';
 
   @override
-  String get templatesTest => 'Enviar eventos de prueba';
+  String get templatesTest => 'Enviar pruebas';
 
   @override
   String get templatesTestSent =>
@@ -2755,17 +2747,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get templatesGoal => 'Barra de meta';
 
   @override
-  String get templatesBlankDescription => 'Muestra el último evento del SDK';
+  String get templatesBlankDescription =>
+      'Muestra el último evento del kit de desarrollo.';
 
   @override
   String get templatesChatDescription =>
-      'Mensajes en vivo con emotes y avatares';
+      'Mensajes en vivo con emotes y avatares.';
 
   @override
-  String get templatesAlertsDescription => 'Alertas animadas, una a la vez';
+  String get templatesAlertsDescription => 'Alertas animadas, una a la vez.';
 
   @override
-  String get templatesGoalDescription => 'Progreso hacia una de tus metas';
+  String get templatesGoalDescription => 'Muestra el progreso de una meta.';
 
   @override
   String get templatesMissingIndex => 'Falta index.html';
@@ -2774,7 +2767,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get templatesInvalidManifest => 'template.json no es válido';
 
   @override
-  String get templatesUnsupportedSdk => 'Versión del SDK no compatible';
+  String get templatesUnsupportedSdk =>
+      'Versión del kit de desarrollo no compatible';
 
   @override
   String get templatesOversizedIndex => 'index.html supera los 2 MB';
@@ -2799,7 +2793,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get templatesAiSteps =>
-      '1. Abre esta carpeta en tu herramienta de IA, por ejemplo OpenCode, Claude Code o Codex.\n2. Pega la instrucción.\n3. La plantilla aparece en esta lista: copia su URL en OBS.';
+      '1. Abre esta carpeta en tu herramienta de IA, por ejemplo OpenCode, Claude Code o Codex.\n2. Pega la instrucción.\n3. Cuando aparezca la plantilla en la lista, copia su URL y pégala en OBS.';
 
   @override
   String get templatesAiDescriptionRequired =>
@@ -2823,24 +2817,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get templateCustomize => 'Personalizar';
 
   @override
-  String get templateReset => 'Restablecer valores predeterminados';
+  String get templateReset => 'Restablecer valores';
 
   @override
   String get templateFieldNone => 'Ninguno';
 
   @override
   String get templateFieldColorInvalid =>
-      'Usa #rrggbb o #rrggbbaa. Este color no se ha guardado.';
+      'Usa #RRGGBB o #RRGGBBAA. No se guardó este color.';
 
   @override
-  String get templateExport => 'Exportar .zip';
+  String get templateExport => 'Exportar ZIP';
 
   @override
-  String get templateImport => 'Importar .zip';
+  String get templateImport => 'Importar ZIP';
 
   @override
   String get templatePlatformImages =>
-      'Sin acceso a Internet, esta plantilla aún puede cargar imágenes de YouTube, Twitch, Kick, 7TV, BetterTTV y FrankerFaceZ, y código y fuentes de CDN públicos. No queda aislada: su código recibe tu chat y puede abrir otros sitios web.';
+      'Aunque desactives el acceso a internet, la plantilla puede cargar imágenes de YouTube, Twitch, Kick, 7TV, BetterTTV y FrankerFaceZ, además de código y fuentes de redes públicas de distribución. El código de la plantilla recibe tus mensajes de chat y puede abrir otros sitios web.';
 
   @override
   String get templateDuplicate => 'Duplicar';
@@ -2875,7 +2869,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get templateRejectIndexSize =>
-      'index.html supera los 2 MB. Pasa las imágenes o datos grandes a archivos aparte.';
+      'index.html supera los 2 MB. Mueve las imágenes o los datos grandes a archivos separados.';
 
   @override
   String get templateRejectPath => 'Ruta de archivo insegura o duplicada.';
@@ -2899,13 +2893,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'ZIP no válido, contenido dañado o límite de descompresión superado.';
 
   @override
-  String get liveTab => 'En directo';
+  String get liveTab => 'En vivo';
 
   @override
-  String get liveServerOff => 'Servidor de superposición apagado';
+  String get liveServerOff => 'Servidor de superposición desactivado';
 
   @override
-  String get liveOpenObs => 'Ir a OBS y superposición';
+  String get liveOpenObs => 'Ajustes de OBS';
 
   @override
   String get liveServerNotice =>
@@ -2921,9 +2915,9 @@ class AppLocalizationsEs extends AppLocalizations {
       code,
       {
         'kloadFailed':
-            'No se pudieron cargar las reglas. Vuelve a abrir Airstream para reintentar.',
+            'No se pudieron cargar las reglas. Abre Airstream de nuevo para intentarlo.',
         'kloading': 'Cargando reglas…',
-        'kimporting': 'Importación en curso…',
+        'kimporting': 'Importando reglas…',
         'krulesLimit':
             'Llegaste al límite de 50 reglas. Elimina una para liberar espacio.',
         'kactionsLimit':
@@ -2932,7 +2926,7 @@ class AppLocalizationsEs extends AppLocalizations {
         'kimportSaveFailed':
             'No se pudieron guardar las reglas importadas. Inténtalo de nuevo.',
         'ksaveSettingsFailed':
-            'No se pudo guardar la configuración de reglas. Inténtalo de nuevo.',
+            'No se pudieron guardar los ajustes de las reglas. Inténtalo de nuevo.',
         'ksaving': 'Guardando…',
         'ksaved': 'Regla guardada.',
         'ksaveBeforeRun': 'Guarda los cambios para ejecutar esta regla.',
@@ -2944,18 +2938,19 @@ class AppLocalizationsEs extends AppLocalizations {
             'No se pudo abrir el archivo de reglas. Revisa el archivo e inténtalo de nuevo.',
         'krules': 'Reglas',
         'kdescription':
-            'Cuando algo ocurre en tu directo, Airstream puede hacer cosas por ti.',
+            'Crea reglas que ejecuten acciones durante tu transmisión.',
         'kautomation': 'Automatización activa',
         'knew': 'Nueva regla',
         'krecipes': 'Recetas',
-        'kempty': 'Empieza con un ejemplo de Recetas.',
-        'kempty2': 'O elige Nueva regla para crear la tuya.',
+        'kempty': 'Elige un ejemplo en Recetas.',
+        'kempty2': 'También puedes crear tu propia regla con «Nueva regla».',
         'ktripped':
             'La automatización se pausó tras demasiadas ejecuciones en un minuto.',
         'kresume': 'Reanudar',
         'kinvalid': 'Esta regla necesita correcciones',
         'kpublicObs': 'Cualquiera en el chat puede cambiar OBS con esta regla',
-        'kpublicChatText': 'Lo que escriba el chat saldrá en tu directo',
+        'kpublicChatText':
+            'Los mensajes del chat pueden aparecer en tu transmisión',
         'knoCooldown': 'Sin espera: el chat puede repetirla sin límite',
         'kedit': 'Editar',
         'kduplicate': 'Duplicar',
@@ -2973,7 +2968,7 @@ class AppLocalizationsEs extends AppLocalizations {
         'kdo': 'Hacer',
         'klimits': 'Límites',
         'koverlap': 'Si ya se está ejecutando',
-        'kaddAction': 'Añadir acción',
+        'kaddAction': 'Agregar acción',
         'ktest': 'Probar',
         'ktestWith': 'Probar con',
         'krun': 'Ejecutar ahora',
@@ -2984,20 +2979,20 @@ class AppLocalizationsEs extends AppLocalizations {
         'knoHistory': 'Todavía no hay ejecuciones.',
         'kup': 'Subir',
         'kdown': 'Bajar',
-        'kfieldError': 'Revisa este valor y sus límites',
+        'kfieldError': 'Revisa el valor y el rango permitido',
         'kcooldownSeconds': 'Espera (segundos, 0–3600)',
         'kuserCooldownSeconds': 'Espera por persona (segundos, 0–3600)',
-        'kqueue': 'En cola: esperar a la ejecución anterior',
-        'kskip': 'Omitir: ignorar si ya se está ejecutando',
+        'kqueue': 'Esperar en cola',
+        'kskip': 'Omitir si ya se ejecuta',
         'konlyWhileStreaming': 'Solo mientras OBS transmite',
         'keveryone': 'Todos',
-        'kmember': 'Miembros/suscriptores',
+        'kmember': 'Miembros y suscriptores',
         'kmoderator': 'Moderadores',
         'kvip': 'VIP',
         'kowner': 'Propietario',
         'kchat': 'Chat',
         'ksupport': 'Apoyos',
-        'klive': 'Herramientas del directo',
+        'klive': 'Herramientas en vivo',
         'kobs': 'OBS',
         'ktime': 'Tiempo',
         'kmanual': 'Manual',
@@ -3005,8 +3000,8 @@ class AppLocalizationsEs extends AppLocalizations {
         'kvoice': 'Voz',
         'ksound': 'Sonido',
         'kpages': 'Páginas y plantillas',
-        'kadd': 'Añadir',
-        'kdone': 'Hecha ✓',
+        'kadd': 'Agregar',
+        'kdone': 'Completada',
         'kskipped': 'Omitida',
         'kfailed': 'Fallida',
         'kuncertain': 'Incierta',
@@ -3031,16 +3026,16 @@ class AppLocalizationsEs extends AppLocalizations {
         'kobs_streamStopped': 'Transmisión detenida',
         'kobs_recordingStarted': 'Grabación iniciada',
         'kobs_recordingStopped': 'Grabación detenida',
-        'kobs_sceneChanged': 'Escena cambiada',
+        'kobs_sceneChanged': 'Cambio de escena',
         'kinterval': 'Cada N minutos',
         'kwait': 'Esperar',
         'kobs_scene': 'Cambiar escena',
         'kobs_previousScene': 'Volver a la escena anterior',
         'kobs_recording': 'Grabación',
-        'kobs_source': 'Mostrar / ocultar fuente',
-        'kobs_mute': 'Silenciar / activar audio',
+        'kobs_source': 'Mostrar u ocultar fuente',
+        'kobs_mute': 'Activar o silenciar audio',
         'kobs_text': 'Cambiar texto',
-        'kobs_filter': 'Activar / desactivar filtro',
+        'kobs_filter': 'Activar o desactivar filtro',
         'ktts_say': 'Leer en voz alta',
         'ksound_play': 'Reproducir sonido',
         'kalert_show': 'Mostrar alerta',
@@ -3054,7 +3049,7 @@ class AppLocalizationsEs extends AppLocalizations {
         'kcommand': 'Comando',
         'kmatch': 'Coincidencia',
         'ktext': 'Texto',
-        'kminAmount': 'Importe mínimo',
+        'kminAmount': 'Monto mínimo',
         'kcurrency': 'Moneda',
         'kmin': 'Cantidad mínima',
         'kminMonths': 'Meses mínimos',
@@ -3067,7 +3062,7 @@ class AppLocalizationsEs extends AppLocalizations {
         'kfilter': 'Filtro',
         'kvisible': 'Visibilidad',
         'kinput': 'Entrada de audio',
-        'kmediaId': 'Medio de biblioteca',
+        'kmediaId': 'Archivo de la biblioteca',
         'ktitle': 'Título',
         'kdata': 'Datos',
         'kdelta': 'Cambio',
@@ -3076,7 +3071,7 @@ class AppLocalizationsEs extends AppLocalizations {
         'kmembersOnly': 'Solo miembros',
         'kvalue': 'Valor',
         'kcontains': 'Contiene',
-        'kstartsWith': 'Empieza por',
+        'kstartsWith': 'Empieza con',
         'kequals': 'Igual a',
         'kstart': 'Iniciar',
         'kstop': 'Detener',
@@ -3089,7 +3084,7 @@ class AppLocalizationsEs extends AppLocalizations {
         'kdisable': 'Desactivar',
         'kbuiltin': 'Integrado',
         'klibrary': 'Biblioteca',
-        'kchime': 'Campanilla',
+        'kchime': 'Campanada',
         'kcoin': 'Moneda',
         'kfanfare': 'Fanfarria',
         'kset': 'Fijar',
@@ -3098,12 +3093,12 @@ class AppLocalizationsEs extends AppLocalizations {
         'kchainLimit': 'Límite de cadena alcanzado',
         'kinvalidRule': 'Regla inválida',
         'kruleDisabled': 'Regla desactivada',
-        'kwrongTrigger': 'Otro disparador',
+        'kwrongTrigger': 'El evento no coincide',
         'kplatform': 'La plataforma no coincide',
         'krole': 'El rol no coincide',
         'knotStreaming': 'OBS no está transmitiendo',
         'ktextMismatch': 'El texto no coincide',
-        'kamountUnknown': 'Importe desconocido',
+        'kamountUnknown': 'Monto desconocido',
         'kcurrencyMismatch': 'La moneda no coincide',
         'kbelowMinimum': 'Por debajo del mínimo',
         'kcooldown': 'La regla está en espera',
@@ -3114,20 +3109,20 @@ class AppLocalizationsEs extends AppLocalizations {
         'kqueueFull': 'La cola está llena',
         'knoPreviousScene': 'No hay escena anterior guardada',
         'ktargetError': 'La acción falló',
-        'ktimeout': 'La acción agotó el tiempo',
-        'kdisposed': 'Motor cerrado',
+        'ktimeout': 'Se agotó el tiempo de espera',
+        'kdisposed': 'Motor de reglas cerrado',
         'knotConnected': 'OBS desconectado',
-        'kttsOff': 'Lector de voz apagado o no preparado',
+        'kttsOff': 'El lector de voz está desactivado o no está listo',
         'knoMessage': 'No hay mensaje de chat',
         'kgoalNotFound': 'Meta no encontrada',
         'ktimerNotRunning': 'El subatón no está activo',
         'kclockUnchanged': 'El temporizador ya está en ese estado',
         'ksubathonUnchanged': 'Ese tiempo no cambia el subatón',
-        'knoReceiver': 'Sin receptor de plantillas conectado',
+        'knoReceiver': 'No hay una página de plantilla conectada',
         'kinvalidKeyword': 'Palabra clave inválida',
         'kalreadyOpen': 'El sorteo ya está abierto',
         'knotOpen': 'El sorteo no está abierto',
-        'knoEntrants': 'Sin participantes elegibles',
+        'knoEntrants': 'Nadie cumple los requisitos',
         'kqueue_joined': 'Alguien se unió a la lista',
         'kqueue_next': 'Siguientes jugadores',
         'kqueue_open': 'Abrir la lista',
@@ -3143,21 +3138,24 @@ class AppLocalizationsEs extends AppLocalizations {
         'kqueuePlayingFull': 'Ya hay diez jugando',
         'kcounterLimit': 'Límite de contadores alcanzado',
         'krecipe1': 'Recibir una raid',
-        'krecipeDesc1': 'Muestra Raid durante 15 segundos y vuelve.',
+        'krecipeDesc1':
+            'Muestra la escena «Raid» durante 15 segundos y vuelve a la anterior.',
         'krecipe2': 'Compartir tus redes',
-        'krecipeDesc2': 'Activa redes y lee tus enlaces en voz alta.',
+        'krecipeDesc2':
+            'Activa el evento «redes» y lee un mensaje en voz alta.',
         'krecipe3': 'Leer Super Chats',
-        'krecipeDesc3': 'Lee mensajes con importe mínimo de \$5.',
+        'krecipeDesc3': 'Lee mensajes con monto mínimo de \$5.',
         'krecipe4': 'Recordatorio periódico',
         'krecipeDesc4': 'Activa recordatorio cada 20 minutos.',
         'krecipe5': 'Celebrar una meta',
-        'krecipeDesc5': 'Muestra Celebración durante 10 segundos y vuelve.',
+        'krecipeDesc5':
+            'Muestra la escena «Celebración» durante 10 segundos y vuelve a la anterior.',
         'krecipe6': 'Contar muertes',
         'krecipeDesc6':
-            'Los moderadores suman a muertes y activan una plantilla.',
+            'Los moderadores incrementan el contador de muertes y activan una plantilla.',
         'krecipe7': 'Contador en pantalla',
         'krecipeDesc7':
-            'Los moderadores suman a muertes y lo muestran en una fuente de texto.',
+            'Los moderadores incrementan el contador de muertes y lo muestran en una fuente de texto.',
         'kdiscardAction': 'Descartar',
         'kbuttons': 'Botones de reglas',
         'knotFound': 'No se encontró el elemento',
@@ -3170,17 +3168,17 @@ class AppLocalizationsEs extends AppLocalizations {
         'kwebhookTitle': 'Stream Deck y otras aplicaciones',
         'kwebhookEnable': 'Activar URL locales de reglas',
         'kwebhookHelp':
-            'Stream Deck: usa la acción Sitio web con solicitud GET en segundo plano. Cualquier aplicación o script puede llamar a la URL.',
+            'En Stream Deck, usa la acción Sitio web con una solicitud GET en segundo plano. Cualquier aplicación puede usar la URL.',
         'kwebhookSecretWarning':
             'Cualquier persona con la URL puede ejecutar estas reglas. Mantenla privada.',
         'kwebhookServerHelp':
             'Activa el servidor local en los ajustes de OBS para usar estas URL.',
-        'khideToken': 'Ocultar token',
-        'krevealToken': 'Mostrar token',
-        'kcopyToken': 'Copiar token',
+        'khideToken': 'Ocultar clave',
+        'krevealToken': 'Mostrar clave',
+        'kcopyToken': 'Copiar clave',
         'kregenerate': 'Regenerar',
         'kregenerateConfirm':
-            '¿Regenerar el token? Los botones existentes dejarán de funcionar.',
+            '¿Generar otra clave de acceso? Los botones existentes dejarán de funcionar.',
         'kexportRules': 'Exportar reglas',
         'kimportRules': 'Importar reglas',
         'kimportReview': 'Revisar reglas importadas',
@@ -3191,7 +3189,7 @@ class AppLocalizationsEs extends AppLocalizations {
             'Nombre de acceso web eliminado porque ya está en uso:',
         'kobsNames': 'Comprueba que estos nombres existan en tu OBS:',
         'kmissingMedia':
-            'Medio ausente en esta biblioteca (se conserva la acción):',
+            'Falta un archivo en esta biblioteca. La acción se conserva:',
         'ktemplateName': 'Nombre del evento de plantilla:',
         'kunknownFormat': 'Formato de archivo de reglas desconocido.',
         'kunknownVersion': 'Versión del archivo de reglas no compatible.',
@@ -3231,10 +3229,10 @@ class AppLocalizationsEs extends AppLocalizations {
         'kinvalidHttpUrl': 'Escribe una URL HTTP o HTTPS válida',
         'khttpStatus': 'La URL respondió con error',
         'khttpError': 'No se pudo conectar con la URL',
-        'kresetHttpUrl': 'Vuelve a poner la URL en:',
+        'kresetHttpUrl': 'Vuelve a ingresar la URL en:',
         'krecipe8': 'Avisar en Discord',
         'krecipeDesc8':
-            'Pega la URL de tu webhook de Discord para anunciar tu directo.',
+            'Pega la URL de tu webhook de Discord para anunciar tu transmisión.',
         'other': '…',
       },
     );
@@ -3256,10 +3254,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get templatesGallery => 'Galería';
 
   @override
-  String get galleryAdd => 'Añadir';
+  String get galleryAdd => 'Agregar';
 
   @override
-  String get galleryAddAgain => 'Añadir de nuevo';
+  String get galleryAddAgain => 'Agregar de nuevo';
 
   @override
   String get galleryNewVersion => 'Hay una versión nueva';
@@ -3304,37 +3302,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get galleryStartingSoonDescription =>
-      'Abre el directo con una cuenta atrás, mensajes rotativos y chat en vivo.';
+      'Abre la transmisión con una cuenta regresiva, mensajes rotativos y chat en vivo.';
 
   @override
   String get galleryBeRightBack => 'Vuelvo enseguida';
 
   @override
   String get galleryBeRightBackDescription =>
-      'Muestra una pausa con cuenta atrás, chat en vivo y los últimos apoyos.';
+      'Muestra una pausa con cuenta regresiva, chat en vivo y los últimos apoyos.';
 
   @override
-  String get galleryStreamEnding => 'Fin del directo';
+  String get galleryStreamEnding => 'Fin de la transmisión';
 
   @override
   String get galleryStreamEndingDescription =>
-      'Da las gracias con las cifras del directo y la clasificación de apoyos.';
+      'Da las gracias con las cifras de la transmisión y la clasificación de apoyos.';
 
   @override
   String get galleryCredits => 'Créditos';
 
   @override
   String get galleryCreditsDescription =>
-      'Despide el directo con créditos de apoyos, clasificaciones y un mensaje final.';
+      'Despide la transmisión con créditos de apoyos, clasificaciones y un mensaje final.';
 
   @override
   String get galleryBackground => 'Fondo';
 
   @override
-  String get galleryBackgroundMedia => 'Imagen o vídeo de fondo';
+  String get galleryBackgroundMedia => 'Imagen o video de fondo';
 
   @override
-  String get galleryMessages => 'Mensajes rotativos (separa con |)';
+  String get galleryMessages => 'Mensajes rotativos (sepáralos con |)';
 
   @override
   String get galleryScreenTitle =>
@@ -3351,10 +3349,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get galleryShowChat => 'Mostrar el chat en vivo';
 
   @override
-  String get galleryMinutes => 'Minutos de cuenta atrás (0 para ocultarla)';
+  String get galleryMinutes => 'Minutos de cuenta regresiva (0 para ocultarla)';
 
   @override
-  String get galleryShowDuration => 'Mostrar la duración del directo';
+  String get galleryShowDuration => 'Mostrar la duración de la transmisión';
 
   @override
   String get galleryShowMessages => 'Mostrar el total de mensajes';
@@ -3369,7 +3367,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get galleryShowTopSupporters => 'Mostrar la clasificación de apoyos';
 
   @override
-  String get galleryShowTopChatters => 'Mostrar quienes más escribieron';
+  String get galleryShowTopChatters => 'Mostrar a quienes más escribieron';
 
   @override
   String get galleryCurrency =>
@@ -3390,7 +3388,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get galleryTickerDescription =>
-      'Desplaza mensajes, apoyos recientes, metas y el tiempo de subatón durante el directo.';
+      'Desplaza mensajes, apoyos recientes, metas y el tiempo de subatón durante la transmisión.';
 
   @override
   String get galleryLatestSupport => 'Último apoyo';
@@ -3400,11 +3398,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Destaca el apoyo más reciente o alterna entre los tipos de apoyo.';
 
   @override
-  String get galleryTopSupporters => 'Top del directo';
+  String get galleryTopSupporters => 'Top de la transmisión';
 
   @override
   String get galleryTopSupportersDescription =>
-      'Muestra los cinco primeros puestos por apoyos o mensajes del directo.';
+      'Muestra a las cinco personas con más apoyos o mensajes de la transmisión.';
 
   @override
   String get galleryTickerMessages => 'Mensajes de la barra (separados con |)';
@@ -3482,7 +3480,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get queueClearConfirm =>
-      '¿Vaciar la lista de espera, quitar a quienes juegan y borrar el historial?';
+      '¿Vaciar la lista de turnos, quitar a quienes juegan y borrar el historial?';
 
   @override
   String get queuePlaying => 'Jugando ahora';
@@ -3522,7 +3520,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get queueChatModsHint =>
-      'Permite al dueño y a los moderadores gestionar la lista desde el chat.';
+      'El propietario y los moderadores pueden gestionar la lista de turnos desde el chat.';
 
   @override
   String get queueCommand => 'Comando para unirse';
@@ -3550,7 +3548,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get queuePlayingFull =>
-      'Hay diez jugando. Marca a uno con Terminó para llamar a más.';
+      'Ya hay diez personas jugando. Pulsa «Terminó» junto a un nombre para llamar a alguien más.';
 
   @override
   String get galleryQueueDescription =>
@@ -3577,10 +3575,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alertQueueResume => 'Reanudar alertas';
 
   @override
-  String get alertQueueSkip => 'Saltar alerta actual';
+  String get alertQueueSkip => 'Omitir alerta';
 
   @override
-  String get alertQueueClear => 'Vaciar alertas en espera';
+  String get alertQueueClear => 'Vaciar alertas pendientes';
 
   @override
   String alertQueueWaiting(int count) {
@@ -3593,7 +3591,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alertQueueWaitingHint =>
-      'Cola más larga entre las páginas de alertas abiertas';
+      'Mayor número de alertas pendientes entre las páginas abiertas';
 
   @override
   String get alertQueueNoPage =>
@@ -3603,7 +3601,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alertPlatformFilter => 'Alertas automáticas por plataforma';
 
   @override
-  String get alertTiers => 'Tramos por importe';
+  String get alertTiers => 'Niveles por monto';
 
   @override
   String get alertTierCurrency =>
@@ -3616,13 +3614,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alertTierInvalid => 'Escribe un número mayor que cero.';
 
   @override
-  String get alertTierAdd => 'Añadir tramo';
+  String get alertTierAdd => 'Agregar nivel';
 
   @override
-  String get alertTierRemove => 'Quitar tramo';
+  String get alertTierRemove => 'Quitar nivel';
 
   @override
-  String get alertTierInherit => 'Usar ajuste del tipo';
+  String get alertTierInherit => 'Heredar del tipo';
 
   @override
   String get alertTierAudioOn => 'Reproducir audio';
@@ -3635,10 +3633,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get featuredDescription =>
-      'Muestra los mensajes que destacas en directo.';
+      'Muestra los mensajes que destacas en vivo.';
 
   @override
-  String get featuredUrlCopied => 'Enlace de la página de destacados copiado';
+  String get featuredUrlCopied => 'URL de la página de destacados copiada';
 
   @override
   String get featuredRemove => 'Quitar destacado';
@@ -3668,16 +3666,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ttsRoleVip => 'VIP';
 
   @override
-  String get ttsRoleOwner => 'Dueño';
+  String get ttsRoleOwner => 'Propietario';
 
   @override
   String get ttsReaderPlatforms => 'Plataformas';
 
   @override
-  String get ttsAlwaysReadSupport => 'Leer siempre los apoyos con importe';
+  String get ttsAlwaysReadSupport => 'Leer siempre los apoyos con monto';
 
   @override
-  String get ttsSkipEmoteOnly => 'Omitir mensajes de solo emotes';
+  String get ttsSkipEmoteOnly => 'Omitir mensajes que solo tienen emotes';
 
   @override
   String get ttsLinks => 'Enlaces';
@@ -3705,7 +3703,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get highlightSoundPriority =>
-      'Si coinciden varios resaltados, tiene prioridad la mención, luego la palabra y por último el primer mensaje.';
+      'Si coinciden varios resaltados, tiene prioridad la mención, seguida de la palabra y el primer mensaje.';
 
   @override
   String get sessionExportChat => 'Exportar chat (CSV)';
@@ -3735,13 +3733,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clockDescription =>
-      'Muestra una cuenta atrás, un cronómetro o la hora local en el directo.';
+      'Muestra una cuenta regresiva, un cronómetro o la hora local en vivo.';
 
   @override
   String get clockMode => 'Modo';
 
   @override
-  String get clockCountdown => 'Cuenta atrás';
+  String get clockCountdown => 'Cuenta regresiva';
 
   @override
   String get clockStopwatch => 'Cronómetro';
@@ -3754,7 +3752,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clockDurationNextRun =>
-      'La nueva duración se aplica al reiniciar o en la próxima cuenta atrás.';
+      'La nueva duración se aplica al reiniciar o en la próxima cuenta regresiva.';
 
   @override
   String get clockDuration => 'Duración en segundos (1–86 400)';
@@ -3775,7 +3773,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clockStyleCompact => 'Compacto';
 
   @override
-  String get clockStyleRing => 'Anillo de progreso (cuenta atrás)';
+  String get clockStyleRing => 'Anillo de progreso (cuenta regresiva)';
 
   @override
   String get clockEnded => '¡Se acabó el tiempo!';
@@ -3793,16 +3791,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clockMinusMinute => '−1 min';
 
   @override
-  String get pollSaveSetup => 'Guardar configuración actual';
+  String get pollSaveSetup => 'Guardar encuesta';
 
   @override
-  String get pollRenameSetup => 'Cambiar nombre de la encuesta guardada';
+  String get pollRenameSetup => 'Renombrar encuesta';
 
   @override
-  String get pollDeleteSetup => 'Eliminar encuesta guardada';
+  String get pollDeleteSetup => 'Eliminar encuesta';
 
   @override
-  String get pollSetupName => 'Nombre de la configuración';
+  String get pollSetupName => 'Nombre de la encuesta';
 
   @override
   String get pollSetupDuplicate => 'Ese nombre ya está en uso.';
@@ -3819,7 +3817,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String giveawayDrawMany(int count) {
-    return 'Sacar $count ganadores';
+    return 'Sortear $count ganadores';
   }
 
   @override
@@ -3833,12 +3831,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String giveawayStartedAt(String date) {
-    return 'Inicio $date';
+    return 'Inicio: $date';
   }
 
   @override
   String giveawayEndedAt(String date) {
-    return 'Fin $date';
+    return 'Fin: $date';
   }
 
   @override
@@ -3888,7 +3886,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get galleryEmoteWallDescription =>
-      'Haz flotar por la pantalla los emotes que llegan al chat.';
+      'Muestra en pantalla los emotes que llegan al chat.';
 
   @override
   String get galleryEmoteWallMax => 'Máximo de emotes en pantalla';
@@ -3921,11 +3919,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupRestoreEverything => 'Restaurar todo';
 
   @override
-  String get backupFileType => 'Copia de Airstream';
+  String get backupFileType => 'Copia de seguridad de Airstream';
 
   @override
   String get backupRestoreReview =>
-      'Se reemplazarán tus ajustes, plantillas y biblioteca de medios. Airstream guardará antes una copia de tus datos actuales.';
+      'Se reemplazarán tus ajustes, plantillas y biblioteca de medios. Antes de restaurar, Airstream guardará una copia de seguridad de tus datos actuales.';
 
   @override
   String get backupMissingExternalAudio =>
@@ -3945,11 +3943,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupExportOmittedAudio =>
-      'Estos archivos de audio superan el tamaño máximo por archivo y quedaron fuera de la copia de seguridad.';
+      'Estos archivos de audio quedaron fuera de la copia de seguridad porque superan el límite por archivo.';
 
   @override
   String get backupExportAudioSizeLimit =>
-      'Estos archivos de audio superaron el límite por archivo o el espacio disponible en la copia de seguridad y quedaron fuera.';
+      'Estos archivos de audio quedaron fuera de la copia de seguridad porque superan el límite por archivo o el espacio disponible.';
 
   @override
   String get templateLibrarySizeLimit =>
@@ -3968,19 +3966,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupInvalid =>
-      'El archivo está dañado o no es una copia completa de Airstream.';
+      'El archivo está dañado o no es una copia de seguridad completa de Airstream.';
 
   @override
   String get backupUnsupportedVersion =>
-      'Esta versión de la copia no es compatible.';
+      'Esta versión de la copia de seguridad no es compatible.';
 
   @override
   String get backupUnsafePath =>
-      'La copia contiene una ruta de archivo que no es segura.';
+      'La copia de seguridad contiene una ruta de archivo insegura.';
 
   @override
   String get backupSizeLimit =>
-      'Un archivo o una biblioteca supera los límites de la copia.';
+      'Un archivo o una biblioteca supera los límites de la copia de seguridad.';
 
   @override
   String get backupMediaInvalid =>
@@ -3995,7 +3993,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsSearchEmpty =>
-      'No hay resultados. Prueba con un término más corto, como voz o perfiles.';
+      'No hay resultados. Prueba con un término más corto, como «voz» o «perfiles».';
 
   @override
   String get settingsSearchConnectionWords =>
@@ -4021,7 +4019,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsSearchRulesWords =>
-      'automatización webhook botones acciones';
+      'automatización acceso web botones acciones';
 
   @override
   String get mediaSearch => 'Buscar medios por nombre';
@@ -4099,7 +4097,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get giveawayNoEligibleEntrants =>
-      'No hay participantes elegibles para el sorteo.';
+      'Nadie cumple los requisitos para participar en el sorteo.';
 
   @override
   String get giveawayRedrawConfirm =>
@@ -4107,7 +4105,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String giveawayRedrawMany(int count) {
-    return 'Sortear $count ganadores más';
+    return 'Sortear $count más';
   }
 
   @override
@@ -4137,7 +4135,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get galleryInstalled =>
-      'Plantilla añadida. Está debajo de la galería.';
+      'Plantilla agregada. La encontrarás debajo de la galería.';
 
   @override
   String get galleryInstallFailed =>
@@ -4163,7 +4161,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get templateFieldMediaEmpty =>
-      'Añade un archivo compatible en OBS y superposición → Biblioteca de medios.';
+      'Agrega un archivo compatible en OBS y superposición → Biblioteca de medios.';
 
   @override
   String get templateFieldMediaMissing =>
@@ -4174,10 +4172,10 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       range,
       {
-        'both': 'Introduce un número entre $min y $max.',
-        'min': 'Introduce un número mayor o igual a $min.',
-        'max': 'Introduce un número menor o igual a $max.',
-        'other': 'Introduce un número válido.',
+        'both': 'Escribe un número entre $min y $max.',
+        'min': 'Escribe un número mayor o igual a $min.',
+        'max': 'Escribe un número menor o igual a $max.',
+        'other': 'Escribe un número válido.',
       },
     );
     return '$_temp0';
@@ -4185,16 +4183,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String mediaDeleteConfirm(String name) {
-    return '¿Borrar «$name» de la biblioteca de medios? Dejará de estar disponible en las superposiciones y sonidos que lo usan.';
+    return '¿Eliminar «$name» de la biblioteca de medios? Dejará de estar disponible en las superposiciones y sonidos que lo usan.';
   }
 
   @override
   String get mediaDeleteFailed =>
-      'No se pudo borrar el archivo. Revisa la biblioteca de medios y vuelve a intentarlo.';
+      'No se pudo eliminar el archivo. Revisa la biblioteca de medios y vuelve a intentarlo.';
 
   @override
   String get mediaImportFailed =>
-      'No se pudo añadir el archivo. Comprueba el acceso al archivo y el espacio libre.';
+      'No se pudo agregar el archivo. Comprueba el acceso al archivo y el espacio libre.';
 
   @override
   String get mediaPreviewCloseFailed =>
@@ -4202,14 +4200,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mediaLoadFailed =>
-      'No se pudo cargar la biblioteca de medios. Vuelve a abrir Airstream para reintentar.';
+      'No se pudo cargar la biblioteca de medios. Abre Airstream de nuevo para intentarlo.';
 
   @override
   String get mediaWorking => 'Procesando…';
 
   @override
   String get mediaEmpty =>
-      'Usa Añadir archivos para importar imágenes, videos o sonidos.';
+      'Pulsa «Agregar archivos» para importar imágenes, videos o sonidos.';
 
   @override
   String overlayStyleReplaceConfirm(String name) {
@@ -4221,23 +4219,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String settingsRemoveChannel(String channel) {
-    return '¿Quitar el canal o la emisión guardada de $channel?';
+    return '¿Quitar el canal o la transmisión guardada de $channel?';
   }
 
   @override
   String get settingsStartChatHelp =>
-      'Escribe y activa al menos un canal para iniciar el chat.';
+      'Agrega y activa al menos un canal para iniciar el chat.';
 
   @override
   String get settingsDualYoutubeHelp =>
-      'Escribe dos URL de videos o directos distintos de YouTube para activarlo.';
+      'Escribe dos URL de videos o transmisiones distintas de YouTube para activar la conexión.';
 
   @override
   String get settingsDisconnectObs => '¿Desconectar de OBS?';
 
   @override
-  String get settingsOverlayReady =>
-      'El servidor de superposiciones está activo';
+  String get settingsOverlayReady => 'El servidor de superposición está activo';
 
   @override
   String get settingsChatLogOpenFailed =>
@@ -4248,19 +4245,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String settingsAlertTierLimit(int count) {
-    return 'Límite de $count niveles alcanzado. Quita uno para añadir otro.';
+    return 'Ya tienes $count niveles. Quita uno para agregar otro.';
   }
 
   @override
   String get settingsImportCouldNotApply =>
-      'No se pudo importar la configuración. Comprueba que el archivo se pueda leer e inténtalo de nuevo.';
+      'No se pudieron importar los ajustes. Comprueba que el archivo se pueda leer e inténtalo de nuevo.';
 
   @override
-  String get profileOverwriteTitle => '¿Sobrescribir el perfil guardado?';
+  String get profileOverwriteTitle => '¿Reemplazar el perfil guardado?';
 
   @override
   String get profileApplyTitle =>
-      '¿Reemplazar tu configuración actual con este perfil?';
+      '¿Reemplazar tus ajustes actuales con este perfil?';
 
   @override
   String get profileNameRequired => 'Escribe un nombre para guardar el perfil.';
@@ -4275,7 +4272,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recentAlertsLoadFailed =>
-      'No se pudieron cargar las alertas recientes. Vuelve a abrir Airstream para reintentar.';
+      'No se pudieron cargar las alertas recientes. Abre Airstream de nuevo para intentarlo.';
 
   @override
   String get alertQueueNoActive => 'No se está reproduciendo ninguna alerta.';
@@ -4319,7 +4316,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get queueSaveFailed =>
-      'No se pudo guardar la cola. Inténtalo de nuevo.';
+      'No se pudo guardar la lista de turnos. Vuelve a intentarlo.';
 
   @override
   String get giveawayHistorySaveFailed =>
@@ -4327,7 +4324,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get templatePreviewServerOff =>
-      'Inicia el servidor local en los ajustes de OBS para ver la plantilla.';
+      'Activa el servidor de superposición en los ajustes de OBS para ver la plantilla.';
 
   @override
   String get nameColorHexFormat =>
@@ -4341,4 +4338,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String alertTierDuplicate(String amount) {
     return 'Otro nivel ya usa $amount.';
   }
+
+  @override
+  String get sidebarStatusConnected => 'Conexión activa';
+
+  @override
+  String get sidebarStatusPartial => 'Conexión parcial';
+
+  @override
+  String get sidebarStatusFailed => 'Error de conexión';
+
+  @override
+  String get settingsEnableChannelHelp =>
+      'Completa este campo para activar la conexión.';
 }

@@ -443,7 +443,7 @@ void main() {
       collector.summary,
       start.add(const Duration(minutes: 42)),
     );
-    expect(text, contains('42 min · 3 messages · 2 viewers wrote'));
+    expect(text, contains('42 min · 3 messages · 2 participants'));
     expect(text, contains('1. Ana (Twitch) — 2 messages'));
     expect(text, isNot(contains('Support')));
   });

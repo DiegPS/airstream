@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatFontGoogleNote.
   ///
   /// In en, this message translates to:
-  /// **'In the app window this font is used only if it is installed; OBS pages download it'**
+  /// **'Airstream uses the font if it’s installed. OBS pages download it.'**
   String get chatFontGoogleNote;
 
   /// No description provided for @nameColorMode.
@@ -257,7 +257,7 @@ abstract class AppLocalizations {
   /// No description provided for @channelsSavedStartPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Channels saved.\nPress Start when you want to listen.'**
+  /// **'Channels saved.\nPress Start to open chat.'**
   String get channelsSavedStartPrompt;
 
   /// No description provided for @noChannelsConfigured.
@@ -311,7 +311,7 @@ abstract class AppLocalizations {
   /// No description provided for @youtubeInputLabel.
   ///
   /// In en, this message translates to:
-  /// **'YouTube handle, channel ID, video ID, or URL'**
+  /// **'YouTube channel, video, or URL'**
   String get youtubeInputLabel;
 
   /// No description provided for @youtubeDualMode.
@@ -323,7 +323,7 @@ abstract class AppLocalizations {
   /// No description provided for @youtubeDualModeDescription.
   ///
   /// In en, this message translates to:
-  /// **'Connect both YouTube broadcasts at the same time'**
+  /// **'Connect to both YouTube streams at the same time.'**
   String get youtubeDualModeDescription;
 
   /// No description provided for @youtubeHorizontalUrl.
@@ -347,13 +347,13 @@ abstract class AppLocalizations {
   /// No description provided for @youtubeInvalidStreamUrl.
   ///
   /// In en, this message translates to:
-  /// **'Enter a direct YouTube video or live URL'**
+  /// **'Enter the URL of a YouTube video or live stream.'**
   String get youtubeInvalidStreamUrl;
 
   /// No description provided for @youtubeDuplicateStreamUrl.
   ///
   /// In en, this message translates to:
-  /// **'Use a different broadcast URL'**
+  /// **'Use a different URL for each stream.'**
   String get youtubeDuplicateStreamUrl;
 
   /// No description provided for @youtubeStreamBadges.
@@ -413,7 +413,7 @@ abstract class AppLocalizations {
   /// No description provided for @youtubeAudienceFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not load viewer count'**
+  /// **'Could not load the viewer count.'**
   String get youtubeAudienceFailed;
 
   /// No description provided for @twitchChannel.
@@ -425,7 +425,7 @@ abstract class AppLocalizations {
   /// No description provided for @kickSlug.
   ///
   /// In en, this message translates to:
-  /// **'Kick slug'**
+  /// **'Kick channel'**
   String get kickSlug;
 
   /// No description provided for @startChat.
@@ -527,7 +527,7 @@ abstract class AppLocalizations {
   /// No description provided for @filtersDescription.
   ///
   /// In en, this message translates to:
-  /// **'Blocked users and words are removed from your chat, the TTS reader and the OBS overlay.'**
+  /// **'Messages from blocked users or containing blocked words are hidden in chat and the OBS overlay. TTS skips them.'**
   String get filtersDescription;
 
   /// No description provided for @blockedUsers.
@@ -551,7 +551,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockedWordsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Single words respect token boundaries. Phrases are matched after normalization.'**
+  /// **'The filter matches whole words. Phrases are normalized before matching.'**
   String get blockedWordsHelp;
 
   /// No description provided for @ttsDescription.
@@ -593,7 +593,7 @@ abstract class AppLocalizations {
   /// No description provided for @ignoreCommandCase.
   ///
   /// In en, this message translates to:
-  /// **'Ignore uppercase/lowercase in prefix'**
+  /// **'Ignore case in the prefix'**
   String get ignoreCommandCase;
 
   /// No description provided for @separatorText.
@@ -653,7 +653,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeTtsModel.
   ///
   /// In en, this message translates to:
-  /// **'Remove downloaded model'**
+  /// **'Remove model'**
   String get removeTtsModel;
 
   /// No description provided for @downloadTtsModel.
@@ -713,13 +713,13 @@ abstract class AppLocalizations {
   /// No description provided for @playingTts.
   ///
   /// In en, this message translates to:
-  /// **'Playing TTS...'**
+  /// **'Playing TTS…'**
   String get playingTts;
 
   /// No description provided for @loadingTts.
   ///
   /// In en, this message translates to:
-  /// **'Loading TTS...'**
+  /// **'Loading TTS…'**
   String get loadingTts;
 
   /// No description provided for @testTts.
@@ -731,13 +731,13 @@ abstract class AppLocalizations {
   /// No description provided for @ttsDisabledHelp.
   ///
   /// In en, this message translates to:
-  /// **'Turn it on to configure voice, language and test playback.'**
+  /// **'Turn on TTS to choose the voice and language and test playback.'**
   String get ttsDisabledHelp;
 
   /// No description provided for @obsIntegration.
   ///
   /// In en, this message translates to:
-  /// **'OBS Integration'**
+  /// **'OBS integration'**
   String get obsIntegration;
 
   /// No description provided for @obsDescription.
@@ -767,37 +767,37 @@ abstract class AppLocalizations {
   /// No description provided for @connectingToObs.
   ///
   /// In en, this message translates to:
-  /// **'Connecting to OBS...'**
+  /// **'Connecting to OBS…'**
   String get connectingToObs;
 
   /// No description provided for @disconnectObs.
   ///
   /// In en, this message translates to:
-  /// **'Disconnect OBS'**
+  /// **'Disconnect from OBS'**
   String get disconnectObs;
 
   /// No description provided for @reconnectObs.
   ///
   /// In en, this message translates to:
-  /// **'Reconnect OBS'**
+  /// **'Reconnect to OBS'**
   String get reconnectObs;
 
   /// No description provided for @connectObs.
   ///
   /// In en, this message translates to:
-  /// **'Connect OBS'**
+  /// **'Connect to OBS'**
   String get connectObs;
 
   /// No description provided for @hudElements.
   ///
   /// In en, this message translates to:
-  /// **'HUD Elements'**
+  /// **'HUD elements'**
   String get hudElements;
 
   /// No description provided for @globalHud.
   ///
   /// In en, this message translates to:
-  /// **'Global'**
+  /// **'General'**
   String get globalHud;
 
   /// No description provided for @streamHud.
@@ -863,7 +863,7 @@ abstract class AppLocalizations {
   /// No description provided for @obsDisabledHelp.
   ///
   /// In en, this message translates to:
-  /// **'Turn it on to enter the OBS host, password and connect on demand.'**
+  /// **'Turn on the integration to enter the OBS host and password.'**
   String get obsDisabledHelp;
 
   /// No description provided for @overlayServer.
@@ -875,7 +875,7 @@ abstract class AppLocalizations {
   /// No description provided for @overlayServerDescription.
   ///
   /// In en, this message translates to:
-  /// **'Enable a local browser source for OBS. When active, Airstream serves an overlay URL that you can paste into OBS.'**
+  /// **'Turn on the server to get a URL you can add to OBS as a browser source.'**
   String get overlayServerDescription;
 
   /// No description provided for @port.
@@ -893,13 +893,13 @@ abstract class AppLocalizations {
   /// No description provided for @chatObsUrl.
   ///
   /// In en, this message translates to:
-  /// **'Chat OBS URL'**
+  /// **'Chat URL for OBS'**
   String get chatObsUrl;
 
   /// No description provided for @chatObsUrlDescription.
   ///
   /// In en, this message translates to:
-  /// **'Use this link as a Browser Source for chat in OBS.'**
+  /// **'Use this link as a browser source for chat in OBS.'**
   String get chatObsUrlDescription;
 
   /// No description provided for @chatOverlayUrlCopied.
@@ -911,13 +911,13 @@ abstract class AppLocalizations {
   /// No description provided for @alertsObsUrl.
   ///
   /// In en, this message translates to:
-  /// **'Alerts OBS URL'**
+  /// **'Alerts URL for OBS'**
   String get alertsObsUrl;
 
   /// No description provided for @alertsObsUrlDescription.
   ///
   /// In en, this message translates to:
-  /// **'Use this as a separate Browser Source for Super Chats, memberships and the chat messages you show on stream.'**
+  /// **'Use this URL as a separate browser source for alerts and messages you show on stream.'**
   String get alertsObsUrlDescription;
 
   /// No description provided for @alertsOverlayUrlCopied.
@@ -953,7 +953,7 @@ abstract class AppLocalizations {
   /// No description provided for @reloadOverlay.
   ///
   /// In en, this message translates to:
-  /// **'Reload Overlay'**
+  /// **'Reload overlay'**
   String get reloadOverlay;
 
   /// No description provided for @alerts.
@@ -965,7 +965,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Shows YouTube Super Chats and memberships, Twitch Bits, subscriptions, gifts and raids, and Kick subscriptions, gifts, hosts and Kicks on /alerts. Each type can be switched off below.'**
+  /// **'Shows YouTube Super Chats and memberships, Twitch Bits, subscriptions, gifts and raids, and Kick subscriptions, gifts, hosts and Kicks. Turn off individual alert types below.'**
   String get alertsDescription;
 
   /// No description provided for @alertFontSize.
@@ -995,13 +995,13 @@ abstract class AppLocalizations {
   /// No description provided for @openAlertsOverlayFirst.
   ///
   /// In en, this message translates to:
-  /// **'Open the alerts overlay in OBS/browser first'**
+  /// **'Open the alerts overlay in OBS or a browser first.'**
   String get openAlertsOverlayFirst;
 
   /// No description provided for @overlayMode.
   ///
   /// In en, this message translates to:
-  /// **'Overlay Mode'**
+  /// **'Overlay mode'**
   String get overlayMode;
 
   /// No description provided for @chromaKey.
@@ -1031,7 +1031,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformDisplay.
   ///
   /// In en, this message translates to:
-  /// **'Platform Display'**
+  /// **'Platform display'**
   String get platformDisplay;
 
   /// No description provided for @twitchAccent.
@@ -1049,7 +1049,7 @@ abstract class AppLocalizations {
   /// No description provided for @styleSettings.
   ///
   /// In en, this message translates to:
-  /// **'Style Settings'**
+  /// **'Style settings'**
   String get styleSettings;
 
   /// No description provided for @lineHeight.
@@ -1067,7 +1067,7 @@ abstract class AppLocalizations {
   /// No description provided for @overlayBg.
   ///
   /// In en, this message translates to:
-  /// **'Overlay bg'**
+  /// **'Overlay background'**
   String get overlayBg;
 
   /// No description provided for @textShadow.
@@ -1091,7 +1091,7 @@ abstract class AppLocalizations {
   /// No description provided for @messageDesign.
   ///
   /// In en, this message translates to:
-  /// **'Message Design'**
+  /// **'Message design'**
   String get messageDesign;
 
   /// No description provided for @bubbleBackground.
@@ -1133,19 +1133,19 @@ abstract class AppLocalizations {
   /// No description provided for @superChatColorBar.
   ///
   /// In en, this message translates to:
-  /// **'SuperChat color bar'**
+  /// **'Super Chat color bar'**
   String get superChatColorBar;
 
   /// No description provided for @superChatBarColor.
   ///
   /// In en, this message translates to:
-  /// **'SuperChat bar color'**
+  /// **'Super Chat bar color'**
   String get superChatBarColor;
 
   /// No description provided for @superChatWidth.
   ///
   /// In en, this message translates to:
-  /// **'SuperChat width'**
+  /// **'Super Chat width'**
   String get superChatWidth;
 
   /// No description provided for @animation.
@@ -1169,7 +1169,7 @@ abstract class AppLocalizations {
   /// No description provided for @transform3d.
   ///
   /// In en, this message translates to:
-  /// **'3D Transform'**
+  /// **'3D transform'**
   String get transform3d;
 
   /// No description provided for @enable3dEffect.
@@ -1253,7 +1253,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatConnectionsFailed.
   ///
   /// In en, this message translates to:
-  /// **'Airstream could not connect to any configured chat. Review the red platform errors and try again.'**
+  /// **'Could not connect to any configured chats. Check the connection errors for each platform and try again.'**
   String get chatConnectionsFailed;
 
   /// No description provided for @retry.
@@ -1271,13 +1271,13 @@ abstract class AppLocalizations {
   /// No description provided for @youtubeBroadcastEnded.
   ///
   /// In en, this message translates to:
-  /// **'YouTube broadcast ended'**
+  /// **'YouTube stream ended'**
   String get youtubeBroadcastEnded;
 
   /// No description provided for @youtubePartiallyConnected.
   ///
   /// In en, this message translates to:
-  /// **'YouTube: one of the two streams could not connect'**
+  /// **'Could not connect to one of the two YouTube streams.'**
   String get youtubePartiallyConnected;
 
   /// No description provided for @retryPlatform.
@@ -1289,7 +1289,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatPartiallyConnected.
   ///
   /// In en, this message translates to:
-  /// **'Some chats are connected. Review the platforms marked in red.'**
+  /// **'Some chats are connected. Check the connection errors for each platform.'**
   String get chatPartiallyConnected;
 
   /// No description provided for @overlayStarting.
@@ -1337,7 +1337,7 @@ abstract class AppLocalizations {
   /// No description provided for @currentFile.
   ///
   /// In en, this message translates to:
-  /// **'Current: {file}'**
+  /// **'Current file: {file}'**
   String currentFile(String file);
 
   /// No description provided for @voiceStatus.
@@ -1379,7 +1379,7 @@ abstract class AppLocalizations {
   /// No description provided for @superChat.
   ///
   /// In en, this message translates to:
-  /// **'SuperChat'**
+  /// **'Super Chat'**
   String get superChat;
 
   /// No description provided for @noMessage.
@@ -1499,13 +1499,13 @@ abstract class AppLocalizations {
   /// No description provided for @voiceCommandsExamples.
   ///
   /// In en, this message translates to:
-  /// **'Examples: “Airstream start recording”, “Airstream pause recording”, or “Airstream switch to scene camera”. German and French work too, for example “Airstream starte die Aufnahme”.'**
+  /// **'Try “Airstream start recording”, “Airstream pause recording”, or “Airstream switch to scene camera”. You can also use German and French commands.'**
   String get voiceCommandsExamples;
 
   /// No description provided for @voiceCommandsTranslationNote.
   ///
   /// In en, this message translates to:
-  /// **'With caption translation on, commands are read from the translated text. Recording commands work in English, Spanish, German and French; a scene name may come out translated.'**
+  /// **'When you turn on caption translation, Airstream interprets commands from the translated text. Recording commands work in English, Spanish, German and French. Scene names may be translated.'**
   String get voiceCommandsTranslationNote;
 
   /// No description provided for @captionModelManual.
@@ -1577,31 +1577,31 @@ abstract class AppLocalizations {
   /// No description provided for @ttsAndVoice.
   ///
   /// In en, this message translates to:
-  /// **'TTS & Voice'**
+  /// **'TTS and voice'**
   String get ttsAndVoice;
 
   /// No description provided for @obsAndOverlay.
   ///
   /// In en, this message translates to:
-  /// **'OBS & Overlay'**
+  /// **'OBS and overlay'**
   String get obsAndOverlay;
 
   /// No description provided for @systemTab.
   ///
   /// In en, this message translates to:
-  /// **'System & Window'**
+  /// **'System and window'**
   String get systemTab;
 
   /// No description provided for @desktopWindow.
   ///
   /// In en, this message translates to:
-  /// **'Desktop Window'**
+  /// **'Desktop window'**
   String get desktopWindow;
 
   /// No description provided for @clickThrough.
   ///
   /// In en, this message translates to:
-  /// **'Click-Through'**
+  /// **'Click-through'**
   String get clickThrough;
 
   /// No description provided for @clickThroughDescription.
@@ -1613,25 +1613,25 @@ abstract class AppLocalizations {
   /// No description provided for @alwaysOnTop.
   ///
   /// In en, this message translates to:
-  /// **'Always on Top'**
+  /// **'Always on top'**
   String get alwaysOnTop;
 
   /// No description provided for @alwaysOnTopDescription.
   ///
   /// In en, this message translates to:
-  /// **'Keep on top of all other windows'**
+  /// **'Keep the window above other windows.'**
   String get alwaysOnTopDescription;
 
   /// No description provided for @antiCapture.
   ///
   /// In en, this message translates to:
-  /// **'Anti-Capture / Privacy'**
+  /// **'Capture protection'**
   String get antiCapture;
 
   /// No description provided for @antiCaptureDescription.
   ///
   /// In en, this message translates to:
-  /// **'Hide window from screen capture and OBS'**
+  /// **'Hide the window from screen capture and OBS.'**
   String get antiCaptureDescription;
 
   /// No description provided for @keyboardShortcuts.
@@ -1649,61 +1649,61 @@ abstract class AppLocalizations {
   /// No description provided for @toggleSidebarShortcut.
   ///
   /// In en, this message translates to:
-  /// **'Toggle side menu'**
+  /// **'Toggle sidebar'**
   String get toggleSidebarShortcut;
 
   /// No description provided for @toggleAlwaysOnTopShortcut.
   ///
   /// In en, this message translates to:
-  /// **'Toggle Always on Top'**
+  /// **'Toggle always on top'**
   String get toggleAlwaysOnTopShortcut;
 
   /// No description provided for @toggleClickThroughShortcut.
   ///
   /// In en, this message translates to:
-  /// **'Toggle Click-Through'**
+  /// **'Toggle click-through'**
   String get toggleClickThroughShortcut;
 
   /// No description provided for @globalClickThroughShortcutUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Click-Through needs Ctrl+Shift+C to turn it back off, and another app is using that shortcut. Close that app and try again.'**
+  /// **'Another app is using Ctrl+Shift+C, the shortcut that turns off click-through. Close that app and try again.'**
   String get globalClickThroughShortcutUnavailable;
 
   /// No description provided for @alwaysOnTopActiveTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Disable Always on Top (Ctrl+Shift+P)'**
+  /// **'Disable always on top (Ctrl+Shift+P)'**
   String get alwaysOnTopActiveTooltip;
 
   /// No description provided for @alwaysOnTopInactiveTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Always on Top (Ctrl+Shift+P)'**
+  /// **'Always on top (Ctrl+Shift+P)'**
   String get alwaysOnTopInactiveTooltip;
 
   /// No description provided for @clickThroughActiveTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Click-Through active. Disable (Ctrl+Shift+C)'**
+  /// **'Disable click-through (Ctrl+Shift+C)'**
   String get clickThroughActiveTooltip;
 
   /// No description provided for @clickThroughInactiveTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Enable Click-Through (Ctrl+Shift+C)'**
+  /// **'Enable click-through (Ctrl+Shift+C)'**
   String get clickThroughInactiveTooltip;
 
   /// No description provided for @antiCaptureActiveTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Privacy mode active — window hidden from screen share/OBS'**
+  /// **'Capture protection on'**
   String get antiCaptureActiveTooltip;
 
   /// No description provided for @antiCaptureInactiveTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Hide from screen share / captures'**
+  /// **'Enable capture protection'**
   String get antiCaptureInactiveTooltip;
 
   /// No description provided for @minimize.
@@ -1733,43 +1733,43 @@ abstract class AppLocalizations {
   /// No description provided for @obsStatusConnecting.
   ///
   /// In en, this message translates to:
-  /// **'OBS: Connecting...'**
+  /// **'OBS: connecting…'**
   String get obsStatusConnecting;
 
   /// No description provided for @obsStatusDisconnected.
   ///
   /// In en, this message translates to:
-  /// **'OBS: Disconnected'**
+  /// **'OBS: disconnected'**
   String get obsStatusDisconnected;
 
   /// No description provided for @obsStatusLiveAndRec.
   ///
   /// In en, this message translates to:
-  /// **'OBS: Live + Rec'**
+  /// **'OBS: live and recording'**
   String get obsStatusLiveAndRec;
 
   /// No description provided for @obsStatusReconnecting.
   ///
   /// In en, this message translates to:
-  /// **'OBS: Stream reconnecting…'**
+  /// **'OBS: stream reconnecting…'**
   String get obsStatusReconnecting;
 
   /// No description provided for @obsStatusLive.
   ///
   /// In en, this message translates to:
-  /// **'OBS: Live'**
+  /// **'OBS: live'**
   String get obsStatusLive;
 
   /// No description provided for @obsStatusRecording.
   ///
   /// In en, this message translates to:
-  /// **'OBS: Recording'**
+  /// **'OBS: recording'**
   String get obsStatusRecording;
 
   /// No description provided for @obsStatusConnected.
   ///
   /// In en, this message translates to:
-  /// **'OBS: Connected'**
+  /// **'OBS: connected'**
   String get obsStatusConnected;
 
   /// No description provided for @obsScenePrefix.
@@ -1781,25 +1781,25 @@ abstract class AppLocalizations {
   /// No description provided for @obsOutputLive.
   ///
   /// In en, this message translates to:
-  /// **'Output: Live'**
+  /// **'Output: live'**
   String get obsOutputLive;
 
   /// No description provided for @obsOutputOffline.
   ///
   /// In en, this message translates to:
-  /// **'Output: Offline'**
+  /// **'Output: offline'**
   String get obsOutputOffline;
 
   /// No description provided for @obsRecordingPaused.
   ///
   /// In en, this message translates to:
-  /// **'Recording: Paused'**
+  /// **'Recording: paused'**
   String get obsRecordingPaused;
 
   /// No description provided for @obsRecordingActive.
   ///
   /// In en, this message translates to:
-  /// **'Recording: Active'**
+  /// **'Recording: active'**
   String get obsRecordingActive;
 
   /// No description provided for @ttsCardTitle.
@@ -1914,7 +1914,7 @@ abstract class AppLocalizations {
   /// No description provided for @ttsStatusIdleDescription.
   ///
   /// In en, this message translates to:
-  /// **'Download this exact model when you want to use it.'**
+  /// **'Download this model to use it.'**
   String get ttsStatusIdleDescription;
 
   /// No description provided for @ttsStatusCheckingDescription.
@@ -1956,7 +1956,7 @@ abstract class AppLocalizations {
   /// No description provided for @ttsTestTextHint.
   ///
   /// In en, this message translates to:
-  /// **'Type something to test the selected TTS…'**
+  /// **'Type something to test the selected voice…'**
   String get ttsTestTextHint;
 
   /// No description provided for @ttsDefaultTestText.
@@ -1992,7 +1992,7 @@ abstract class AppLocalizations {
   /// No description provided for @youtubeInputHint.
   ///
   /// In en, this message translates to:
-  /// **'@handle · channel ID · video ID'**
+  /// **'@handle, channel ID, or video ID'**
   String get youtubeInputHint;
 
   /// No description provided for @channelNameHint.
@@ -2028,7 +2028,7 @@ abstract class AppLocalizations {
   /// No description provided for @platformConnectionFailed.
   ///
   /// In en, this message translates to:
-  /// **'{platform} could not connect. Check the channel and your Internet connection.'**
+  /// **'Could not connect to {platform}. Check the channel and your internet connection.'**
   String platformConnectionFailed(String platform);
 
   /// No description provided for @obsConnectionProblem.
@@ -2100,13 +2100,13 @@ abstract class AppLocalizations {
   /// No description provided for @droppedFramesBadge.
   ///
   /// In en, this message translates to:
-  /// **'DROP {percentage}% ({count})'**
+  /// **'Dropped: {percentage}% ({count})'**
   String droppedFramesBadge(String percentage, int count);
 
   /// No description provided for @badgeOwner.
   ///
   /// In en, this message translates to:
-  /// **'OWNER'**
+  /// **'Owner'**
   String get badgeOwner;
 
   /// No description provided for @badgeModerator.
@@ -2118,37 +2118,37 @@ abstract class AppLocalizations {
   /// No description provided for @badgeMember.
   ///
   /// In en, this message translates to:
-  /// **'MEMBER'**
+  /// **'Member'**
   String get badgeMember;
 
   /// No description provided for @badgeSubscriber.
   ///
   /// In en, this message translates to:
-  /// **'SUB'**
+  /// **'Sub'**
   String get badgeSubscriber;
 
   /// No description provided for @badgeVerified.
   ///
   /// In en, this message translates to:
-  /// **'VERIFIED'**
+  /// **'Verified'**
   String get badgeVerified;
 
   /// No description provided for @badgeFirstMessage.
   ///
   /// In en, this message translates to:
-  /// **'FIRST MESSAGE'**
+  /// **'First message'**
   String get badgeFirstMessage;
 
   /// No description provided for @badgeReturningChatter.
   ///
   /// In en, this message translates to:
-  /// **'RETURNING'**
+  /// **'Returning'**
   String get badgeReturningChatter;
 
   /// No description provided for @badgeReward.
   ///
   /// In en, this message translates to:
-  /// **'REWARD'**
+  /// **'Reward'**
   String get badgeReward;
 
   /// No description provided for @newSubscriberEvent.
@@ -2184,7 +2184,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatSharedSource.
   ///
   /// In en, this message translates to:
-  /// **'SHARED'**
+  /// **'Shared'**
   String get chatSharedSource;
 
   /// No description provided for @chatEventRaid.
@@ -2328,13 +2328,13 @@ abstract class AppLocalizations {
   /// No description provided for @chatRoomFollowersOnly.
   ///
   /// In en, this message translates to:
-  /// **'Followers {minutes} min'**
+  /// **'Followers only ({minutes} min)'**
   String chatRoomFollowersOnly(int minutes);
 
   /// No description provided for @chatRoomUnique.
   ///
   /// In en, this message translates to:
-  /// **'Unique chat'**
+  /// **'No repeated messages'**
   String get chatRoomUnique;
 
   /// No description provided for @chatRoomSlowMode.
@@ -2346,7 +2346,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatRoomSubscribersOnly.
   ///
   /// In en, this message translates to:
-  /// **'Subscribers-only'**
+  /// **'Subscribers only'**
   String get chatRoomSubscribersOnly;
 
   /// No description provided for @languageArabic.
@@ -2604,7 +2604,7 @@ abstract class AppLocalizations {
   /// No description provided for @clickThroughEnabledNotice.
   ///
   /// In en, this message translates to:
-  /// **'Click-Through is on: clicks go to the window behind. Press Ctrl+Shift+C to turn it off.'**
+  /// **'Click-through is on. Clicks go to the window behind Airstream. Press Ctrl+Shift+C to turn it off.'**
   String get clickThroughEnabledNotice;
 
   /// No description provided for @chatPaused.
@@ -2634,19 +2634,19 @@ abstract class AppLocalizations {
   /// No description provided for @obsStatusLiveAndRecPaused.
   ///
   /// In en, this message translates to:
-  /// **'OBS: Live · Recording paused'**
+  /// **'OBS: live · recording paused'**
   String get obsStatusLiveAndRecPaused;
 
   /// No description provided for @obsStatusRecPaused.
   ///
   /// In en, this message translates to:
-  /// **'OBS: Recording paused'**
+  /// **'OBS: recording paused'**
   String get obsStatusRecPaused;
 
   /// No description provided for @obsStatusConnectionFailed.
   ///
   /// In en, this message translates to:
-  /// **'OBS: Connection failed'**
+  /// **'OBS: connection failed'**
   String get obsStatusConnectionFailed;
 
   /// No description provided for @chatResumeLive.
@@ -2706,7 +2706,7 @@ abstract class AppLocalizations {
   /// No description provided for @overlayPortFallback.
   ///
   /// In en, this message translates to:
-  /// **'Port {requested} is in use by another app, so the overlay uses {port}. The OBS URLs below already include it.'**
+  /// **'Another app is using port {requested}. Airstream uses port {port} in the URLs below.'**
   String overlayPortFallback(int requested, int port);
 
   /// No description provided for @chatPreviewSwitch.
@@ -2730,7 +2730,7 @@ abstract class AppLocalizations {
   /// No description provided for @highlightMentions.
   ///
   /// In en, this message translates to:
-  /// **'Mentions of my channel'**
+  /// **'Mentions of your channel'**
   String get highlightMentions;
 
   /// No description provided for @highlightMentionsDescription.
@@ -2886,13 +2886,13 @@ abstract class AppLocalizations {
   /// No description provided for @messageShowOnStreamNeedsOverlay.
   ///
   /// In en, this message translates to:
-  /// **'Turn on the overlay server and add the alerts URL to OBS'**
+  /// **'Turn on the overlay server and add the featured message or alerts URL to OBS.'**
   String get messageShowOnStreamNeedsOverlay;
 
   /// No description provided for @messageSentToOverlay.
   ///
   /// In en, this message translates to:
-  /// **'Sent to the alerts page in OBS'**
+  /// **'Message sent to OBS'**
   String get messageSentToOverlay;
 
   /// No description provided for @messageOverlayDisconnected.
@@ -2970,7 +2970,7 @@ abstract class AppLocalizations {
   /// No description provided for @pollModeYesNo.
   ///
   /// In en, this message translates to:
-  /// **'Yes / No'**
+  /// **'Yes or no'**
   String get pollModeYesNo;
 
   /// No description provided for @pollModeRating.
@@ -3180,13 +3180,13 @@ abstract class AppLocalizations {
   /// No description provided for @pollOverlayOff.
   ///
   /// In en, this message translates to:
-  /// **'Turn on the overlay server to show this in OBS.'**
+  /// **'Turn on the overlay server to show the poll in OBS.'**
   String get pollOverlayOff;
 
   /// No description provided for @pollOverlayUrl.
   ///
   /// In en, this message translates to:
-  /// **'Add {url} to OBS as a Browser Source to show it.'**
+  /// **'Add {url} to OBS as a browser source to show it.'**
   String pollOverlayUrl(String url);
 
   /// No description provided for @pollOverlayUrlCopied.
@@ -3222,7 +3222,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionSummaryLine.
   ///
   /// In en, this message translates to:
-  /// **'{duration} · {messages} messages · {chatters} viewers wrote'**
+  /// **'{duration} · {messages} messages · {chatters} participants'**
   String sessionSummaryLine(String duration, int messages, int chatters);
 
   /// No description provided for @sessionDuration.
@@ -3258,7 +3258,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionChatters.
   ///
   /// In en, this message translates to:
-  /// **'Viewers who wrote'**
+  /// **'Participants'**
   String get sessionChatters;
 
   /// No description provided for @sessionTopChatters.
@@ -3276,7 +3276,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionNoSupporters.
   ///
   /// In en, this message translates to:
-  /// **'No Super Chats, members or raids this time.'**
+  /// **'No support was recorded this session.'**
   String get sessionNoSupporters;
 
   /// No description provided for @sessionSupportSuperChat.
@@ -3444,7 +3444,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsExportFailed.
   ///
   /// In en, this message translates to:
-  /// **'The settings could not be saved to that file.'**
+  /// **'Could not export settings. Check the destination and try again.'**
   String get settingsExportFailed;
 
   /// No description provided for @settingsImported.
@@ -3456,7 +3456,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsImportFailed.
   ///
   /// In en, this message translates to:
-  /// **'That file is not an Airstream settings file.'**
+  /// **'This file does not contain valid Airstream settings.'**
   String get settingsImportFailed;
 
   /// No description provided for @settingsResetTitle.
@@ -3468,7 +3468,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsResetConfirmation.
   ///
   /// In en, this message translates to:
-  /// **'Style, voice reader, overlay, highlights and the rest go back to their defaults. Your channels, OBS connection, language and profiles stay.'**
+  /// **'Style, TTS, overlay and highlights return to their defaults. Your channels, OBS connection, language and profiles are kept.'**
   String get settingsResetConfirmation;
 
   /// No description provided for @settingsResetDone.
@@ -3570,7 +3570,7 @@ abstract class AppLocalizations {
   /// No description provided for @globalShortcutReserved.
   ///
   /// In en, this message translates to:
-  /// **'Ctrl + Shift + C is reserved for click-through.'**
+  /// **'Ctrl+Shift+C is reserved for click-through.'**
   String get globalShortcutReserved;
 
   /// No description provided for @globalShortcutDuplicate.
@@ -3600,7 +3600,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertTypeMembership.
   ///
   /// In en, this message translates to:
-  /// **'YouTube new members'**
+  /// **'New YouTube members'**
   String get alertTypeMembership;
 
   /// No description provided for @alertTypeBits.
@@ -3630,7 +3630,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertTypeKicks.
   ///
   /// In en, this message translates to:
-  /// **'Kick Kicks'**
+  /// **'Kicks from Kick'**
   String get alertTypeKicks;
 
   /// No description provided for @testAlertBits.
@@ -3666,7 +3666,7 @@ abstract class AppLocalizations {
   /// No description provided for @overlayStylePresetsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ready-made styles'**
+  /// **'Preset styles'**
   String get overlayStylePresetsTitle;
 
   /// No description provided for @overlayStylePresetsDescription.
@@ -3774,7 +3774,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertPositionCenter.
   ///
   /// In en, this message translates to:
-  /// **'Centre'**
+  /// **'Center'**
   String get alertPositionCenter;
 
   /// No description provided for @alertPositionBottom.
@@ -3846,13 +3846,13 @@ abstract class AppLocalizations {
   /// No description provided for @alertTypeOwnDuration.
   ///
   /// In en, this message translates to:
-  /// **'Own duration'**
+  /// **'Custom duration'**
   String get alertTypeOwnDuration;
 
   /// No description provided for @alertTypeUseGeneral.
   ///
   /// In en, this message translates to:
-  /// **'Use general'**
+  /// **'Use default duration'**
   String get alertTypeUseGeneral;
 
   /// No description provided for @alertTypeCustomized.
@@ -3894,7 +3894,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertSoundCustom.
   ///
   /// In en, this message translates to:
-  /// **'Own file'**
+  /// **'Custom file'**
   String get alertSoundCustom;
 
   /// No description provided for @alertSoundChoose.
@@ -3960,13 +3960,13 @@ abstract class AppLocalizations {
   /// No description provided for @recentAlertsReplay.
   ///
   /// In en, this message translates to:
-  /// **'Show on stream again'**
+  /// **'Replay alert'**
   String get recentAlertsReplay;
 
   /// No description provided for @recentAlertsReplayed.
   ///
   /// In en, this message translates to:
-  /// **'Replay sent to the alerts page. It plays when the queue reaches it.'**
+  /// **'Alert queued for replay.'**
   String get recentAlertsReplayed;
 
   /// No description provided for @recentAlertsMember.
@@ -4050,7 +4050,7 @@ abstract class AppLocalizations {
   /// No description provided for @diagnosticsLogsFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not open logs folder'**
+  /// **'Could not open the logs folder.'**
   String get diagnosticsLogsFailed;
 
   /// No description provided for @diagnosticsHeader.
@@ -4062,7 +4062,7 @@ abstract class AppLocalizations {
   /// No description provided for @diagnosticsMessage.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, set{set} off{Off} idle{Not connected} connected{Connected} partial{Connected, but one of the two YouTube streams failed} connecting{Connecting / reconnecting} waiting{Waiting for live stream} verticalWaiting{Horizontal stream live; the vertical one is waiting for its broadcast} horizontalWaiting{Vertical stream live; the horizontal one is waiting for its broadcast} ended{Broadcast ended} failed{Failed (private details omitted)} portBusy{Port is already in use} authentication{Authentication failed} refused{Connection refused} timeout{Connection timed out} listeningPort{Listening on port {value}} starting{Starting} noAlerts{No alerts page connected in OBS} pages{Pages open in OBS: {value}} loading{Loading {value}} ready{Ready: {value}} listening{Listening} downloading{Downloading {value}} missingModel{Model download required} commandsOn{Voice commands on} commandsOff{Voice commands off} shortcutsOk{All registered} shortcutsNone{None assigned} shortcutTaken{Shortcut taken by another app: {value}} silenceTts{Silence voice reader} toggleTts{Toggle voice reader} channelSet{Channel set} channelUnset{Channel not set} scene{Scene: {value}} metrics{{value} kbps / dropped frames} other{}}'**
+  /// **'{kind, select, set{Configured} off{Off} idle{Not connected} connected{Connected} partial{Connected, but one of the two YouTube streams failed} connecting{Connecting or reconnecting} waiting{Waiting for live stream} verticalWaiting{Horizontal stream live; the vertical one is waiting for its broadcast} horizontalWaiting{Vertical stream live; the horizontal one is waiting for its broadcast} ended{Stream ended} failed{Failed (private details omitted)} portBusy{Port is already in use} authentication{Authentication failed} refused{Connection refused} timeout{Connection timed out} listeningPort{Listening on port {value}} starting{Starting} noAlerts{No alerts page connected in OBS} pages{Pages open in OBS: {value}} loading{Loading {value}} ready{Ready: {value}} listening{Listening} downloading{Downloading {value}} missingModel{Model download required} commandsOn{Voice commands on} commandsOff{Voice commands off} shortcutsOk{All registered} shortcutsNone{None assigned} shortcutTaken{Shortcut taken by another app: {value}} silenceTts{Silence voice reader} toggleTts{Toggle voice reader} channelSet{Channel set} channelUnset{Channel not set} scene{Scene: {value}} metrics{{value} kbps / dropped frames} other{}}'**
   String diagnosticsMessage(String kind, String value);
 
   /// No description provided for @diagnosticsArea.
@@ -4092,7 +4092,7 @@ abstract class AppLocalizations {
   /// No description provided for @giveawayMembersOnly.
   ///
   /// In en, this message translates to:
-  /// **'Members / subscribers only'**
+  /// **'Members or subscribers only'**
   String get giveawayMembersOnly;
 
   /// No description provided for @giveawayStart.
@@ -4158,7 +4158,7 @@ abstract class AppLocalizations {
   /// No description provided for @giveawayPageOff.
   ///
   /// In en, this message translates to:
-  /// **'Turn on the overlay server to show this in OBS.'**
+  /// **'Turn on the overlay server to show the giveaway in OBS.'**
   String get giveawayPageOff;
 
   /// No description provided for @giveawayPageUrl.
@@ -4290,7 +4290,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalsPageOff.
   ///
   /// In en, this message translates to:
-  /// **'Turn on the overlay server to show this in OBS.'**
+  /// **'Turn on the overlay server to show goals in OBS.'**
   String get goalsPageOff;
 
   /// No description provided for @goalsPageUrl.
@@ -4314,7 +4314,7 @@ abstract class AppLocalizations {
   /// No description provided for @subathonStartMinutes.
   ///
   /// In en, this message translates to:
-  /// **'Start minutes'**
+  /// **'Starting minutes'**
   String get subathonStartMinutes;
 
   /// No description provided for @subathonStart.
@@ -4368,7 +4368,7 @@ abstract class AppLocalizations {
   /// No description provided for @subathonPerSub.
   ///
   /// In en, this message translates to:
-  /// **'Seconds per subscription or gifted sub'**
+  /// **'Seconds per subscription or gifted subscription'**
   String get subathonPerSub;
 
   /// No description provided for @subathonPerBits.
@@ -4416,7 +4416,7 @@ abstract class AppLocalizations {
   /// No description provided for @subathonPageOff.
   ///
   /// In en, this message translates to:
-  /// **'Turn on the overlay server to show this in OBS.'**
+  /// **'Turn on the overlay server to show the subathon in OBS.'**
   String get subathonPageOff;
 
   /// No description provided for @subathonDescription.
@@ -4836,13 +4836,13 @@ abstract class AppLocalizations {
   /// No description provided for @templateExport.
   ///
   /// In en, this message translates to:
-  /// **'Export .zip'**
+  /// **'Export ZIP'**
   String get templateExport;
 
   /// No description provided for @templateImport.
   ///
   /// In en, this message translates to:
-  /// **'Import .zip'**
+  /// **'Import ZIP'**
   String get templateImport;
 
   /// No description provided for @templatePlatformImages.
@@ -4962,7 +4962,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveOpenObs.
   ///
   /// In en, this message translates to:
-  /// **'Go to OBS & Overlay'**
+  /// **'Open OBS settings'**
   String get liveOpenObs;
 
   /// No description provided for @liveServerNotice.
@@ -5538,7 +5538,7 @@ abstract class AppLocalizations {
   /// No description provided for @queuePlayingFull.
   ///
   /// In en, this message translates to:
-  /// **'Ten players are playing. Mark one as Done to call more.'**
+  /// **'Ten players are playing. Select Done next to a name to call another player.'**
   String get queuePlayingFull;
 
   /// No description provided for @galleryQueueDescription.
@@ -5586,13 +5586,13 @@ abstract class AppLocalizations {
   /// No description provided for @alertQueueSkip.
   ///
   /// In en, this message translates to:
-  /// **'Skip current alert'**
+  /// **'Skip alert'**
   String get alertQueueSkip;
 
   /// No description provided for @alertQueueClear.
   ///
   /// In en, this message translates to:
-  /// **'Clear waiting alerts'**
+  /// **'Clear pending alerts'**
   String get alertQueueClear;
 
   /// No description provided for @alertQueueWaiting.
@@ -5658,7 +5658,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertTierInherit.
   ///
   /// In en, this message translates to:
-  /// **'Use alert type setting'**
+  /// **'Use type default'**
   String get alertTierInherit;
 
   /// No description provided for @alertTierAudioOn.
@@ -5970,25 +5970,25 @@ abstract class AppLocalizations {
   /// No description provided for @pollSaveSetup.
   ///
   /// In en, this message translates to:
-  /// **'Save current setup'**
+  /// **'Save poll'**
   String get pollSaveSetup;
 
   /// No description provided for @pollRenameSetup.
   ///
   /// In en, this message translates to:
-  /// **'Rename saved poll'**
+  /// **'Rename poll'**
   String get pollRenameSetup;
 
   /// No description provided for @pollDeleteSetup.
   ///
   /// In en, this message translates to:
-  /// **'Delete saved poll'**
+  /// **'Delete poll'**
   String get pollDeleteSetup;
 
   /// No description provided for @pollSetupName.
   ///
   /// In en, this message translates to:
-  /// **'Name for this setup'**
+  /// **'Poll name'**
   String get pollSetupName;
 
   /// No description provided for @pollSetupDuplicate.
@@ -6186,13 +6186,13 @@ abstract class AppLocalizations {
   /// No description provided for @backupExportEverything.
   ///
   /// In en, this message translates to:
-  /// **'Export everything'**
+  /// **'Export full backup'**
   String get backupExportEverything;
 
   /// No description provided for @backupRestoreEverything.
   ///
   /// In en, this message translates to:
-  /// **'Restore everything'**
+  /// **'Restore full backup'**
   String get backupRestoreEverything;
 
   /// No description provided for @backupFileType.
@@ -6499,7 +6499,7 @@ abstract class AppLocalizations {
   /// No description provided for @giveawayRedrawMany.
   ///
   /// In en, this message translates to:
-  /// **'Draw {count} more winners'**
+  /// **'Draw {count} more'**
   String giveawayRedrawMany(int count);
 
   /// No description provided for @giveawayClearConfirm.
@@ -6589,7 +6589,7 @@ abstract class AppLocalizations {
   /// No description provided for @templateFieldMediaEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Add a compatible file in OBS & Overlay → Media library.'**
+  /// **'Add a compatible file in OBS and overlay → Media library.'**
   String get templateFieldMediaEmpty;
 
   /// No description provided for @templateFieldMediaMissing.
@@ -6673,7 +6673,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDualYoutubeHelp.
   ///
   /// In en, this message translates to:
-  /// **'Enter two different YouTube video or live URLs to enable YouTube.'**
+  /// **'Enter two different YouTube URLs to enable the connection.'**
   String get settingsDualYoutubeHelp;
 
   /// No description provided for @settingsDisconnectObs.
@@ -6715,7 +6715,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileOverwriteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Overwrite saved profile?'**
+  /// **'Replace saved profile?'**
   String get profileOverwriteTitle;
 
   /// No description provided for @profileApplyTitle.
@@ -6829,7 +6829,7 @@ abstract class AppLocalizations {
   /// No description provided for @templatePreviewServerOff.
   ///
   /// In en, this message translates to:
-  /// **'Start the local server in OBS settings to preview this template.'**
+  /// **'Turn on the overlay server in OBS settings to preview this template.'**
   String get templatePreviewServerOff;
 
   /// No description provided for @nameColorHexFormat.
@@ -6849,6 +6849,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another tier already uses {amount}.'**
   String alertTierDuplicate(String amount);
+
+  /// No description provided for @sidebarStatusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get sidebarStatusConnected;
+
+  /// No description provided for @sidebarStatusPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially connected'**
+  String get sidebarStatusPartial;
+
+  /// No description provided for @sidebarStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed'**
+  String get sidebarStatusFailed;
+
+  /// No description provided for @settingsEnableChannelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in this field to enable the connection.'**
+  String get settingsEnableChannelHelp;
 }
 
 class _AppLocalizationsDelegate

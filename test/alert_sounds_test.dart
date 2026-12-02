@@ -87,7 +87,7 @@ void main() {
       overlayUrlProvider.overrideWith((ref) => null),
     ], child: const AirstreamApp()));
     await tester.pump();
-    await tester.tap(find.byTooltip('OBS & Overlay'));
+    await tester.tap(find.byTooltip('OBS and overlay'));
     await tester.pump();
     final expand = find.byKey(const Key('alert-type-options-raid'));
     await tester.ensureVisible(expand);

@@ -44,7 +44,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatFontGoogleNote =>
-      'In the app window this font is used only if it is installed; OBS pages download it';
+      'Airstream uses the font if it’s installed. OBS pages download it.';
 
   @override
   String get nameColorMode => 'Name colors';
@@ -91,7 +91,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get channelsSavedStartPrompt =>
-      'Channels saved.\nPress Start when you want to listen.';
+      'Channels saved.\nPress Start to open chat.';
 
   @override
   String get noChannelsConfigured =>
@@ -119,15 +119,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections => 'Connections';
 
   @override
-  String get youtubeInputLabel =>
-      'YouTube handle, channel ID, video ID, or URL';
+  String get youtubeInputLabel => 'YouTube channel, video, or URL';
 
   @override
   String get youtubeDualMode => 'Horizontal + vertical';
 
   @override
   String get youtubeDualModeDescription =>
-      'Connect both YouTube broadcasts at the same time';
+      'Connect to both YouTube streams at the same time.';
 
   @override
   String get youtubeHorizontalUrl => 'Horizontal stream URL';
@@ -140,10 +139,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get youtubeInvalidStreamUrl =>
-      'Enter a direct YouTube video or live URL';
+      'Enter the URL of a YouTube video or live stream.';
 
   @override
-  String get youtubeDuplicateStreamUrl => 'Use a different broadcast URL';
+  String get youtubeDuplicateStreamUrl =>
+      'Use a different URL for each stream.';
 
   @override
   String get youtubeStreamBadges => 'Horizontal / vertical badge';
@@ -179,13 +179,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youtubeAudienceLoading => 'Loading viewer count…';
 
   @override
-  String get youtubeAudienceFailed => 'Could not load viewer count';
+  String get youtubeAudienceFailed => 'Could not load the viewer count.';
 
   @override
   String get twitchChannel => 'Twitch channel';
 
   @override
-  String get kickSlug => 'Kick slug';
+  String get kickSlug => 'Kick channel';
 
   @override
   String get startChat => 'Start chat';
@@ -237,7 +237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filtersDescription =>
-      'Blocked users and words are removed from your chat, the TTS reader and the OBS overlay.';
+      'Messages from blocked users or containing blocked words are hidden in chat and the OBS overlay. TTS skips them.';
 
   @override
   String get blockedUsers => 'Blocked users';
@@ -250,7 +250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blockedWordsHelp =>
-      'Single words respect token boundaries. Phrases are matched after normalization.';
+      'The filter matches whole words. Phrases are normalized before matching.';
 
   @override
   String get ttsDescription =>
@@ -272,7 +272,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commandPrefixHint => '!v';
 
   @override
-  String get ignoreCommandCase => 'Ignore uppercase/lowercase in prefix';
+  String get ignoreCommandCase => 'Ignore case in the prefix';
 
   @override
   String get separatorText => 'Separator text';
@@ -302,7 +302,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speed => 'Speed';
 
   @override
-  String get removeTtsModel => 'Remove downloaded model';
+  String get removeTtsModel => 'Remove model';
 
   @override
   String get downloadTtsModel => 'Download model';
@@ -337,20 +337,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testText => 'Test text';
 
   @override
-  String get playingTts => 'Playing TTS...';
+  String get playingTts => 'Playing TTS…';
 
   @override
-  String get loadingTts => 'Loading TTS...';
+  String get loadingTts => 'Loading TTS…';
 
   @override
   String get testTts => 'Test TTS';
 
   @override
   String get ttsDisabledHelp =>
-      'Turn it on to configure voice, language and test playback.';
+      'Turn on TTS to choose the voice and language and test playback.';
 
   @override
-  String get obsIntegration => 'OBS Integration';
+  String get obsIntegration => 'OBS integration';
 
   @override
   String get obsDescription =>
@@ -366,22 +366,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optionalPassword => 'Optional password';
 
   @override
-  String get connectingToObs => 'Connecting to OBS...';
+  String get connectingToObs => 'Connecting to OBS…';
 
   @override
-  String get disconnectObs => 'Disconnect OBS';
+  String get disconnectObs => 'Disconnect from OBS';
 
   @override
-  String get reconnectObs => 'Reconnect OBS';
+  String get reconnectObs => 'Reconnect to OBS';
 
   @override
-  String get connectObs => 'Connect OBS';
+  String get connectObs => 'Connect to OBS';
 
   @override
-  String get hudElements => 'HUD Elements';
+  String get hudElements => 'HUD elements';
 
   @override
-  String get globalHud => 'Global';
+  String get globalHud => 'General';
 
   @override
   String get streamHud => 'Stream';
@@ -415,14 +415,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get obsDisabledHelp =>
-      'Turn it on to enter the OBS host, password and connect on demand.';
+      'Turn on the integration to enter the OBS host and password.';
 
   @override
   String get overlayServer => 'Overlay server';
 
   @override
   String get overlayServerDescription =>
-      'Enable a local browser source for OBS. When active, Airstream serves an overlay URL that you can paste into OBS.';
+      'Turn on the server to get a URL you can add to OBS as a browser source.';
 
   @override
   String get port => 'Port';
@@ -431,21 +431,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pageUrlForObs => 'URL for OBS';
 
   @override
-  String get chatObsUrl => 'Chat OBS URL';
+  String get chatObsUrl => 'Chat URL for OBS';
 
   @override
   String get chatObsUrlDescription =>
-      'Use this link as a Browser Source for chat in OBS.';
+      'Use this link as a browser source for chat in OBS.';
 
   @override
   String get chatOverlayUrlCopied => 'Chat overlay URL copied';
 
   @override
-  String get alertsObsUrl => 'Alerts OBS URL';
+  String get alertsObsUrl => 'Alerts URL for OBS';
 
   @override
   String get alertsObsUrlDescription =>
-      'Use this as a separate Browser Source for Super Chats, memberships and the chat messages you show on stream.';
+      'Use this URL as a separate browser source for alerts and messages you show on stream.';
 
   @override
   String get alertsOverlayUrlCopied => 'Alerts overlay URL copied';
@@ -465,14 +465,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noOverlayClientConnected => 'No overlay client connected';
 
   @override
-  String get reloadOverlay => 'Reload Overlay';
+  String get reloadOverlay => 'Reload overlay';
 
   @override
   String get alerts => 'Alerts';
 
   @override
   String get alertsDescription =>
-      'Shows YouTube Super Chats and memberships, Twitch Bits, subscriptions, gifts and raids, and Kick subscriptions, gifts, hosts and Kicks on /alerts. Each type can be switched off below.';
+      'Shows YouTube Super Chats and memberships, Twitch Bits, subscriptions, gifts and raids, and Kick subscriptions, gifts, hosts and Kicks. Turn off individual alert types below.';
 
   @override
   String get alertFontSize => 'Alert font size';
@@ -488,10 +488,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openAlertsOverlayFirst =>
-      'Open the alerts overlay in OBS/browser first';
+      'Open the alerts overlay in OBS or a browser first.';
 
   @override
-  String get overlayMode => 'Overlay Mode';
+  String get overlayMode => 'Overlay mode';
 
   @override
   String get chromaKey => 'Chroma key';
@@ -506,7 +506,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chromaColor => 'Chroma color';
 
   @override
-  String get platformDisplay => 'Platform Display';
+  String get platformDisplay => 'Platform display';
 
   @override
   String get twitchAccent => 'Twitch accent';
@@ -515,7 +515,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kickAccent => 'Kick accent';
 
   @override
-  String get styleSettings => 'Style Settings';
+  String get styleSettings => 'Style settings';
 
   @override
   String get lineHeight => 'Line height';
@@ -524,7 +524,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fontWeight => 'Font weight';
 
   @override
-  String get overlayBg => 'Overlay bg';
+  String get overlayBg => 'Overlay background';
 
   @override
   String get textShadow => 'Text shadow';
@@ -536,7 +536,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get outlineColor => 'Outline color';
 
   @override
-  String get messageDesign => 'Message Design';
+  String get messageDesign => 'Message design';
 
   @override
   String get bubbleBackground => 'Bubble background';
@@ -557,13 +557,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageLifetime => 'Message lifetime';
 
   @override
-  String get superChatColorBar => 'SuperChat color bar';
+  String get superChatColorBar => 'Super Chat color bar';
 
   @override
-  String get superChatBarColor => 'SuperChat bar color';
+  String get superChatBarColor => 'Super Chat bar color';
 
   @override
-  String get superChatWidth => 'SuperChat width';
+  String get superChatWidth => 'Super Chat width';
 
   @override
   String get animation => 'Animation';
@@ -575,7 +575,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duration => 'Duration';
 
   @override
-  String get transform3d => '3D Transform';
+  String get transform3d => '3D transform';
 
   @override
   String get enable3dEffect => 'Enable 3D effect';
@@ -619,7 +619,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatConnectionsFailed =>
-      'Airstream could not connect to any configured chat. Review the red platform errors and try again.';
+      'Could not connect to any configured chats. Check the connection errors for each platform and try again.';
 
   @override
   String get retry => 'Retry';
@@ -628,11 +628,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get obsPasswordNotSaved => 'OBS password not saved';
 
   @override
-  String get youtubeBroadcastEnded => 'YouTube broadcast ended';
+  String get youtubeBroadcastEnded => 'YouTube stream ended';
 
   @override
   String get youtubePartiallyConnected =>
-      'YouTube: one of the two streams could not connect';
+      'Could not connect to one of the two YouTube streams.';
 
   @override
   String retryPlatform(String platform) {
@@ -641,7 +641,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatPartiallyConnected =>
-      'Some chats are connected. Review the platforms marked in red.';
+      'Some chats are connected. Check the connection errors for each platform.';
 
   @override
   String get overlayStarting => 'Starting the local overlay server…';
@@ -672,7 +672,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String currentFile(String file) {
-    return 'Current: $file';
+    return 'Current file: $file';
   }
 
   @override
@@ -702,7 +702,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testAlerts => 'Test alerts';
 
   @override
-  String get superChat => 'SuperChat';
+  String get superChat => 'Super Chat';
 
   @override
   String get noMessage => 'No message';
@@ -769,11 +769,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceCommandsExamples =>
-      'Examples: “Airstream start recording”, “Airstream pause recording”, or “Airstream switch to scene camera”. German and French work too, for example “Airstream starte die Aufnahme”.';
+      'Try “Airstream start recording”, “Airstream pause recording”, or “Airstream switch to scene camera”. You can also use German and French commands.';
 
   @override
   String get voiceCommandsTranslationNote =>
-      'With caption translation on, commands are read from the translated text. Recording commands work in English, Spanish, German and French; a scene name may come out translated.';
+      'When you turn on caption translation, Airstream interprets commands from the translated text. Recording commands work in English, Spanish, German and French. Scene names may be translated.';
 
   @override
   String get captionModelManual => 'Offline captions · manual download';
@@ -812,36 +812,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Independent browser source for live captions and translation.';
 
   @override
-  String get ttsAndVoice => 'TTS & Voice';
+  String get ttsAndVoice => 'TTS and voice';
 
   @override
-  String get obsAndOverlay => 'OBS & Overlay';
+  String get obsAndOverlay => 'OBS and overlay';
 
   @override
-  String get systemTab => 'System & Window';
+  String get systemTab => 'System and window';
 
   @override
-  String get desktopWindow => 'Desktop Window';
+  String get desktopWindow => 'Desktop window';
 
   @override
-  String get clickThrough => 'Click-Through';
+  String get clickThrough => 'Click-through';
 
   @override
   String get clickThroughDescription =>
       'Clicks go to the window behind Airstream. Press Ctrl+Shift+C to turn it off.';
 
   @override
-  String get alwaysOnTop => 'Always on Top';
+  String get alwaysOnTop => 'Always on top';
 
   @override
-  String get alwaysOnTopDescription => 'Keep on top of all other windows';
+  String get alwaysOnTopDescription => 'Keep the window above other windows.';
 
   @override
-  String get antiCapture => 'Anti-Capture / Privacy';
+  String get antiCapture => 'Capture protection';
 
   @override
   String get antiCaptureDescription =>
-      'Hide window from screen capture and OBS';
+      'Hide the window from screen capture and OBS.';
 
   @override
   String get keyboardShortcuts => 'Keyboard shortcuts';
@@ -850,38 +850,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toggleTopBarShortcut => 'Toggle top bar';
 
   @override
-  String get toggleSidebarShortcut => 'Toggle side menu';
+  String get toggleSidebarShortcut => 'Toggle sidebar';
 
   @override
-  String get toggleAlwaysOnTopShortcut => 'Toggle Always on Top';
+  String get toggleAlwaysOnTopShortcut => 'Toggle always on top';
 
   @override
-  String get toggleClickThroughShortcut => 'Toggle Click-Through';
+  String get toggleClickThroughShortcut => 'Toggle click-through';
 
   @override
   String get globalClickThroughShortcutUnavailable =>
-      'Click-Through needs Ctrl+Shift+C to turn it back off, and another app is using that shortcut. Close that app and try again.';
+      'Another app is using Ctrl+Shift+C, the shortcut that turns off click-through. Close that app and try again.';
 
   @override
-  String get alwaysOnTopActiveTooltip => 'Disable Always on Top (Ctrl+Shift+P)';
+  String get alwaysOnTopActiveTooltip => 'Disable always on top (Ctrl+Shift+P)';
 
   @override
-  String get alwaysOnTopInactiveTooltip => 'Always on Top (Ctrl+Shift+P)';
+  String get alwaysOnTopInactiveTooltip => 'Always on top (Ctrl+Shift+P)';
 
   @override
   String get clickThroughActiveTooltip =>
-      'Click-Through active. Disable (Ctrl+Shift+C)';
+      'Disable click-through (Ctrl+Shift+C)';
 
   @override
   String get clickThroughInactiveTooltip =>
-      'Enable Click-Through (Ctrl+Shift+C)';
+      'Enable click-through (Ctrl+Shift+C)';
 
   @override
-  String get antiCaptureActiveTooltip =>
-      'Privacy mode active — window hidden from screen share/OBS';
+  String get antiCaptureActiveTooltip => 'Capture protection on';
 
   @override
-  String get antiCaptureInactiveTooltip => 'Hide from screen share / captures';
+  String get antiCaptureInactiveTooltip => 'Enable capture protection';
 
   @override
   String get minimize => 'Minimize';
@@ -896,25 +895,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
-  String get obsStatusConnecting => 'OBS: Connecting...';
+  String get obsStatusConnecting => 'OBS: connecting…';
 
   @override
-  String get obsStatusDisconnected => 'OBS: Disconnected';
+  String get obsStatusDisconnected => 'OBS: disconnected';
 
   @override
-  String get obsStatusLiveAndRec => 'OBS: Live + Rec';
+  String get obsStatusLiveAndRec => 'OBS: live and recording';
 
   @override
-  String get obsStatusReconnecting => 'OBS: Stream reconnecting…';
+  String get obsStatusReconnecting => 'OBS: stream reconnecting…';
 
   @override
-  String get obsStatusLive => 'OBS: Live';
+  String get obsStatusLive => 'OBS: live';
 
   @override
-  String get obsStatusRecording => 'OBS: Recording';
+  String get obsStatusRecording => 'OBS: recording';
 
   @override
-  String get obsStatusConnected => 'OBS: Connected';
+  String get obsStatusConnected => 'OBS: connected';
 
   @override
   String obsScenePrefix(String scene) {
@@ -922,16 +921,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get obsOutputLive => 'Output: Live';
+  String get obsOutputLive => 'Output: live';
 
   @override
-  String get obsOutputOffline => 'Output: Offline';
+  String get obsOutputOffline => 'Output: offline';
 
   @override
-  String get obsRecordingPaused => 'Recording: Paused';
+  String get obsRecordingPaused => 'Recording: paused';
 
   @override
-  String get obsRecordingActive => 'Recording: Active';
+  String get obsRecordingActive => 'Recording: active';
 
   @override
   String get ttsCardTitle => 'Voice reader (TTS)';
@@ -1007,8 +1006,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spanishSpain => 'Spanish (Spain)';
 
   @override
-  String get ttsStatusIdleDescription =>
-      'Download this exact model when you want to use it.';
+  String get ttsStatusIdleDescription => 'Download this model to use it.';
 
   @override
   String get ttsStatusCheckingDescription =>
@@ -1035,7 +1033,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ttsTestTextHint => 'Type something to test the selected TTS…';
+  String get ttsTestTextHint => 'Type something to test the selected voice…';
 
   @override
   String get ttsDefaultTestText =>
@@ -1054,7 +1052,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get includedSample => 'Included sample';
 
   @override
-  String get youtubeInputHint => '@handle · channel ID · video ID';
+  String get youtubeInputHint => '@handle, channel ID, or video ID';
 
   @override
   String get channelNameHint => 'channel_name';
@@ -1073,7 +1071,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String platformConnectionFailed(String platform) {
-    return '$platform could not connect. Check the channel and your Internet connection.';
+    return 'Could not connect to $platform. Check the channel and your internet connection.';
   }
 
   @override
@@ -1114,32 +1112,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String droppedFramesBadge(String percentage, int count) {
-    return 'DROP $percentage% ($count)';
+    return 'Dropped: $percentage% ($count)';
   }
 
   @override
-  String get badgeOwner => 'OWNER';
+  String get badgeOwner => 'Owner';
 
   @override
   String get badgeModerator => 'MOD';
 
   @override
-  String get badgeMember => 'MEMBER';
+  String get badgeMember => 'Member';
 
   @override
-  String get badgeSubscriber => 'SUB';
+  String get badgeSubscriber => 'Sub';
 
   @override
-  String get badgeVerified => 'VERIFIED';
+  String get badgeVerified => 'Verified';
 
   @override
-  String get badgeFirstMessage => 'FIRST MESSAGE';
+  String get badgeFirstMessage => 'First message';
 
   @override
-  String get badgeReturningChatter => 'RETURNING';
+  String get badgeReturningChatter => 'Returning';
 
   @override
-  String get badgeReward => 'REWARD';
+  String get badgeReward => 'Reward';
 
   @override
   String get newSubscriberEvent => 'New subscriber!';
@@ -1159,7 +1157,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membershipUpdateEvent => 'Membership update';
 
   @override
-  String get chatSharedSource => 'SHARED';
+  String get chatSharedSource => 'Shared';
 
   @override
   String get chatEventRaid => 'Raid';
@@ -1233,11 +1231,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatRoomFollowersOnly(int minutes) {
-    return 'Followers $minutes min';
+    return 'Followers only ($minutes min)';
   }
 
   @override
-  String get chatRoomUnique => 'Unique chat';
+  String get chatRoomUnique => 'No repeated messages';
 
   @override
   String chatRoomSlowMode(int seconds) {
@@ -1245,7 +1243,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chatRoomSubscribersOnly => 'Subscribers-only';
+  String get chatRoomSubscribersOnly => 'Subscribers only';
 
   @override
   String get languageArabic => 'Arabic';
@@ -1393,7 +1391,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clickThroughEnabledNotice =>
-      'Click-Through is on: clicks go to the window behind. Press Ctrl+Shift+C to turn it off.';
+      'Click-through is on. Clicks go to the window behind Airstream. Press Ctrl+Shift+C to turn it off.';
 
   @override
   String get chatPaused => 'Chat paused';
@@ -1410,13 +1408,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Windows could not complete the window action. Try again.';
 
   @override
-  String get obsStatusLiveAndRecPaused => 'OBS: Live · Recording paused';
+  String get obsStatusLiveAndRecPaused => 'OBS: live · recording paused';
 
   @override
-  String get obsStatusRecPaused => 'OBS: Recording paused';
+  String get obsStatusRecPaused => 'OBS: recording paused';
 
   @override
-  String get obsStatusConnectionFailed => 'OBS: Connection failed';
+  String get obsStatusConnectionFailed => 'OBS: connection failed';
 
   @override
   String get chatResumeLive => 'Back to live chat';
@@ -1458,7 +1456,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String overlayPortFallback(int requested, int port) {
-    return 'Port $requested is in use by another app, so the overlay uses $port. The OBS URLs below already include it.';
+    return 'Another app is using port $requested. Airstream uses port $port in the URLs below.';
   }
 
   @override
@@ -1472,7 +1470,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Make mentions of your channel and words you choose stand out in Airstream\'s chat.';
 
   @override
-  String get highlightMentions => 'Mentions of my channel';
+  String get highlightMentions => 'Mentions of your channel';
 
   @override
   String get highlightMentionsDescription =>
@@ -1559,10 +1557,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageShowOnStreamNeedsOverlay =>
-      'Turn on the overlay server and add the alerts URL to OBS';
+      'Turn on the overlay server and add the featured message or alerts URL to OBS.';
 
   @override
-  String get messageSentToOverlay => 'Sent to the alerts page in OBS';
+  String get messageSentToOverlay => 'Message sent to OBS';
 
   @override
   String get messageOverlayDisconnected =>
@@ -1606,7 +1604,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pollModeWord => 'By word';
 
   @override
-  String get pollModeYesNo => 'Yes / No';
+  String get pollModeYesNo => 'Yes or no';
 
   @override
   String get pollModeRating => 'Rating 1–10';
@@ -1731,11 +1729,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pollOverlayOff =>
-      'Turn on the overlay server to show this in OBS.';
+      'Turn on the overlay server to show the poll in OBS.';
 
   @override
   String pollOverlayUrl(String url) {
-    return 'Add $url to OBS as a Browser Source to show it.';
+    return 'Add $url to OBS as a browser source to show it.';
   }
 
   @override
@@ -1763,7 +1761,7 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String chattersString = chattersNumberFormat.format(chatters);
 
-    return '$duration · $messagesString messages · $chattersString viewers wrote';
+    return '$duration · $messagesString messages · $chattersString participants';
   }
 
   @override
@@ -1809,7 +1807,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sessionChatters => 'Viewers who wrote';
+  String get sessionChatters => 'Participants';
 
   @override
   String get sessionTopChatters => 'Most active';
@@ -1818,8 +1816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionSupporters => 'Support';
 
   @override
-  String get sessionNoSupporters =>
-      'No Super Chats, members or raids this time.';
+  String get sessionNoSupporters => 'No support was recorded this session.';
 
   @override
   String sessionSupportSuperChat(String name, String amount) {
@@ -1977,21 +1974,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsExportFailed =>
-      'The settings could not be saved to that file.';
+      'Could not export settings. Check the destination and try again.';
 
   @override
   String get settingsImported => 'Settings imported';
 
   @override
   String get settingsImportFailed =>
-      'That file is not an Airstream settings file.';
+      'This file does not contain valid Airstream settings.';
 
   @override
   String get settingsResetTitle => 'Reset settings?';
 
   @override
   String get settingsResetConfirmation =>
-      'Style, voice reader, overlay, highlights and the rest go back to their defaults. Your channels, OBS connection, language and profiles stay.';
+      'Style, TTS, overlay and highlights return to their defaults. Your channels, OBS connection, language and profiles are kept.';
 
   @override
   String get settingsResetDone => 'Settings reset';
@@ -2046,7 +2043,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get globalShortcutReserved =>
-      'Ctrl + Shift + C is reserved for click-through.';
+      'Ctrl+Shift+C is reserved for click-through.';
 
   @override
   String get globalShortcutDuplicate =>
@@ -2063,7 +2060,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertTypeSuperChat => 'YouTube Super Chats';
 
   @override
-  String get alertTypeMembership => 'YouTube new members';
+  String get alertTypeMembership => 'New YouTube members';
 
   @override
   String get alertTypeBits => 'Twitch Bits';
@@ -2078,7 +2075,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertTypeRaid => 'Raids and hosts';
 
   @override
-  String get alertTypeKicks => 'Kick Kicks';
+  String get alertTypeKicks => 'Kicks from Kick';
 
   @override
   String get testAlertBits => 'Bits';
@@ -2096,7 +2093,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get testAlertKicks => 'Kicks';
 
   @override
-  String get overlayStylePresetsTitle => 'Ready-made styles';
+  String get overlayStylePresetsTitle => 'Preset styles';
 
   @override
   String get overlayStylePresetsDescription =>
@@ -2158,7 +2155,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertPositionTop => 'Top';
 
   @override
-  String get alertPositionCenter => 'Centre';
+  String get alertPositionCenter => 'Center';
 
   @override
   String get alertPositionBottom => 'Bottom';
@@ -2194,10 +2191,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertTypeOptions => 'Options for this type';
 
   @override
-  String get alertTypeOwnDuration => 'Own duration';
+  String get alertTypeOwnDuration => 'Custom duration';
 
   @override
-  String get alertTypeUseGeneral => 'Use general';
+  String get alertTypeUseGeneral => 'Use default duration';
 
   @override
   String get alertTypeCustomized => 'Custom';
@@ -2218,7 +2215,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertSoundFanfare => 'Fanfare';
 
   @override
-  String get alertSoundCustom => 'Own file';
+  String get alertSoundCustom => 'Custom file';
 
   @override
   String get alertSoundChoose => 'Choose…';
@@ -2254,11 +2251,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Alerts that play on stream during this session will appear here.';
 
   @override
-  String get recentAlertsReplay => 'Show on stream again';
+  String get recentAlertsReplay => 'Replay alert';
 
   @override
-  String get recentAlertsReplayed =>
-      'Replay sent to the alerts page. It plays when the queue reaches it.';
+  String get recentAlertsReplayed => 'Alert queued for replay.';
 
   @override
   String get recentAlertsMember => 'New member';
@@ -2330,7 +2326,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagnosticsLogs => 'Open logs folder';
 
   @override
-  String get diagnosticsLogsFailed => 'Could not open logs folder';
+  String get diagnosticsLogsFailed => 'Could not open the logs folder.';
 
   @override
   String diagnosticsHeader(int count) {
@@ -2349,18 +2345,18 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       kind,
       {
-        'set': 'set',
+        'set': 'Configured',
         'off': 'Off',
         'idle': 'Not connected',
         'connected': 'Connected',
         'partial': 'Connected, but one of the two YouTube streams failed',
-        'connecting': 'Connecting / reconnecting',
+        'connecting': 'Connecting or reconnecting',
         'waiting': 'Waiting for live stream',
         'verticalWaiting':
             'Horizontal stream live; the vertical one is waiting for its broadcast',
         'horizontalWaiting':
             'Vertical stream live; the horizontal one is waiting for its broadcast',
-        'ended': 'Broadcast ended',
+        'ended': 'Stream ended',
         'failed': 'Failed (private details omitted)',
         'portBusy': 'Port is already in use',
         'authentication': 'Authentication failed',
@@ -2422,7 +2418,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get giveawayKeyword => 'Keyword';
 
   @override
-  String get giveawayMembersOnly => 'Members / subscribers only';
+  String get giveawayMembersOnly => 'Members or subscribers only';
 
   @override
   String get giveawayStart => 'Start';
@@ -2458,7 +2454,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giveawayPageOff =>
-      'Turn on the overlay server to show this in OBS.';
+      'Turn on the overlay server to show the giveaway in OBS.';
 
   @override
   String giveawayPageUrl(String url) {
@@ -2531,7 +2527,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalsInvalid => 'Enter a title and a target from 1 to 1,000,000.';
 
   @override
-  String get goalsPageOff => 'Turn on the overlay server to show this in OBS.';
+  String get goalsPageOff => 'Turn on the overlay server to show goals in OBS.';
 
   @override
   String goalsPageUrl(String url) {
@@ -2545,7 +2541,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subathonTitle => 'Subathon timer';
 
   @override
-  String get subathonStartMinutes => 'Start minutes';
+  String get subathonStartMinutes => 'Starting minutes';
 
   @override
   String get subathonStart => 'Start';
@@ -2574,7 +2570,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subathonRules => 'Rules';
 
   @override
-  String get subathonPerSub => 'Seconds per subscription or gifted sub';
+  String get subathonPerSub =>
+      'Seconds per subscription or gifted subscription';
 
   @override
   String get subathonPerBits => 'Seconds per 100 Bits';
@@ -2599,7 +2596,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subathonPageOff =>
-      'Turn on the overlay server to show this in OBS.';
+      'Turn on the overlay server to show the subathon in OBS.';
 
   @override
   String get subathonDescription => 'Add time from support during your stream.';
@@ -2832,10 +2829,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use #rrggbb or #rrggbbaa. This color has not been saved.';
 
   @override
-  String get templateExport => 'Export .zip';
+  String get templateExport => 'Export ZIP';
 
   @override
-  String get templateImport => 'Import .zip';
+  String get templateImport => 'Import ZIP';
 
   @override
   String get templatePlatformImages =>
@@ -2902,7 +2899,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveServerOff => 'Overlay server is off';
 
   @override
-  String get liveOpenObs => 'Go to OBS & Overlay';
+  String get liveOpenObs => 'Open OBS settings';
 
   @override
   String get liveServerNotice =>
@@ -3533,7 +3530,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get queuePlayingFull =>
-      'Ten players are playing. Mark one as Done to call more.';
+      'Ten players are playing. Select Done next to a name to call another player.';
 
   @override
   String get galleryQueueDescription =>
@@ -3560,10 +3557,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertQueueResume => 'Resume alerts';
 
   @override
-  String get alertQueueSkip => 'Skip current alert';
+  String get alertQueueSkip => 'Skip alert';
 
   @override
-  String get alertQueueClear => 'Clear waiting alerts';
+  String get alertQueueClear => 'Clear pending alerts';
 
   @override
   String alertQueueWaiting(int count) {
@@ -3603,7 +3600,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertTierRemove => 'Remove tier';
 
   @override
-  String get alertTierInherit => 'Use alert type setting';
+  String get alertTierInherit => 'Use type default';
 
   @override
   String get alertTierAudioOn => 'Play audio';
@@ -3777,16 +3774,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clockMinusMinute => '−1 min';
 
   @override
-  String get pollSaveSetup => 'Save current setup';
+  String get pollSaveSetup => 'Save poll';
 
   @override
-  String get pollRenameSetup => 'Rename saved poll';
+  String get pollRenameSetup => 'Rename poll';
 
   @override
-  String get pollDeleteSetup => 'Delete saved poll';
+  String get pollDeleteSetup => 'Delete poll';
 
   @override
-  String get pollSetupName => 'Name for this setup';
+  String get pollSetupName => 'Poll name';
 
   @override
   String get pollSetupDuplicate => 'That name is already in use.';
@@ -3898,10 +3895,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryScoreboardColumn => 'Column';
 
   @override
-  String get backupExportEverything => 'Export everything';
+  String get backupExportEverything => 'Export full backup';
 
   @override
-  String get backupRestoreEverything => 'Restore everything';
+  String get backupRestoreEverything => 'Restore full backup';
 
   @override
   String get backupFileType => 'Airstream backup';
@@ -4084,7 +4081,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String giveawayRedrawMany(int count) {
-    return 'Draw $count more winners';
+    return 'Draw $count more';
   }
 
   @override
@@ -4139,7 +4136,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get templateFieldMediaEmpty =>
-      'Add a compatible file in OBS & Overlay → Media library.';
+      'Add a compatible file in OBS and overlay → Media library.';
 
   @override
   String get templateFieldMediaMissing =>
@@ -4204,7 +4201,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDualYoutubeHelp =>
-      'Enter two different YouTube video or live URLs to enable YouTube.';
+      'Enter two different YouTube URLs to enable the connection.';
 
   @override
   String get settingsDisconnectObs => 'Disconnect from OBS?';
@@ -4229,7 +4226,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not import settings. Check that the file is readable and try again.';
 
   @override
-  String get profileOverwriteTitle => 'Overwrite saved profile?';
+  String get profileOverwriteTitle => 'Replace saved profile?';
 
   @override
   String get profileApplyTitle =>
@@ -4296,7 +4293,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get templatePreviewServerOff =>
-      'Start the local server in OBS settings to preview this template.';
+      'Turn on the overlay server in OBS settings to preview this template.';
 
   @override
   String get nameColorHexFormat =>
@@ -4310,4 +4307,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String alertTierDuplicate(String amount) {
     return 'Another tier already uses $amount.';
   }
+
+  @override
+  String get sidebarStatusConnected => 'Connected';
+
+  @override
+  String get sidebarStatusPartial => 'Partially connected';
+
+  @override
+  String get sidebarStatusFailed => 'Connection failed';
+
+  @override
+  String get settingsEnableChannelHelp =>
+      'Fill in this field to enable the connection.';
 }

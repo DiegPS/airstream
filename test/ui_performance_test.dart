@@ -136,7 +136,8 @@ void main() {
     const initial = ObsState(connected: true, outputActive: true);
     obs.add(initial);
     await tester.pumpAndSettle();
-    await _tab(tester, _l.obsAndOverlay);
+    final obsTab = '${_l.obsAndOverlay} · ${_l.sidebarStatusConnected}';
+    await _tab(tester, obsTab);
     final hostField = find.byWidgetPredicate((widget) =>
         widget is TextField && widget.decoration?.hintText == 'localhost:4455');
     final host = tester.widget<TextField>(hostField);
@@ -157,7 +158,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(builds['_ObsStatusCard'], 1);
     expect(builds['DiagnosticsCard'], isNull);
-    await _tab(tester, _l.obsAndOverlay);
+    await _tab(tester, obsTab);
     expect(find.text('6000 kbps'), findsNWidgets(2));
     await _tab(tester, _l.systemTab);
     expect(find.textContaining('6000 kbps'), findsNWidgets(2));

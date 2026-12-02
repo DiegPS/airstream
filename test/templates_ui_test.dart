@@ -154,7 +154,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.textContaining('entre 0 y 500'), findsOneWidget);
     expect(templates.values, isEmpty);
-    expect(find.textContaining('Añade un archivo compatible'), findsOneWidget);
+    expect(find.textContaining('Agrega un archivo compatible'), findsOneWidget);
     await tester.enterText(field, '12,5');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
@@ -191,7 +191,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(media.deletes, 1);
     expect(delete, findsNothing);
-    expect(find.textContaining('Usa Añadir archivos'), findsOneWidget);
+    expect(find.textContaining('Pulsa «Agregar archivos»'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -53,7 +53,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Solo emotes'), findsOneWidget);
-    expect(find.textContaining('Seguidores 10 min'), findsOneWidget);
+    expect(find.textContaining('Solo seguidores (10 min)'), findsOneWidget);
     expect(find.textContaining('Modo lento 5 s'), findsOneWidget);
     expect(find.textContaining('followersOnlyMinutes'), findsNothing);
   });

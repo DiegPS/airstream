@@ -4,14 +4,12 @@ import 'package:airstream/ui/widgets/settings_controls.dart';
 class SidebarTabItem {
   final IconData icon;
   final String label;
-  final String? badgeText;
-  final Color? badgeColor;
+  final (IconData, Color, String)? status;
 
   const SidebarTabItem({
     required this.icon,
     required this.label,
-    this.badgeText,
-    this.badgeColor,
+    this.status,
   });
 }
 
@@ -40,10 +38,11 @@ class SidebarTabBar extends StatelessWidget {
         children: List.generate(tabs.length, (index) {
           final tab = tabs[index];
           final isSelected = selectedIndex == index;
+          final status = tab.status;
 
           return Expanded(
             child: LabeledIconControl(
-              label: tab.label,
+              label: status == null ? tab.label : '${tab.label} · ${status.$3}',
               selected: isSelected,
               child: Material(
                 color: Colors.transparent,
@@ -79,26 +78,11 @@ class SidebarTabBar extends StatelessWidget {
                               ? const Color(0xFF53FC18)
                               : const Color(0xFF8E8E8E),
                         ),
-                        if (tab.badgeColor != null)
+                        if (status case (final icon, final color, _))
                           Positioned(
-                            top: -2,
-                            right: 8,
-                            child: Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: tab.badgeColor,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color:
-                                        tab.badgeColor!.withValues(alpha: 0.5),
-                                    blurRadius: 4,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
-                              ),
-                            ),
+                            top: -5,
+                            right: 1,
+                            child: Icon(icon, size: 12, color: color),
                           ),
                       ],
                     ),

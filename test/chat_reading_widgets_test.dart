@@ -73,7 +73,7 @@ void main() {
           ? 'Show sidebar (Ctrl+B)'
           : 'Mostrar menú lateral (Ctrl+B)'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip(l.ttsAndVoice));
+      await tester.tap(find.byTooltip('${l.ttsAndVoice} · ${l.enabled}'));
       await tester.pumpAndSettle();
 
       Future<void> tapVisible(Finder finder) async {

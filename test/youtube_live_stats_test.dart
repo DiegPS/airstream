@@ -90,7 +90,7 @@ void main() {
     for (final (loading, failed, count, label) in [
       (false, false, null, 'Audience unavailable'),
       (true, false, null, 'Loading viewer count…'),
-      (false, true, null, 'Could not load viewer count'),
+      (false, true, null, 'Could not load the viewer count.'),
       (false, false, 0, '0 total'),
     ]) {
       await tester.pumpWidget(_app(

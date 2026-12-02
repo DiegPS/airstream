@@ -816,18 +816,36 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
         SidebarTabItem(
           icon: Icons.sensors_rounded,
           label: l.connections,
-          badgeColor: switch (sessionPhase) {
-            ChatSessionPhase.connected => const Color(0xFF53FC18),
-            ChatSessionPhase.partiallyConnected => Colors.amber,
-            ChatSessionPhase.connecting => Colors.amber,
-            ChatSessionPhase.failed => const Color(0xFFFF6B6B),
+          status: switch (sessionPhase) {
+            ChatSessionPhase.connected => (
+                Icons.check_rounded,
+                const Color(0xFF53FC18),
+                l.sidebarStatusConnected,
+              ),
+            ChatSessionPhase.partiallyConnected => (
+                Icons.warning_amber_rounded,
+                const Color(0xFFFFB15C),
+                l.sidebarStatusPartial,
+              ),
+            ChatSessionPhase.connecting => (
+                Icons.schedule_rounded,
+                const Color(0xFFFFB15C),
+                l.connectingToChats,
+              ),
+            ChatSessionPhase.failed => (
+                Icons.close_rounded,
+                const Color(0xFFFF6B6B),
+                l.sidebarStatusFailed,
+              ),
             ChatSessionPhase.idle || ChatSessionPhase.ended => null,
           },
         ),
         SidebarTabItem(
           icon: Icons.record_voice_over_rounded,
           label: l.ttsAndVoice,
-          badgeColor: voiceActive ? const Color(0xFF53FC18) : null,
+          status: voiceActive
+              ? (Icons.check_rounded, const Color(0xFF53FC18), l.enabled)
+              : null,
         ),
         SidebarTabItem(
           icon: Icons.palette_outlined,
@@ -836,7 +854,13 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
         SidebarTabItem(
           icon: Icons.videocam_outlined,
           label: l.obsAndOverlay,
-          badgeColor: obsConnected ? const Color(0xFF5B9CFF) : null,
+          status: obsConnected
+              ? (
+                  Icons.check_rounded,
+                  const Color(0xFF5B9CFF),
+                  l.sidebarStatusConnected
+                )
+              : null,
         ),
         SidebarTabItem(icon: Icons.bolt_rounded, label: l.liveTab),
         SidebarTabItem(icon: Icons.rule_rounded, label: l.ruleLabel('krules')),

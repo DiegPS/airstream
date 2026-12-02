@@ -217,10 +217,10 @@ void main() {
       ),
     );
 
-    expect(find.text('DUEÑO'), findsOneWidget);
-    expect(find.text('VERIFICADO'), findsOneWidget);
+    expect(find.text('Propietario'), findsOneWidget);
+    expect(find.text('Verificado'), findsOneWidget);
     expect(find.text('Actualización de membresía'), findsOneWidget);
-    expect(find.text('OWNER'), findsNothing);
+    expect(find.text('Owner'), findsNothing);
     expect(find.text('Membership update'), findsNothing);
   });
 
@@ -260,7 +260,7 @@ void main() {
 
     expect(find.text('VIP'), findsOneWidget);
     expect(find.text('Bits 1000'), findsOneWidget);
-    expect(find.text('Se resuscribió por 12 meses'), findsOneWidget);
+    expect(find.text('Renovó su suscripción por 12 meses'), findsOneWidget);
   });
 
   testWidgets('labels messages from the configured YouTube stream',
@@ -351,7 +351,7 @@ void main() {
       ),
     );
 
-    expect(find.text('COMPARTIDO'), findsOneWidget);
+    expect(find.text('Compartido'), findsOneWidget);
   });
 
   testWidgets('shows anonymous Twitch chatter and reward indicators',
@@ -382,9 +382,9 @@ void main() {
       ),
     );
 
-    expect(find.text('PRIMER MENSAJE'), findsOneWidget);
-    expect(find.text('HA VUELTO'), findsOneWidget);
-    expect(find.text('RECOMPENSA'), findsOneWidget);
+    expect(find.text('Primer mensaje'), findsOneWidget);
+    expect(find.text('Regresó'), findsOneWidget);
+    expect(find.text('Recompensa'), findsOneWidget);
   });
 
   testWidgets('layers zero-width emotes over the preceding emote',
