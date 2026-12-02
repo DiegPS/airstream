@@ -2270,6 +2270,9 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('profile-apply-Gaming')));
     await tester.pumpAndSettle();
+    expect(settings.state.fontSize, 14);
+    await tester.tap(find.byKey(const Key('profile-apply-confirm')));
+    await tester.pumpAndSettle();
     expect(settings.state.fontSize, 22);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -2734,16 +2737,23 @@ void main() {
           await tester.tap(pause);
           queue.add((paused: true, pending: 3, active: true, pages: 2));
           await tester.pump();
-          for (final label in [
-            l.alertQueueResume,
-            l.alertQueueSkip,
-            l.alertQueueClear
-          ]) {
+          for (final label in [l.alertQueueResume, l.alertQueueSkip]) {
             final button = find.byTooltip(label);
             await tester.ensureVisible(button);
             await tester.tap(button);
             await tester.pump();
           }
+          final clear = find.byTooltip(l.alertQueueClear);
+          await tester.ensureVisible(clear);
+          await tester.tap(clear);
+          await tester.pumpAndSettle();
+          expect(overlay.alertQueueOperations,
+              isNot(contains(AlertQueueOperation.clear)));
+          await tester.tap(find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.widgetWithText(OutlinedButton, l.clear),
+          ));
+          await tester.pumpAndSettle();
           final remove = find.text(l.featuredRemove);
           await tester.ensureVisible(remove);
           await tester.tap(remove);

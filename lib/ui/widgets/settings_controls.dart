@@ -254,16 +254,20 @@ Future<void> saveLiveSettings(BuildContext context, Future<void> write) async {
 }
 
 Future<void> copyLiveText(BuildContext context, String text,
-    {required String success}) async {
+    {required String success, ValueChanged<String>? feedback}) async {
+  var message = success;
   try {
     await Clipboard.setData(ClipboardData(text: text));
   } catch (_) {
-    if (context.mounted) {
-      showLiveMessage(context, AppLocalizations.of(context)!.liveCopyFailed);
-    }
-    return;
+    if (!context.mounted) return;
+    message = AppLocalizations.of(context)!.liveCopyFailed;
   }
-  if (context.mounted) showLiveMessage(context, success);
+  if (!context.mounted) return;
+  if (feedback != null) {
+    feedback(message);
+  } else {
+    showLiveMessage(context, message);
+  }
 }
 
 class PageUrlRow extends StatelessWidget {

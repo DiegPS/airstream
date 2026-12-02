@@ -3150,7 +3150,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionSummaryEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Start the chat: the summary collects messages, viewers and support until you stop it.'**
+  /// **'Once chat starts, the summary collects messages, viewers and support as they come in.'**
   String get sessionSummaryEmpty;
 
   /// No description provided for @sessionSummaryLine.
@@ -3288,19 +3288,19 @@ abstract class AppLocalizations {
   /// No description provided for @profilesDescription.
   ///
   /// In en, this message translates to:
-  /// **'Save your setup for each kind of stream and switch in one click. Profiles keep style, voice reader, overlay and highlights; your channels and OBS stay as they are.'**
+  /// **'Save and reuse your style, voice reader, overlay and highlights for different streams.'**
   String get profilesDescription;
 
   /// No description provided for @profilesEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No profiles yet.'**
+  /// **'Save your current setup to create your first profile.'**
   String get profilesEmpty;
 
   /// No description provided for @profileNameHint.
   ///
   /// In en, this message translates to:
-  /// **'For example: Gaming'**
+  /// **'e.g. Gaming'**
   String get profileNameHint;
 
   /// No description provided for @profileNameLabel.
@@ -3480,7 +3480,7 @@ abstract class AppLocalizations {
   /// No description provided for @globalShortcutNone.
   ///
   /// In en, this message translates to:
-  /// **'Assign'**
+  /// **'Not set'**
   String get globalShortcutNone;
 
   /// No description provided for @globalShortcutPress.
@@ -3510,13 +3510,13 @@ abstract class AppLocalizations {
   /// No description provided for @globalShortcutDuplicate.
   ///
   /// In en, this message translates to:
-  /// **'Another action already uses this shortcut.'**
+  /// **'Another action uses this shortcut. Choose a different one or remove it there.'**
   String get globalShortcutDuplicate;
 
   /// No description provided for @globalShortcutInUse.
   ///
   /// In en, this message translates to:
-  /// **'Another app already uses this shortcut; choose a different one.'**
+  /// **'The system could not register this shortcut. Choose another or close the app using it.'**
   String get globalShortcutInUse;
 
   /// No description provided for @alertTypes.
@@ -3888,7 +3888,7 @@ abstract class AppLocalizations {
   /// No description provided for @recentAlertsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Alerts from this session will appear here.'**
+  /// **'Alerts that play on stream during this session will appear here.'**
   String get recentAlertsEmpty;
 
   /// No description provided for @recentAlertsReplay.
@@ -5772,7 +5772,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionExportFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not save the CSV file.'**
+  /// **'Could not save the CSV file. Check the destination and try again.'**
   String get sessionExportFailed;
 
   /// No description provided for @sessionExportChatScope.
@@ -6247,7 +6247,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSearchEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No matching settings'**
+  /// **'No matching settings. Try a shorter term, such as voice or profiles.'**
   String get settingsSearchEmpty;
 
   /// No description provided for @settingsSearchConnectionWords.
@@ -6645,6 +6645,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not import settings. Check that the file is readable and try again.'**
   String get settingsImportCouldNotApply;
+
+  /// No description provided for @profileOverwriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite saved profile?'**
+  String get profileOverwriteTitle;
+
+  /// No description provided for @profileApplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your current setup with this profile?'**
+  String get profileApplyTitle;
+
+  /// No description provided for @profileNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a profile name to save.'**
+  String get profileNameRequired;
+
+  /// No description provided for @profileLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} profile slots are in use. Delete one or enter an existing name.'**
+  String profileLimit(int count);
+
+  /// No description provided for @shortcutRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening. Press Esc to cancel.'**
+  String get shortcutRecording;
+
+  /// No description provided for @recentAlertsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load recent alerts. Reopen Airstream to retry.'**
+  String get recentAlertsLoadFailed;
+
+  /// No description provided for @alertQueueNoActive.
+  ///
+  /// In en, this message translates to:
+  /// **'No alert is playing.'**
+  String get alertQueueNoActive;
+
+  /// No description provided for @alertQueueNoPending.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts are waiting.'**
+  String get alertQueueNoPending;
+
+  /// No description provided for @alertQueueClearPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the waiting alerts from all open alerts pages?'**
+  String get alertQueueClearPrompt;
+
+  /// No description provided for @sessionExportSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving CSV…'**
+  String get sessionExportSaving;
+
+  /// No description provided for @sessionExportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV saved.'**
+  String get sessionExportSaved;
+
+  /// No description provided for @sessionNoChatExport.
+  ///
+  /// In en, this message translates to:
+  /// **'No chat messages to export yet.'**
+  String get sessionNoChatExport;
+
+  /// No description provided for @sessionNoParticipantsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'No participants to export yet.'**
+  String get sessionNoParticipantsExport;
+
+  /// No description provided for @nameColorHexInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a hex color in #RRGGBB format.'**
+  String get nameColorHexInvalid;
 }
 
 class _AppLocalizationsDelegate

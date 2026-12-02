@@ -1720,11 +1720,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sessionSummaryEmpty =>
-      'Inicia el chat: el resumen reúne mensajes, personas y apoyos hasta que lo detengas.';
+      'Al iniciar el chat, el resumen reúne los mensajes, participantes y apoyos a medida que llegan.';
 
   @override
   String sessionSummaryLine(String duration, int messages, int chatters) {
-    return '$duration · $messages mensajes · $chatters personas escribieron';
+    final intl.NumberFormat messagesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String messagesString = messagesNumberFormat.format(messages);
+    final intl.NumberFormat chattersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String chattersString = chattersNumberFormat.format(chatters);
+
+    return '$duration · $messagesString mensajes · $chattersString personas escribieron';
   }
 
   @override
@@ -1732,12 +1739,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sessionDurationHours(int hours, int minutes) {
-    return '$hours h $minutes min';
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$hoursString h $minutesString min';
   }
 
   @override
   String sessionDurationMinutes(int minutes) {
-    return '$minutes min';
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$minutesString min';
   }
 
   @override
@@ -1745,10 +1763,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sessionMessages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count mensajes',
+      other: '$countString mensajes',
       one: '1 mensaje',
     );
     return '$_temp0';
@@ -1779,10 +1801,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sessionSupportMember(String name, int months) {
+    final intl.NumberFormat monthsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String monthsString = monthsNumberFormat.format(months);
+
     String _temp0 = intl.Intl.pluralLogic(
       months,
       locale: localeName,
-      other: '$name: $months meses como miembro',
+      other: '$name: $monthsString meses como miembro',
       one: '$name se hizo miembro',
     );
     return '$_temp0';
@@ -1790,10 +1816,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sessionSupportSubscription(String name, int months) {
+    final intl.NumberFormat monthsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String monthsString = monthsNumberFormat.format(months);
+
     String _temp0 = intl.Intl.pluralLogic(
       months,
       locale: localeName,
-      other: '$name: $months meses suscrito',
+      other: '$name: $monthsString meses suscrito',
       one: '$name se suscribió',
     );
     return '$_temp0';
@@ -1801,10 +1831,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sessionSupportGift(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$name regaló $count suscripciones',
+      other: '$name regaló $countString suscripciones',
       one: '$name regaló una suscripción',
     );
     return '$_temp0';
@@ -1812,10 +1846,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sessionSupportGiftMembership(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$name regaló $count membresías',
+      other: '$name regaló $countString membresías',
       one: '$name regaló una membresía',
     );
     return '$_temp0';
@@ -1823,7 +1861,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String sessionSupportRaid(String name, int count) {
-    return '$name hizo una raid con $count espectadores';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$name hizo una raid con $countString espectadores';
   }
 
   @override
@@ -1847,13 +1889,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profilesDescription =>
-      'Guarda tu configuración para cada tipo de directo y cámbiala con un clic. Los perfiles guardan estilo, lector de voz, superposición y resaltados; tus canales y OBS no cambian.';
+      'Guarda y reutiliza el estilo, el lector de voz, la superposición y los resaltados para distintos directos.';
 
   @override
-  String get profilesEmpty => 'Todavía no hay perfiles.';
+  String get profilesEmpty =>
+      'Guarda tu configuración actual para crear tu primer perfil.';
 
   @override
-  String get profileNameHint => 'Por ejemplo: Juegos';
+  String get profileNameHint => 'P. ej., partidas';
 
   @override
   String get profileNameLabel => 'Nombre del perfil';
@@ -1953,7 +1996,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get globalShortcutToggleTts => 'Activar o desactivar el lector de voz';
 
   @override
-  String get globalShortcutNone => 'Asignar';
+  String get globalShortcutNone => 'Sin asignar';
 
   @override
   String get globalShortcutPress => 'Pulsa las teclas…';
@@ -1970,11 +2013,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ctrl + Shift + C está reservado para ignorar clics.';
 
   @override
-  String get globalShortcutDuplicate => 'Otra acción ya usa este atajo.';
+  String get globalShortcutDuplicate =>
+      'Otra acción usa este atajo. Elige otro o quítalo de la otra acción.';
 
   @override
   String get globalShortcutInUse =>
-      'Otra aplicación ya usa este atajo; elige otro.';
+      'El sistema no pudo registrar este atajo. Elige otro o cierra la aplicación que lo usa.';
 
   @override
   String get alertTypes => 'Tipos de alerta';
@@ -2172,7 +2216,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los apoyos de esta sesión que salieron en el directo. Puedes volver a mostrar cualquiera.';
 
   @override
-  String get recentAlertsEmpty => 'Las alertas de esta sesión aparecerán aquí.';
+  String get recentAlertsEmpty =>
+      'Aquí aparecerán las alertas que se reproduzcan en directo durante esta sesión.';
 
   @override
   String get recentAlertsReplay => 'Volver a mostrar en el directo';
@@ -3490,7 +3535,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String alertQueueWaiting(int count) {
-    return '$count en espera';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString en espera';
   }
 
   @override
@@ -3616,7 +3665,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sessionExportParticipants => 'Exportar participantes (CSV)';
 
   @override
-  String get sessionExportFailed => 'No se pudo guardar el archivo CSV.';
+  String get sessionExportFailed =>
+      'No se pudo guardar el archivo CSV. Revisa el destino y vuelve a intentarlo.';
 
   @override
   String sessionExportChatScope(int count) {
@@ -3895,7 +3945,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSearchHint => 'Buscar ajustes';
 
   @override
-  String get settingsSearchEmpty => 'No se encontraron ajustes';
+  String get settingsSearchEmpty =>
+      'No hay resultados. Prueba con un término más corto, como voz o perfiles.';
 
   @override
   String get settingsSearchConnectionWords =>
@@ -4154,4 +4205,54 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsImportCouldNotApply =>
       'No se pudo importar la configuración. Comprueba que el archivo se pueda leer e inténtalo de nuevo.';
+
+  @override
+  String get profileOverwriteTitle => '¿Sobrescribir el perfil guardado?';
+
+  @override
+  String get profileApplyTitle =>
+      '¿Reemplazar tu configuración actual con este perfil?';
+
+  @override
+  String get profileNameRequired => 'Escribe un nombre para guardar el perfil.';
+
+  @override
+  String profileLimit(int count) {
+    return 'Ya tienes $count perfiles. Elimina uno o escribe un nombre existente.';
+  }
+
+  @override
+  String get shortcutRecording => 'Esperando teclas. Pulsa Esc para cancelar.';
+
+  @override
+  String get recentAlertsLoadFailed =>
+      'No se pudieron cargar las alertas recientes. Vuelve a abrir Airstream para reintentar.';
+
+  @override
+  String get alertQueueNoActive => 'No se está reproduciendo ninguna alerta.';
+
+  @override
+  String get alertQueueNoPending => 'No hay alertas en espera.';
+
+  @override
+  String get alertQueueClearPrompt =>
+      '¿Quitar las alertas en espera de todas las páginas de alertas abiertas?';
+
+  @override
+  String get sessionExportSaving => 'Guardando CSV…';
+
+  @override
+  String get sessionExportSaved => 'CSV guardado.';
+
+  @override
+  String get sessionNoChatExport =>
+      'Aún no hay mensajes de chat para exportar.';
+
+  @override
+  String get sessionNoParticipantsExport =>
+      'Aún no hay participantes para exportar.';
+
+  @override
+  String get nameColorHexInvalid =>
+      'Escribe un color hexadecimal con el formato #RRGGBB.';
 }

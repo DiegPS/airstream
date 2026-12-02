@@ -62,10 +62,11 @@ List<SettingsSearchEntry> _index(AppLocalizations l) => [
         l.stop,
         l.startChat,
         l.connectChatOnLaunch,
-        l.sessionSummary,
         l.youtubeHorizontalUrl,
         l.youtubeVerticalUrl
       ]),
+      SettingsSearchEntry('sessionSummary', 0, l.sessionSummary,
+          [l.sessionExportChat, l.sessionExportParticipants]),
       SettingsSearchEntry(
           'filters', 0, l.filters, [l.blockedUsers, l.blockedWordsOrPhrases]),
       SettingsSearchEntry('highlights', 0, l.highlights, [

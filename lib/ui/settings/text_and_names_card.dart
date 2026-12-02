@@ -299,7 +299,13 @@ class _NameColorDialogState extends State<_NameColorDialog> {
             TextFormField(
               initialValue: _hex,
               style: const TextStyle(color: Colors.white, fontSize: 13),
-              decoration: settingsInput(hint: '#RRGGBB'),
+              decoration: settingsInput(
+                hint: '#RRGGBB',
+                error: color.isEmpty ? l.nameColorHexInvalid : null,
+              ).copyWith(errorMaxLines: 3),
+              onFieldSubmitted: (_) {
+                if (color.isNotEmpty) Navigator.pop(context, color);
+              },
               onChanged: (value) => setState(() => _hex = value),
             ),
           ],

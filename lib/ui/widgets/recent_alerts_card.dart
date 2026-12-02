@@ -1,5 +1,6 @@
 import 'package:airstream/application/app_providers.dart';
 import 'package:airstream/l10n/generated/app_localizations.dart';
+import 'package:airstream/ui/widgets/settings_controls.dart';
 import 'package:airstream/ui/widgets/ui_card.dart';
 import 'package:airstream/services/overlay_server.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +12,9 @@ class RecentAlertsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
-    final alerts = ref.watch(recentAlertsProvider).valueOrNull ?? const [];
+    final history = ref.watch(recentAlertsProvider);
+    final alerts = history.valueOrNull ?? const [];
+    final clockFormat = MaterialLocalizations.of(context);
     final queue = ref.watch(alertQueueStatusProvider).valueOrNull;
     final alertsOpen = (queue?.pages ?? 0) > 0;
     final featuredOpen =
@@ -20,6 +23,8 @@ class RecentAlertsCard extends ConsumerWidget {
     final paused = queue?.paused ?? false;
     final controller = ref.read(appControllerProvider);
     void control(AlertQueueOperation op) => controller.controlAlertQueue(op);
+    final hasPending = alertsOpen && (queue?.pending ?? 0) > 0;
+    final hasActive = alertsOpen && queue?.active == true;
     return UiCard(
       key: const Key('recent-alerts-card'),
       title: l.recentAlertsTitle,
@@ -31,7 +36,11 @@ class RecentAlertsCard extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             IconButton(
-              tooltip: paused ? l.alertQueueResume : l.alertQueuePause,
+              tooltip: !alertsOpen
+                  ? l.alertQueueNoPage
+                  : paused
+                      ? l.alertQueueResume
+                      : l.alertQueuePause,
               onPressed: alertsOpen
                   ? () => control(paused
                       ? AlertQueueOperation.resume
@@ -41,16 +50,34 @@ class RecentAlertsCard extends ConsumerWidget {
                   Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
             ),
             IconButton(
-              tooltip: l.alertQueueSkip,
-              onPressed: alertsOpen && queue?.active == true
-                  ? () => control(AlertQueueOperation.skip)
-                  : null,
+              tooltip: !alertsOpen
+                  ? l.alertQueueNoPage
+                  : hasActive
+                      ? l.alertQueueSkip
+                      : l.alertQueueNoActive,
+              onPressed:
+                  hasActive ? () => control(AlertQueueOperation.skip) : null,
               icon: const Icon(Icons.skip_next_rounded),
             ),
             IconButton(
-              tooltip: l.alertQueueClear,
-              onPressed: alertsOpen && (queue?.pending ?? 0) > 0
-                  ? () => control(AlertQueueOperation.clear)
+              tooltip: !alertsOpen
+                  ? l.alertQueueNoPage
+                  : hasPending
+                      ? l.alertQueueClear
+                      : l.alertQueueNoPending,
+              color: const Color(0xFFFF6B6B),
+              onPressed: hasPending
+                  ? () async {
+                      final confirmed = await confirmLiveAction(
+                        context,
+                        title: l.alertQueueClear,
+                        content: l.alertQueueClearPrompt,
+                        action: l.clear,
+                      );
+                      if (context.mounted && confirmed) {
+                        control(AlertQueueOperation.clear);
+                      }
+                    }
                   : null,
               icon: const Icon(Icons.playlist_remove_rounded),
             ),
@@ -70,10 +97,13 @@ class RecentAlertsCard extends ConsumerWidget {
             ),
           ),
         const SizedBox(height: 8),
-        if (alerts.isEmpty)
-          Text(l.recentAlertsEmpty,
-              style: const TextStyle(color: Colors.white70))
-        else
+        if (history.isLoading && !history.hasValue)
+          Text(l.loading, style: settingsHintStyle)
+        else if (history.hasError)
+          Text(l.recentAlertsLoadFailed, style: settingsBodyStyle)
+        else if (alerts.isEmpty)
+          Text(l.recentAlertsEmpty, style: settingsHintStyle),
+        if (alerts.isNotEmpty)
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 260),
             child: ListView.builder(
@@ -87,7 +117,11 @@ class RecentAlertsCard extends ConsumerWidget {
                     DateTime.tryParse('${alert['timestamp']}')?.toLocal();
                 final clock = time == null
                     ? ''
-                    : '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+                    : clockFormat.formatTimeOfDay(
+                        TimeOfDay.fromDateTime(time),
+                        alwaysUse24HourFormat:
+                            MediaQuery.alwaysUse24HourFormatOf(context),
+                      );
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(children: [
@@ -135,17 +169,11 @@ class RecentAlertsCard extends ConsumerWidget {
                         final shown = ref
                             .read(appControllerProvider)
                             .replayRecentAlert(id);
-                        // Not delivered (no alerts page) reads as a failure.
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text(
-                              shown
-                                  ? l.recentAlertsReplayed
-                                  : l.openAlertsOverlayFirst,
-                              style: shown
-                                  ? null
-                                  : const TextStyle(
-                                      color: Color(0xFFFF6B6B), fontSize: 13)),
-                        ));
+                        showLiveMessage(
+                            context,
+                            shown
+                                ? l.recentAlertsReplayed
+                                : l.openAlertsOverlayFirst);
                       },
                     ),
                   ]),

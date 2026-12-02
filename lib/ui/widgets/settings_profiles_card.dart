@@ -26,6 +26,7 @@ class SettingsProfilesCard extends ConsumerStatefulWidget {
 
 class _SettingsProfilesCardState extends ConsumerState<SettingsProfilesCard> {
   final _name = TextEditingController();
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -33,24 +34,56 @@ class _SettingsProfilesCardState extends ConsumerState<SettingsProfilesCard> {
     super.dispose();
   }
 
-  void _notify(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(text),
-        duration: const Duration(milliseconds: 1600),
-      ));
+  Future<void> _write(Future<void> Function() action, {String? success}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+      if (mounted && success != null) showLiveMessage(context, success);
+    } catch (_) {
+      if (mounted) {
+        showLiveMessage(context, AppLocalizations.of(context)!.liveSaveFailed);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final loading = ref.watch(settingsInitializationProvider).isLoading;
     final profiles = ref.watch(settingsProvider.select((s) => s.profiles));
     final notifier = ref.read(settingsProvider.notifier);
     final names = profiles.keys.toList()..sort();
-    final canSave = _name.text.trim().isNotEmpty &&
-        (profiles.containsKey(_name.text.trim()) ||
-            profiles.length < SettingsProfiles.maxProfiles);
+    final name = _name.text.trim();
+    final exists = profiles.containsKey(name);
+    final atLimit = !exists && profiles.length >= SettingsProfiles.maxProfiles;
+    final unavailable = loading || _busy;
+
+    Future<void> save() async {
+      final name = _name.text.trim();
+      final saved = ref.read(settingsProvider).profiles;
+      final exists = saved.containsKey(name);
+      if (_busy ||
+          loading ||
+          name.isEmpty ||
+          (!exists && saved.length >= SettingsProfiles.maxProfiles)) {
+        return;
+      }
+      if (exists &&
+          !await confirmLiveAction(context,
+              title: l.profileOverwriteTitle,
+              content: name,
+              action: l.profileSave)) {
+        return;
+      }
+      if (!mounted) return;
+      await _write(() async {
+        await notifier.updateLatest((s) => SettingsProfiles.save(s, name));
+        if (mounted && _name.text.trim() == name) _name.clear();
+      }, success: l.profileSaved(name));
+    }
 
     return UiCard(
       key: const Key('profiles-card'),
@@ -58,54 +91,72 @@ class _SettingsProfilesCardState extends ConsumerState<SettingsProfilesCard> {
       icon: Icons.bookmarks_outlined,
       description: l.profilesDescription,
       children: [
+        if (unavailable) const LinearProgressIndicator(),
         for (final name in names)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              children: [
-                const Icon(Icons.bookmark_outline_rounded,
-                    size: 16, color: Colors.white54),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    name,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                  ),
+          Row(
+            children: [
+              Expanded(
+                child: Tooltip(
+                  message: name,
+                  child: Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: settingsItemTitleStyle),
                 ),
-                TextButton(
-                  key: Key('profile-apply-$name'),
-                  onPressed: () async {
-                    final current = ref.read(settingsProvider);
-                    await notifier.update(
-                      SettingsProfiles.apply(current, profiles[name]!),
-                    );
-                    if (mounted) _notify(l.profileApplied(name));
-                  },
-                  child: Text(l.profileApply),
-                ),
-                IconButton(
-                  key: Key('profile-delete-$name'),
-                  tooltip: l.profileDelete,
-                  icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                  color: Colors.white38,
-                  onPressed: () => notifier.update(
-                    SettingsProfiles.delete(ref.read(settingsProvider), name),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              TextButton(
+                key: Key('profile-apply-$name'),
+                onPressed: unavailable
+                    ? null
+                    : () async {
+                        final confirmed = await confirmLiveAction(
+                          context,
+                          title: l.profileApplyTitle,
+                          content: name,
+                          action: l.profileApply,
+                          actionKey: const Key('profile-apply-confirm'),
+                        );
+                        if (!confirmed || !mounted) return;
+                        await _write(
+                          () => notifier.updateLatest((s) {
+                            final profile = s.profiles[name];
+                            if (profile == null) {
+                              throw StateError('Profile missing');
+                            }
+                            return SettingsProfiles.apply(s, profile);
+                          }),
+                          success: l.profileApplied(name),
+                        );
+                      },
+                child: Text(l.profileApply),
+              ),
+              IconButton(
+                key: Key('profile-delete-$name'),
+                tooltip: l.profileDelete,
+                icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                color: const Color(0xFFFF6B6B),
+                onPressed: unavailable
+                    ? null
+                    : () async {
+                        final confirmed = await confirmLiveAction(
+                          context,
+                          title: l.profileDelete,
+                          content: name,
+                          action: l.profileDelete,
+                        );
+                        if (!confirmed || !mounted) return;
+                        await _write(() => notifier.updateLatest(
+                              (s) => SettingsProfiles.delete(s, name),
+                            ));
+                      },
+              ),
+            ],
           ),
-        if (names.isEmpty)
+        if (!loading && names.isEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-              l.profilesEmpty,
-              style: const TextStyle(color: Colors.white38, fontSize: 11),
-            ),
+            child: Text(l.profilesEmpty, style: settingsHintStyle),
           ),
-        // Label above and a short example inside: the long hint was cut off
-        // next to the Save button.
         settingsLabel(l.profileNameLabel),
         Row(
           children: [
@@ -113,31 +164,25 @@ class _SettingsProfilesCardState extends ConsumerState<SettingsProfilesCard> {
               child: TextField(
                 key: const Key('profile-name'),
                 controller: _name,
+                enabled: !unavailable,
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                onSubmitted: (_) => save(),
                 decoration: settingsInput(hint: l.profileNameHint),
               ),
             ),
             const SizedBox(width: 8),
-            ElevatedButton(
-              key: const Key('profile-save'),
-              onPressed: canSave
-                  ? () async {
-                      final name = _name.text.trim();
-                      await notifier.update(SettingsProfiles.save(
-                        ref.read(settingsProvider),
-                        name,
-                      ));
-                      _name.clear();
-                      if (mounted) {
-                        setState(() {});
-                        _notify(l.profileSaved(name));
-                      }
-                    }
-                  : null,
-              style: primarySettingsStyle().copyWith(
-                  minimumSize: const WidgetStatePropertyAll(Size(0, 40))),
-              child: Text(l.profileSave),
+            Tooltip(
+              message: atLimit
+                  ? l.profileLimit(SettingsProfiles.maxProfiles)
+                  : name.isEmpty
+                      ? l.profileNameRequired
+                      : '',
+              child: ElevatedButton(
+                key: const Key('profile-save'),
+                onPressed: unavailable || atLimit || name.isEmpty ? null : save,
+                style: dialogPrimaryStyle(),
+                child: Text(l.profileSave),
+              ),
             ),
           ],
         ),
@@ -190,6 +235,7 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
       };
 
   Future<void> _runBackup(Future<void> Function() action) async {
+    if (_busy) return;
     setState(() => _busy = true);
     try {
       await action();
@@ -211,7 +257,6 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
     final time = dates.formatTimeOfDay(TimeOfDay.fromDateTime(created));
     return showDialog<bool>(
       context: context,
-      barrierDismissible: false,
       builder: (_) => StatefulBuilder(
         builder: (dialogContext, refresh) => PopScope(
           canPop: !applying,
@@ -303,9 +348,8 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
           SettingsProfiles.export(ref.read(settingsProvider)),
         );
         if (context.mounted) notify(l.settingsExported);
-      } catch (error, stack) {
-        AppLogger.warning('Settings export failed',
-            error: error, stackTrace: stack);
+      } catch (_, stack) {
+        AppLogger.warning('Settings export failed', stackTrace: stack);
         if (context.mounted) notify(l.settingsExportFailed, error: true);
       }
     }
@@ -315,6 +359,7 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
         final file = await openFile(acceptedTypeGroups: const [_jsonType]);
         if (file == null || !context.mounted) return;
         final source = await file.readAsString();
+        if (!mounted) return;
         final media = await ref.read(mediaLibraryProvider.future);
         await media.withStableFiles(() => notifier.importSettings(
               source,
@@ -323,10 +368,11 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
         if (context.mounted) notify(l.settingsImported);
       } on FormatException {
         if (context.mounted) notify(l.settingsImportFailed, error: true);
-      } catch (error, stack) {
-        AppLogger.warning('Settings import failed',
-            error: error, stackTrace: stack);
-        if (context.mounted) notify(l.settingsImportCouldNotApply, error: true);
+      } catch (_, stack) {
+        AppLogger.warning('Settings import failed', stackTrace: stack);
+        if (context.mounted) {
+          notify(l.settingsImportCouldNotApply, error: true);
+        }
       }
     }
 
@@ -453,14 +499,14 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
             OutlinedButton.icon(
               key: const Key('settings-export'),
               style: secondarySettingsStyle(),
-              onPressed: _busy ? null : export,
+              onPressed: _busy ? null : () => _runBackup(export),
               icon: const Icon(Icons.upload_file_rounded, size: 16),
               label: Text(l.settingsExport),
             ),
             OutlinedButton.icon(
               key: const Key('settings-import'),
               style: secondarySettingsStyle(),
-              onPressed: _busy ? null : import,
+              onPressed: _busy ? null : () => _runBackup(import),
               icon: const Icon(Icons.download_rounded, size: 16),
               label: Text(l.settingsImport),
             ),

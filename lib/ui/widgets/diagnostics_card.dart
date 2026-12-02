@@ -11,7 +11,6 @@ import 'package:airstream/services/tts_service.dart';
 import 'package:airstream/settings/settings_notifier.dart';
 import 'package:airstream/ui/widgets/settings_controls.dart';
 import 'package:airstream/ui/widgets/ui_card.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,13 +69,18 @@ class DiagnosticsCard extends ConsumerWidget {
                             item.area == 'overlay' ? 'server' : item.area),
                         style: settingsItemTitleStyle),
                     // Problems stand out from the "all fine" rows.
-                    Text(item.summary,
-                        style: settingsHintStyle.copyWith(
-                            color: switch (item.status) {
-                          DiagnosticStatus.warning => const Color(0xFFFFB15C),
-                          DiagnosticStatus.error => const Color(0xFFFF6B6B),
-                          _ => Colors.white54,
-                        })),
+                    Tooltip(
+                      message: item.summary,
+                      child: Text(item.summary,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: settingsHintStyle.copyWith(
+                              color: switch (item.status) {
+                            DiagnosticStatus.warning => const Color(0xFFFFB15C),
+                            DiagnosticStatus.error => const Color(0xFFFF6B6B),
+                            _ => Colors.white54,
+                          })),
+                    ),
                   ])),
             ]),
           ),
@@ -85,17 +89,13 @@ class DiagnosticsCard extends ConsumerWidget {
             key: const Key('diagnostics-copy'),
             icon: const Icon(Icons.copy_rounded, size: 16),
             label: Text(l.diagnosticsCopy),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(
-                  text: diagnosticsReport(snapshot,
-                      dateTime: DateTime.now(),
-                      operatingSystemVersion:
-                          io.Platform.operatingSystemVersion)));
-              if (context.mounted) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(l.diagnosticsCopied)));
-              }
-            },
+            onPressed: () => copyLiveText(
+              context,
+              diagnosticsReport(snapshot,
+                  dateTime: DateTime.now(),
+                  operatingSystemVersion: io.Platform.operatingSystemVersion),
+              success: l.diagnosticsCopied,
+            ),
           ),
           TextButton.icon(
             icon: const Icon(Icons.folder_open_rounded, size: 16),
@@ -107,10 +107,7 @@ class DiagnosticsCard extends ConsumerWidget {
                 await io.Process.start('explorer', [directory.path]);
               } catch (_) {
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(l.diagnosticsLogsFailed,
-                          style: const TextStyle(
-                              color: Color(0xFFFF6B6B), fontSize: 13))));
+                  showLiveMessage(context, l.diagnosticsLogsFailed);
                 }
               }
             },

@@ -20,6 +20,8 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
   final _tabPages = <int, Widget>{};
   final _tabContents = <int, Widget>{};
   final _search = TextEditingController();
+  final _selectedSearchKey = GlobalKey();
+  int? _selectedSearchIndex;
   final _sectionKeys = <String, GlobalKey>{};
   final _highlightedSection = ValueNotifier<String?>(null);
   Timer? _highlightTimer;
@@ -505,7 +507,10 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
 
   void _openSearchResult(SettingsSearchEntry entry) {
     FocusScope.of(context).unfocus();
-    setState(_search.clear);
+    setState(() {
+      _search.clear();
+      _selectedSearchIndex = null;
+    });
     _selectTab(entry.tab);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _selectedTab != entry.tab) return;
@@ -525,8 +530,22 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
     });
   }
 
-  Widget _searchResults(AppLocalizations l) {
-    final results = searchSettings(l, _search.text);
+  void _moveSearchSelection(List<SettingsSearchEntry> results, int delta) {
+    if (results.isEmpty) return;
+    setState(() {
+      final previous =
+          _selectedSearchIndex ?? (delta > 0 ? -1 : results.length);
+      _selectedSearchIndex = (previous + delta).clamp(0, results.length - 1);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final selected = _selectedSearchKey.currentContext;
+      if (selected != null) {
+        unawaited(Scrollable.ensureVisible(selected, alignment: 0.5));
+      }
+    });
+  }
+
+  Widget _searchResults(AppLocalizations l, List<SettingsSearchEntry> results) {
     final tabs = settingsTabLabels(l);
     return Material(
       type: MaterialType.transparency,
@@ -535,12 +554,16 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
         children: [
           if (results.isEmpty) Text(l.settingsSearchEmpty),
-          for (final entry in results)
+          for (final (index, entry) in results.indexed)
             Padding(
+              key: index == _selectedSearchIndex ? _selectedSearchKey : null,
               padding: const EdgeInsets.only(bottom: 6),
               child: ListTile(
                 key: Key('settings-search-result-${entry.id}'),
                 dense: true,
+                selected: index == _selectedSearchIndex,
+                selectedColor: const Color(0xFF53FC18),
+                selectedTileColor: const Color(0xFF242B21),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 tileColor: const Color(0xFF191919),
                 hoverColor: const Color(0xFF222222),
@@ -785,6 +808,15 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final searching = _search.text.trim().isNotEmpty;
+    final results = searching
+        ? searchSettings(l, _search.text)
+        : const <SettingsSearchEntry>[];
+    void openSelection() {
+      if (results.isEmpty) return;
+      final index = (_selectedSearchIndex ?? 0).clamp(0, results.length - 1);
+      _openSearchResult(results[index]);
+    }
+
     return SizedBox.expand(
       child: ColoredBox(
         color: const Color(0xFF141414),
@@ -799,9 +831,31 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
                 children: [
                   KeyedSubtree(
                     key: const Key('settings-search'),
-                    child: _field(_search, l.settingsSearchHint,
-                        onChanged: (_) => setState(() {}),
-                        onClear: () => setState(_search.clear)),
+                    child: CallbackShortcuts(
+                      bindings: {
+                        if (results.isNotEmpty) ...{
+                          const SingleActivator(LogicalKeyboardKey.arrowDown):
+                              () => _moveSearchSelection(results, 1),
+                          const SingleActivator(LogicalKeyboardKey.arrowUp):
+                              () => _moveSearchSelection(results, -1),
+                          const SingleActivator(LogicalKeyboardKey.enter):
+                              openSelection,
+                          const SingleActivator(LogicalKeyboardKey.numpadEnter):
+                              openSelection,
+                        },
+                      },
+                      child: _field(
+                        _search,
+                        l.settingsSearchHint,
+                        onChanged: (_) =>
+                            setState(() => _selectedSearchIndex = null),
+                        onSubmitted: (_) => openSelection(),
+                        onClear: () => setState(() {
+                          _search.clear();
+                          _selectedSearchIndex = null;
+                        }),
+                      ),
+                    ),
                   ),
                   if (!searching) ...[
                     const SizedBox(height: 10),
@@ -841,7 +895,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
                       ),
                     ),
                   ),
-                  if (searching) _searchResults(l),
+                  if (searching) _searchResults(l, results),
                 ],
               )),
             ),

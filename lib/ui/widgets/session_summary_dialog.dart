@@ -8,7 +8,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:airstream/application/session_summary.dart';
 import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/models/chat_message.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -92,14 +92,16 @@ Future<void> showSessionSummaryDialog(BuildContext context, WidgetRef ref) {
 
 typedef SaveSessionCsv = Future<void> Function(String name, Uint8List bytes);
 
-Future<void> _saveSessionCsv(String name, Uint8List bytes) async {
+Future<bool> _saveSessionCsv(String name, Uint8List bytes) async {
   final location = await getSaveLocation(
     suggestedName: name,
     acceptedTypeGroups: const [
       XTypeGroup(label: 'CSV', extensions: ['csv'])
     ],
   );
-  if (location != null) await File(location.path).writeAsBytes(bytes);
+  if (location == null) return false;
+  await File(location.path).writeAsBytes(bytes);
+  return true;
 }
 
 class SessionSummaryDialog extends StatefulWidget {
@@ -108,14 +110,14 @@ class SessionSummaryDialog extends StatefulWidget {
     required this.summary,
     required this.chat,
     this.chatTruncated = false,
-    this.saveCsv = _saveSessionCsv,
+    this.saveCsv,
     this.listSeparator = windowsListSeparator,
   });
 
   final SessionSummary summary;
   final List<ChatMessage> chat;
   final bool chatTruncated;
-  final SaveSessionCsv saveCsv;
+  final SaveSessionCsv? saveCsv;
 
   /// The column separator Excel expects on this computer.
   final Future<String> Function() listSeparator;
@@ -126,6 +128,7 @@ class SessionSummaryDialog extends StatefulWidget {
 
 class _SessionSummaryDialogState extends State<SessionSummaryDialog> {
   bool _saving = false;
+  String? _feedback;
 
   // The counts are a snapshot taken when the dialog opened; the duration is
   // measured at the same moment so the numbers always belong together.
@@ -134,19 +137,22 @@ class _SessionSummaryDialogState extends State<SessionSummaryDialog> {
   Future<void> _export(
       String name, Uint8List Function(String separator) buildCsv) async {
     if (_saving) return;
-    setState(() => _saving = true);
+    final l = AppLocalizations.of(context)!;
+    setState(() {
+      _saving = true;
+      _feedback = null;
+    });
     try {
-      await widget.saveCsv(name, buildCsv(await widget.listSeparator()));
-    } catch (_) {
-      if (mounted) {
-        final l = AppLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(l.sessionExportFailed,
-                  style:
-                      const TextStyle(color: Color(0xFFFF6B6B), fontSize: 13))),
-        );
+      final bytes = buildCsv(await widget.listSeparator());
+      final save = widget.saveCsv;
+      if (save != null) {
+        await save(name, bytes);
+      } else if (!await _saveSessionCsv(name, bytes)) {
+        return;
       }
+      if (mounted) setState(() => _feedback = l.sessionExportSaved);
+    } catch (_) {
+      if (mounted) setState(() => _feedback = l.sessionExportFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -157,7 +163,7 @@ class _SessionSummaryDialogState extends State<SessionSummaryDialog> {
     final summary = widget.summary;
     final l = AppLocalizations.of(context)!;
     final now = _openedAt;
-    const muted = TextStyle(color: Colors.white54, fontSize: 12);
+    final numbers = MaterialLocalizations.of(context);
     const heading = TextStyle(
       color: Color(0xFF53FC18),
       fontSize: 12,
@@ -177,39 +183,47 @@ class _SessionSummaryDialogState extends State<SessionSummaryDialog> {
               if (summary.startedAt != null) ...[
                 if (widget.chatTruncated)
                   Text(l.sessionExportChatScope(widget.chat.length),
-                      style: muted),
+                      style: settingsHintStyle),
                 Wrap(
                   spacing: 8,
                   children: [
-                    OutlinedButton(
-                      style: dialogSecondaryStyle(),
-                      key: const Key('session-export-chat'),
-                      onPressed: _saving || widget.chat.isEmpty
-                          ? null
-                          : () => _export(
-                              'airstream-chat.csv',
-                              (separator) => SessionCsv.chat(widget.chat,
-                                  separator: separator)),
-                      child: Text(l.sessionExportChat),
+                    Tooltip(
+                      message: widget.chat.isEmpty ? l.sessionNoChatExport : '',
+                      child: OutlinedButton(
+                        style: dialogSecondaryStyle(),
+                        key: const Key('session-export-chat'),
+                        onPressed: _saving || widget.chat.isEmpty
+                            ? null
+                            : () => _export(
+                                'airstream-chat.csv',
+                                (separator) => SessionCsv.chat(widget.chat,
+                                    separator: separator)),
+                        child: Text(l.sessionExportChat),
+                      ),
                     ),
-                    OutlinedButton(
-                      style: dialogSecondaryStyle(),
-                      key: const Key('session-export-participants'),
-                      onPressed: _saving || summary.participants.isEmpty
-                          ? null
-                          : () => _export(
-                              'airstream-participants.csv',
-                              (separator) => SessionCsv.participants(
-                                  summary.participants,
-                                  separator: separator)),
-                      child: Text(l.sessionExportParticipants),
+                    Tooltip(
+                      message: summary.participants.isEmpty
+                          ? l.sessionNoParticipantsExport
+                          : '',
+                      child: OutlinedButton(
+                        style: dialogSecondaryStyle(),
+                        key: const Key('session-export-participants'),
+                        onPressed: _saving || summary.participants.isEmpty
+                            ? null
+                            : () => _export(
+                                'airstream-participants.csv',
+                                (separator) => SessionCsv.participants(
+                                    summary.participants,
+                                    separator: separator)),
+                        child: Text(l.sessionExportParticipants),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
               ],
               if (summary.startedAt == null || summary.isEmpty)
-                Text(l.sessionSummaryEmpty, style: muted)
+                Text(l.sessionSummaryEmpty, style: settingsHintStyle)
               else ...[
                 Wrap(
                   spacing: 8,
@@ -219,10 +233,13 @@ class _SessionSummaryDialogState extends State<SessionSummaryDialog> {
                       l.sessionDuration,
                       sessionDurationText(l, summary.duration(now)),
                     ),
-                    _Stat(l.sessionMessagesLabel, '${summary.messages}'),
-                    _Stat(l.sessionChatters, '${summary.chatters}'),
+                    _Stat(l.sessionMessagesLabel,
+                        numbers.formatDecimal(summary.messages)),
+                    _Stat(l.sessionChatters,
+                        numbers.formatDecimal(summary.chatters)),
                     for (final entry in summary.messagesByPlatform.entries)
-                      _Stat(_platformName(entry.key), '${entry.value}'),
+                      _Stat(_platformName(entry.key),
+                          numbers.formatDecimal(entry.value)),
                   ],
                 ),
                 if (summary.topChatters.isNotEmpty) ...[
@@ -244,7 +261,7 @@ class _SessionSummaryDialogState extends State<SessionSummaryDialog> {
                 Text(l.sessionSupporters, style: heading),
                 const SizedBox(height: 6),
                 if (summary.supporters.isEmpty)
-                  Text(l.sessionNoSupporters, style: muted)
+                  Text(l.sessionNoSupporters, style: settingsHintStyle)
                 else
                   for (final supporter in summary.supporters)
                     Padding(
@@ -261,26 +278,33 @@ class _SessionSummaryDialogState extends State<SessionSummaryDialog> {
         ),
       ),
       actions: [
+        if (_saving || _feedback != null)
+          SizedBox(
+            width: double.infinity,
+            child: Semantics(
+              liveRegion: true,
+              child: Text(_saving ? l.sessionExportSaving : _feedback!,
+                  style: settingsBodyStyle),
+            ),
+          ),
         if (summary.startedAt != null && !summary.isEmpty)
           OutlinedButton.icon(
             style: dialogSecondaryStyle(),
             key: const Key('session-summary-copy'),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(
-                text: sessionSummaryText(l, summary, now),
-              ));
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(l.sessionSummaryCopied),
-                  duration: const Duration(milliseconds: 1400),
-                ),
-              );
-            },
+            onPressed: _saving
+                ? null
+                : () => copyLiveText(
+                      context,
+                      sessionSummaryText(l, summary, now),
+                      success: l.sessionSummaryCopied,
+                      feedback: (message) =>
+                          setState(() => _feedback = message),
+                    ),
             icon: const Icon(Icons.copy_rounded, size: 16),
             label: Text(l.sessionSummaryCopy),
           ),
         ElevatedButton(
+          autofocus: true,
           style: dialogPrimaryStyle(),
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l.close),

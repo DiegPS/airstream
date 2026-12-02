@@ -2,6 +2,7 @@ import 'package:airstream/application/app_providers.dart';
 import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/settings/settings_model.dart';
 import 'package:airstream/settings/settings_notifier.dart';
+import 'package:airstream/ui/widgets/settings_controls.dart';
 import 'package:airstream/ui/widgets/ui_card.dart';
 import 'package:airstream/window/global_shortcuts.dart';
 import 'package:flutter/services.dart';
@@ -56,13 +57,15 @@ class _ShortcutRow extends ConsumerStatefulWidget {
 }
 
 class _ShortcutRowState extends ConsumerState<_ShortcutRow> {
-  final _focus = FocusNode();
+  final _focus = FocusNode(skipTraversal: true);
+  final _recordButton = FocusNode();
   bool _recording = false;
   String? _problem;
 
   @override
   void dispose() {
     _focus.dispose();
+    _recordButton.dispose();
     super.dispose();
   }
 
@@ -79,6 +82,7 @@ class _ShortcutRowState extends ConsumerState<_ShortcutRow> {
     final l = AppLocalizations.of(context)!;
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       setState(() => _recording = false);
+      _recordButton.requestFocus();
       return KeyEventResult.handled;
     }
     final shortcut = GlobalShortcut.fromKeyEvent(
@@ -102,13 +106,17 @@ class _ShortcutRowState extends ConsumerState<_ShortcutRow> {
       _recording = false;
       _problem = problem;
     });
-    if (problem == null) {
-      ref.read(settingsProvider.notifier).update(
-            withShortcut(settings, widget.action, shortcut.encode()),
-          );
-    }
+    _recordButton.requestFocus();
+    if (problem == null) _save(shortcut.encode());
     return KeyEventResult.handled;
   }
+
+  Future<void> _save(String value) => saveLiveSettings(
+        context,
+        ref.read(settingsProvider.notifier).updateLatest(
+              (s) => withShortcut(s, widget.action, value),
+            ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -135,49 +143,50 @@ class _ShortcutRowState extends ConsumerState<_ShortcutRow> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Text(label, style: settingsItemTitleStyle),
+            Wrap(
+              spacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                ),
                 OutlinedButton(
                   key: Key('shortcut-record-${widget.action.name}'),
+                  focusNode: _recordButton,
                   onPressed: _startRecording,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor:
-                        _recording ? const Color(0xFF53FC18) : Colors.white,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  child: Text(
-                    _recording
-                        ? l.globalShortcutPress
-                        : shortcut?.label ?? l.globalShortcutNone,
-                  ),
+                  style: secondarySettingsStyle(),
+                  child: Text(_recording
+                      ? l.globalShortcutPress
+                      : shortcut?.label ?? l.globalShortcutNone),
                 ),
                 if (shortcut != null)
                   IconButton(
                     key: Key('shortcut-clear-${widget.action.name}'),
                     tooltip: l.globalShortcutClear,
                     icon: const Icon(Icons.close_rounded, size: 16),
-                    color: Colors.white38,
-                    onPressed: () {
+                    color: const Color(0xFFFF6B6B),
+                    onPressed: () async {
+                      final confirmed = await confirmLiveAction(
+                        context,
+                        title: l.globalShortcutClear,
+                        content: '$label: ${shortcut.label}',
+                        action: l.globalShortcutClear,
+                      );
+                      if (!confirmed || !mounted) return;
                       setState(() => _problem = null);
-                      ref.read(settingsProvider.notifier).update(withShortcut(
-                            ref.read(settingsProvider),
-                            widget.action,
-                            '',
-                          ));
+                      await _save('');
                     },
                   ),
               ],
             ),
-            if (message != null)
-              Text(
-                message,
-                style: const TextStyle(color: Color(0xFFFFB15C), fontSize: 11),
+            if (_recording)
+              Semantics(
+                liveRegion: true,
+                child: settingsStatus(
+                    l.shortcutRecording, const Color(0xFF53FC18)),
+              )
+            else if (message != null)
+              Semantics(
+                liveRegion: true,
+                child: settingsStatus(message, const Color(0xFFFFB15C)),
               ),
           ],
         ),
