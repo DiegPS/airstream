@@ -86,7 +86,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spanish => 'Spanish';
 
   @override
-  String get listeningForMessages => 'Listening for messages...';
+  String get listeningForMessages =>
+      'Chat connected. Waiting for the first message.';
 
   @override
   String get channelsSavedStartPrompt =>
@@ -1331,7 +1332,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noChannelsConfiguredMenuHidden => 'No channels configured yet.';
 
   @override
-  String get configureChannels => 'Configure channels';
+  String get configureChannels => 'Open Connections';
+
+  @override
+  String get firstRunChannelHint =>
+      'Add a channel in Connections to see its chat here. You can set up OBS and overlays later.';
+
+  @override
+  String get closeSettings => 'Close settings';
+
+  @override
+  String get settingsSearchServerOff =>
+      'Turn on the overlay server to use these controls.';
+
+  @override
+  String get pausedChatCountUnavailable =>
+      'Some messages may have left the chat buffer.';
+
+  @override
+  String pausedChatAtLeast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At least $count new messages',
+      one: 'At least 1 new message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get silenceTtsFailed => 'Could not silence TTS. Try again.';
+
+  @override
+  String get windowStateLoadFailed =>
+      'Could not check whether the window is maximized.';
 
   @override
   String platformStatusConnected(String platform) {

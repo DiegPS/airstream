@@ -25,7 +25,7 @@
   "language": "Language",
   "english": "English",
   "spanish": "Spanish",
-  "listeningForMessages": "Listening for messages...",
+  "listeningForMessages": "Chat connected. Waiting for the first message.",
   "channelsSavedStartPrompt": "Channels saved.\nPress Start when you want to listen.",
   "noChannelsConfigured": "No channels configured.\nConfigure channels in the sidebar.",
   "start": "Start",
@@ -548,7 +548,17 @@
   "languageUkrainian": "Ukrainian",
   "languageVietnamese": "Vietnamese",
   "noChannelsConfiguredMenuHidden": "No channels configured yet.",
-  "configureChannels": "Configure channels",
+  "configureChannels": "Open Connections",
+  "firstRunChannelHint": "Add a channel in Connections to see its chat here. You can set up OBS and overlays later.",
+  "closeSettings": "Close settings",
+  "settingsSearchServerOff": "Turn on the overlay server to use these controls.",
+  "pausedChatCountUnavailable": "Some messages may have left the chat buffer.",
+  "pausedChatAtLeast": "{count, plural, =1{At least 1 new message} other{At least {count} new messages}}",
+  "@pausedChatAtLeast": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "silenceTtsFailed": "Could not silence TTS. Try again.",
+  "windowStateLoadFailed": "Could not check whether the window is maximized.",
   "platformStatusConnected": "{platform}: connected",
   "@platformStatusConnected": {
     "placeholders": { "platform": { "type": "String" } }

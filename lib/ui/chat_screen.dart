@@ -114,12 +114,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _drawerScaffoldKey = GlobalKey<ScaffoldState>();
+  final _sidebarKey = GlobalKey<_SettingsSidebarState>();
+  final _sidebarButtonFocus = FocusNode(debugLabel: 'Settings menu');
+  final _configureChannelsFocus = FocusNode(debugLabel: 'Configure channels');
+  FocusNode? _drawerReturnFocus;
   final _scrollController = ScrollController();
   bool _autoScroll = true;
 
   /// The chat as it was when the viewer scrolled up to read; null while the
   /// chat follows new messages.
   List<ChatMessage>? _pausedSnapshot;
+  bool _pausedCountMayBeIncomplete = false;
+  int _pausedCountFloor = 0;
+  ChatViewFilter? _pausedCountFilter;
 
   /// Keeps the event banner (and what it queued) when resizing moves the
   /// chat between the inline and drawer layouts.
@@ -210,6 +217,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     FocusManager.instance.removeEarlyKeyEventHandler(_handleGlobalKeyEvent);
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _sidebarButtonFocus.dispose();
+    _configureChannelsFocus.dispose();
     super.dispose();
   }
 
@@ -222,11 +231,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         _pausedSnapshot = atBottom
             ? null
             : (ref.read(chatProvider).valueOrNull ?? const <ChatMessage>[]);
+        _pausedCountMayBeIncomplete = false;
+        _pausedCountFloor = 0;
+        _pausedCountFilter = null;
       });
     }
   }
 
-  void _toggleSidebarVisibility() {
+  void _toggleSidebarVisibility({FocusNode? opener}) {
     if (_usesSidebarDrawer(MediaQuery.sizeOf(context).width)) {
       final scaffoldState = _scaffoldKey.currentState;
       if (scaffoldState == null) return;
@@ -234,12 +246,55 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (scaffoldState.isDrawerOpen) {
         scaffoldState.closeDrawer();
       } else {
+        _drawerReturnFocus = opener ?? FocusManager.instance.primaryFocus;
         scaffoldState.openDrawer();
       }
       return;
     }
 
     setState(() => _sidebarVisible = !_sidebarVisible);
+  }
+
+  void _onDrawerChanged(bool open) {
+    if (open) return;
+    final opener = _drawerReturnFocus;
+    _drawerReturnFocus = null;
+    if (opener == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _scaffoldKey.currentState?.isDrawerOpen == true) return;
+      final target = opener.context != null && opener.canRequestFocus
+          ? opener
+          : _sidebarButtonFocus;
+      if (target.context != null) target.requestFocus();
+    });
+  }
+
+  void _closeSettingsDrawer() => _scaffoldKey.currentState?.closeDrawer();
+
+  void _openConnections() {
+    if (_usesSidebarDrawer(MediaQuery.sizeOf(context).width)) {
+      _drawerReturnFocus = _configureChannelsFocus;
+      _scaffoldKey.currentState?.openDrawer();
+    } else if (!_sidebarVisible) {
+      setState(() => _sidebarVisible = true);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _sidebarKey.currentState?._openConnections();
+    });
+  }
+
+  Future<void> _silenceTts() async {
+    try {
+      await ref.read(appControllerProvider).silenceTts();
+    } catch (_) {
+      if (!mounted) return;
+      final target = _scaffoldKey.currentState?.isDrawerOpen == true
+          ? _drawerScaffoldKey.currentContext ?? context
+          : context;
+      if (target.mounted) {
+        showLiveMessage(target, AppLocalizations.of(target)!.silenceTtsFailed);
+      }
+    }
   }
 
   void _resumeChat() {
@@ -314,7 +369,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         !keyboard.isAltPressed &&
         !keyboard.isMetaPressed;
 
-    if (isSearchShortcut) {
+    if (isSearchShortcut && _scaffoldKey.currentState?.isDrawerOpen != true) {
       ref.read(chatSearchOpenProvider.notifier).state = true;
       return KeyEventResult.handled;
     }
@@ -395,6 +450,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       child: Scaffold(
         key: _scaffoldKey,
         backgroundColor: scaffoldBg,
+        onDrawerChanged: _onDrawerChanged,
         drawer: usesSidebarDrawer
             ? Drawer(
                 width: _drawerWidth(availableWidth),
@@ -405,7 +461,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     key: _drawerScaffoldKey,
                     primary: false,
                     backgroundColor: const Color(0xFF141414),
-                    body: const _SettingsSidebar(),
+                    body: CallbackShortcuts(
+                      bindings: {
+                        const SingleActivator(LogicalKeyboardKey.escape):
+                            _closeSettingsDrawer,
+                      },
+                      child: FocusScope(
+                        child: _SettingsSidebar(
+                          key: _sidebarKey,
+                          onClose: _closeSettingsDrawer,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               )
@@ -414,7 +481,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         appBar: _topBarVisible
             ? _DesktopTopBar(
                 sidebarVisible: usesSidebarDrawer ? false : _sidebarVisible,
-                onToggleSidebar: _toggleSidebarVisibility,
+                sidebarButtonFocus: _sidebarButtonFocus,
+                onToggleSidebar: () =>
+                    _toggleSidebarVisibility(opener: _sidebarButtonFocus),
+                onSilenceTts: _silenceTts,
                 separateStatuses: separateStatuses,
               )
             : null,
@@ -439,9 +509,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         ignoring: !_sidebarVisible,
                         child: ExcludeFocus(
                           excluding: !_sidebarVisible,
-                          child: const SizedBox(
+                          child: SizedBox(
                             width: _sidebarWidth,
-                            child: _SettingsSidebar(),
+                            child: _SettingsSidebar(key: _sidebarKey),
                           ),
                         ),
                       ),
@@ -603,18 +673,31 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           allMessages,
           ref.watch(chatHighlighterProvider),
         );
-        final paused = _pausedSnapshot == null
+        final snapshot = _pausedSnapshot;
+        final paused = snapshot == null
             ? null
             : pausedChatView(
                 viewFilter.apply(
-                  _pausedSnapshot!,
+                  snapshot,
                   ref.watch(chatHighlighterProvider),
                 ),
                 liveMessages,
                 retained: chatMessages,
                 bufferFull: settings.maxMessages > 0 &&
                     chatMessages.length >= settings.maxMessages,
+                snapshotTailKey:
+                    snapshot.isEmpty ? null : snapshot.last.dedupeKey,
               );
+        if (paused != null) {
+          _pausedCountMayBeIncomplete |= paused.countMayBeIncomplete;
+          if (!identical(_pausedCountFilter, viewFilter)) {
+            _pausedCountFilter = viewFilter;
+            _pausedCountFloor = 0;
+          }
+          if (paused.newCount > _pausedCountFloor) {
+            _pausedCountFloor = paused.newCount;
+          }
+        }
         final messages = paused?.messages ?? liveMessages;
         _forgetRemovedBubbles(messages);
         final positions = <String, int>{
@@ -640,9 +723,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       spacing: 8,
                       children: [
                         settingsStatus(l.chatPaused, const Color(0xFFFFB15C)),
-                        if (paused.newCount > 0)
-                          Text(l.newChatMessages(paused.newCount),
-                              style: settingsBodyStyle),
+                        if (_pausedCountMayBeIncomplete || paused.newCount > 0)
+                          Text(
+                            _pausedCountMayBeIncomplete
+                                ? _pausedCountFloor == 0
+                                    ? l.pausedChatCountUnavailable
+                                    : l.pausedChatAtLeast(_pausedCountFloor)
+                                : l.newChatMessages(paused.newCount),
+                            style: settingsBodyStyle,
+                          ),
                         TextButton.icon(
                           key: const Key('chat-resume-button'),
                           onPressed: _resumeChat,
@@ -665,33 +754,52 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ));
         }
         if (messages.isEmpty && liveMessages.isEmpty) {
-          final sessionPhase = ref.watch(chatSessionPhaseProvider);
-          final hasChannels = hasStartableChat(settings);
-          final sidebarShown = _sidebarVisible &&
-              !_usesSidebarDrawer(MediaQuery.sizeOf(context).width);
-          if (!hasChannels && !sidebarShown) {
+          if (ref.watch(settingsInitializationProvider).isLoading) {
+            return buildPane(withControls(
+              Center(child: Text(l.loading, style: settingsBodyStyle)),
+            ));
+          }
+          if (!hasStartableChat(settings)) {
             return buildPane(withControls(
               Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l.noChannelsConfiguredMenuHidden,
-                      textAlign: TextAlign.center,
-                      style: settingsBodyStyle,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            l.noChannelsConfiguredMenuHidden,
+                            textAlign: TextAlign.center,
+                            style:
+                                settingsItemTitleStyle.copyWith(fontSize: 16),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(l.firstRunChannelHint,
+                            textAlign: TextAlign.center,
+                            style: settingsBodyStyle),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          key: const Key('configure-channels-button'),
+                          focusNode: _configureChannelsFocus,
+                          style: primarySettingsStyle(),
+                          onPressed: _openConnections,
+                          child: Text(l.configureChannels,
+                              textAlign: TextAlign.center),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                    TextButton.icon(
-                      key: const Key('configure-channels-button'),
-                      onPressed: _toggleSidebarVisibility,
-                      icon: const Icon(Icons.tune_rounded, size: 18),
-                      label: Text(l.configureChannels),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ));
           }
+          final sessionPhase = ref.watch(chatSessionPhaseProvider);
           final statuses = ref.watch(connectionStatusProvider).valueOrNull;
           // Single YouTube, or dual YouTube where the streams wait for live.
           final youtubeWaiting =
@@ -700,25 +808,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               statuses?['youtubeVertical'])
                           .$2 ==
                       youtubeWaitingForLiveStatus;
-          final text = hasChannels
-              ? switch (sessionPhase) {
-                  ChatSessionPhase.connecting when youtubeWaiting =>
-                    l.youtubeWaitingForLive,
-                  ChatSessionPhase.connecting => l.connectingToChats,
-                  ChatSessionPhase.connected => l.listeningForMessages,
-                  ChatSessionPhase.partiallyConnected =>
-                    l.chatPartiallyConnected,
-                  ChatSessionPhase.failed => l.chatConnectionsFailed,
-                  ChatSessionPhase.ended => l.youtubeBroadcastEnded,
-                  ChatSessionPhase.idle => l.channelsSavedStartPrompt,
-                }
-              : l.noChannelsConfigured;
+          final text = switch (sessionPhase) {
+            ChatSessionPhase.connecting when youtubeWaiting =>
+              l.youtubeWaitingForLive,
+            ChatSessionPhase.connecting => l.connectingToChats,
+            ChatSessionPhase.connected => l.listeningForMessages,
+            ChatSessionPhase.partiallyConnected => l.chatPartiallyConnected,
+            ChatSessionPhase.failed => l.chatConnectionsFailed,
+            ChatSessionPhase.ended => l.youtubeBroadcastEnded,
+            ChatSessionPhase.idle => l.channelsSavedStartPrompt,
+          };
           return buildPane(withControls(
             Center(
               child: Text(
                 text,
                 textAlign: TextAlign.center,
-                style: sessionPhase == ChatSessionPhase.failed && hasChannels
+                style: sessionPhase == ChatSessionPhase.failed
                     ? settingsBodyStyle.copyWith(color: const Color(0xFFFF6B6B))
                     : settingsBodyStyle,
               ),

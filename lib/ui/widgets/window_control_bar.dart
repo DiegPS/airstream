@@ -126,8 +126,16 @@ class _WindowManagerButtonsState extends State<_WindowManagerButtons>
   void onWindowUnmaximize() => _setMaximized(false);
 
   Future<void> _syncWindowState() async {
-    final isMaximized = await windowManager.isMaximized();
-    _setMaximized(isMaximized);
+    try {
+      _setMaximized(await windowManager.isMaximized());
+    } catch (_) {
+      // Loading can fail before the Scaffold is ready to host a snack bar.
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted) {
+        showLiveMessage(
+            context, AppLocalizations.of(context)!.windowStateLoadFailed);
+      }
+    }
   }
 
   void _setMaximized(bool value) {
@@ -212,12 +220,14 @@ class _WindowToggleButton extends StatelessWidget {
         active ? activeColor.withValues(alpha: 0.18) : Colors.transparent;
     final foregroundColor = active ? activeColor : const Color(0xFFB8B8B8);
 
-    return Tooltip(
-      message: tooltip,
+    return LabeledIconControl(
+      label: tooltip,
+      selected: active,
       child: Material(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(6),
         child: InkWell(
+          focusColor: settingsFocusColor,
           borderRadius: BorderRadius.circular(6),
           onTap: () => runWindowAction(context, onTap),
           child: SizedBox(
@@ -257,14 +267,15 @@ class _WindowCommandButtonState extends State<_WindowCommandButton> {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: widget.tooltip,
+    return LabeledIconControl(
+      label: widget.tooltip,
       child: MouseRegion(
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),
         child: Material(
           color: _isHovered ? widget.hoverColor : Colors.transparent,
           child: InkWell(
+            focusColor: settingsFocusColor,
             onTap: () => runWindowAction(context, widget.onTap),
             child: SizedBox(
               width: widget.width,

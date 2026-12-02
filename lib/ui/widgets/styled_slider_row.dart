@@ -40,6 +40,16 @@ class StyledSliderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveAccent = accentColor ?? const Color(0xFF53FC18);
     final clampedValue = value.clamp(min, max);
+    final labelText = Text(
+      label,
+      maxLines: wrapLabel ? null : 1,
+      overflow: wrapLabel ? null : TextOverflow.ellipsis,
+      style: const TextStyle(
+        color: Colors.white70,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+      ),
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -49,25 +59,15 @@ class StyledSliderRow extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (wrapLabel)
-                Expanded(
-                    child: Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ))
-              else
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+              Expanded(
+                child: wrapLabel
+                    ? labelText
+                    : Tooltip(
+                        message: label,
+                        child: labelText,
+                      ),
+              ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
@@ -98,6 +98,8 @@ class StyledSliderRow extends StatelessWidget {
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
             ),
             child: Slider(
+              semanticFormatterCallback: (value) =>
+                  '$label, ${_formatText(value)}',
               value: clampedValue,
               min: min,
               max: max,

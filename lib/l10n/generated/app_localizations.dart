@@ -251,7 +251,7 @@ abstract class AppLocalizations {
   /// No description provided for @listeningForMessages.
   ///
   /// In en, this message translates to:
-  /// **'Listening for messages...'**
+  /// **'Chat connected. Waiting for the first message.'**
   String get listeningForMessages;
 
   /// No description provided for @channelsSavedStartPrompt.
@@ -2520,8 +2520,50 @@ abstract class AppLocalizations {
   /// No description provided for @configureChannels.
   ///
   /// In en, this message translates to:
-  /// **'Configure channels'**
+  /// **'Open Connections'**
   String get configureChannels;
+
+  /// No description provided for @firstRunChannelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a channel in Connections to see its chat here. You can set up OBS and overlays later.'**
+  String get firstRunChannelHint;
+
+  /// No description provided for @closeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Close settings'**
+  String get closeSettings;
+
+  /// No description provided for @settingsSearchServerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the overlay server to use these controls.'**
+  String get settingsSearchServerOff;
+
+  /// No description provided for @pausedChatCountUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some messages may have left the chat buffer.'**
+  String get pausedChatCountUnavailable;
+
+  /// No description provided for @pausedChatAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{At least 1 new message} other{At least {count} new messages}}'**
+  String pausedChatAtLeast(int count);
+
+  /// No description provided for @silenceTtsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not silence TTS. Try again.'**
+  String get silenceTtsFailed;
+
+  /// No description provided for @windowStateLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check whether the window is maximized.'**
+  String get windowStateLoadFailed;
 
   /// No description provided for @platformStatusConnected.
   ///

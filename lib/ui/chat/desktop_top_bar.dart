@@ -4,6 +4,8 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
   const _DesktopTopBar({
     required this.sidebarVisible,
     required this.onToggleSidebar,
+    required this.sidebarButtonFocus,
+    required this.onSilenceTts,
     required this.separateStatuses,
   });
 
@@ -13,6 +15,8 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
 
   final bool sidebarVisible;
   final VoidCallback onToggleSidebar;
+  final FocusNode sidebarButtonFocus;
+  final Future<void> Function() onSilenceTts;
   final bool separateStatuses;
 
   @override
@@ -91,7 +95,12 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
                   onTap: canToggle
                       ? () {
                           // Commits a channel still being edited.
-                          FocusManager.instance.primaryFocus?.unfocus();
+                          final focus = FocusManager.instance.primaryFocus;
+                          if (focus?.context?.findAncestorWidgetOfExactType<
+                                  EditableText>() !=
+                              null) {
+                            focus?.unfocus();
+                          }
                           if (isRunning) {
                             ref.read(chatConnectionProvider.notifier).state =
                                 false;
@@ -123,15 +132,14 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
                     tooltip: l.silenceTts,
                     icon: Icons.voice_over_off_rounded,
                     active: false,
-                    onTap: () => unawaited(
-                      ref.read(appControllerProvider).silenceTts(),
-                    ),
+                    onTap: () => unawaited(onSilenceTts()),
                   ),
                 ],
                 SizedBox(width: actionGap),
                 const _ChatFilterButton(),
                 SizedBox(width: actionGap),
                 _TopBarIconButton(
+                  focusNode: sidebarButtonFocus,
                   tooltip: sidebarVisible
                       ? l.hideSidebarTooltip
                       : l.showSidebarTooltip,
@@ -164,7 +172,7 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
           bottom: false,
           child: Column(
             children: [
-              Expanded(child: controls),
+              Expanded(child: FocusTraversalGroup(child: controls)),
               if (separateStatuses)
                 const SizedBox(
                   height: 23,
@@ -325,38 +333,44 @@ class _TopBarActionButton extends StatelessWidget {
           : AppLocalizations.of(context)!
               .noChannelsConfigured
               .replaceAll('\n', ' '),
-      child: Material(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(8),
-        child: InkWell(
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        label: showLabel ? null : label,
+        child: Material(
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(8),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: enabled
-                    ? accentColor.withValues(alpha: 0.3)
-                    : Colors.transparent,
+          child: InkWell(
+            focusColor: settingsFocusColor,
+            borderRadius: BorderRadius.circular(8),
+            onTap: onTap,
+            child: Ink(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: enabled
+                      ? accentColor.withValues(alpha: 0.3)
+                      : Colors.transparent,
+                ),
               ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 15, color: foregroundColor),
-                if (showLabel) ...[
-                  const SizedBox(width: 5),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: foregroundColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 15, color: foregroundColor),
+                  if (showLabel) ...[
+                    const SizedBox(width: 5),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: foregroundColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -372,12 +386,14 @@ class _TopBarIconButton extends StatelessWidget {
     required this.icon,
     required this.active,
     required this.onTap,
+    this.focusNode,
   });
 
   final String tooltip;
   final IconData icon;
   final bool active;
   final VoidCallback onTap;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -387,15 +403,17 @@ class _TopBarIconButton extends StatelessWidget {
     final foregroundColor =
         active ? const Color(0xFF53FC18) : const Color(0xFFAAAAAA);
 
-    return Tooltip(
-      message: tooltip,
+    return LabeledIconControl(
+      label: tooltip,
       child: Material(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
+          focusNode: focusNode,
+          focusColor: settingsFocusColor,
           borderRadius: BorderRadius.circular(8),
           onTap: onTap,
-          child: Container(
+          child: Ink(
             width: 28,
             height: 28,
             decoration: BoxDecoration(

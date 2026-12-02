@@ -16,8 +16,49 @@ InputDecoration settingsInput({String? hint, String? error}) => InputDecoration(
       enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: Color(0xFF2E2E2E))),
+      focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _settingsGreen, width: 2)),
     );
 const _settingsGreen = Color(0xFF53FC18);
+const settingsFocusColor = Color(0x8053FC18);
+const _outlineSide = BorderSide(color: Color(0xFF3A3A3A));
+const _buttonFocusSide = WidgetStateProperty<BorderSide>.fromMap({
+  WidgetState.disabled: _outlineSide,
+  WidgetState.focused: BorderSide(color: _settingsGreen, width: 2),
+  WidgetState.any: _outlineSide,
+});
+const _primaryFocusSide = WidgetStateProperty<BorderSide>.fromMap({
+  WidgetState.focused: BorderSide(color: Colors.black, width: 2),
+  WidgetState.any: BorderSide.none,
+});
+
+/// Names custom icon controls while their ink response provides the actions.
+class LabeledIconControl extends StatelessWidget {
+  const LabeledIconControl({
+    super.key,
+    required this.label,
+    required this.child,
+    this.selected,
+  });
+
+  final String label;
+  final Widget child;
+  final bool? selected;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: Tooltip(
+          message: label,
+          child: Semantics(
+            label: label,
+            button: true,
+            selected: selected,
+            child: child,
+          ),
+        ),
+      );
+}
 
 /// Body text of the settings panel: the size and colour every card uses.
 const settingsBodyStyle =
@@ -35,6 +76,13 @@ const settingsHintStyle =
 /// buttons, expanding rows, dividers, menus), so screens and dialogs built
 /// from plain widgets match the hand-styled settings cards.
 ThemeData withAirstreamComponents(ThemeData base) => base.copyWith(
+      focusColor: settingsFocusColor,
+      iconButtonTheme: const IconButtonThemeData(
+        style: ButtonStyle(
+          overlayColor: WidgetStateProperty.fromMap(
+              {WidgetState.focused: settingsFocusColor}),
+        ),
+      ),
       listTileTheme: const ListTileThemeData(
         dense: true,
         contentPadding: EdgeInsets.zero,
@@ -59,7 +107,7 @@ ThemeData withAirstreamComponents(ThemeData base) => base.copyWith(
           side: const BorderSide(color: Color(0xFF3A3A3A)),
           textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
+        ).copyWith(side: _buttonFocusSide),
       ),
       expansionTileTheme: const ExpansionTileThemeData(
         tilePadding: EdgeInsets.zero,
@@ -149,15 +197,14 @@ ButtonStyle primarySettingsStyle() => ElevatedButton.styleFrom(
       disabledBackgroundColor: const Color(0xFF262626),
       minimumSize: const Size(double.infinity, 40),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    );
+    ).copyWith(side: _primaryFocusSide);
 ButtonStyle secondarySettingsStyle({bool destructive = false}) =>
     OutlinedButton.styleFrom(
       foregroundColor: destructive ? const Color(0xFFFF6B6B) : Colors.white,
-      side: const BorderSide(color: Color(0xFF3A3A3A)),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       minimumSize: const Size(0, 40),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    );
+    ).copyWith(side: _buttonFocusSide);
 
 /// A state shown next to a tool (queue open, subathon paused): a coloured
 /// dot and text, so it never reads as one more button.
@@ -190,19 +237,18 @@ ButtonStyle dialogPrimaryStyle() => ElevatedButton.styleFrom(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       minimumSize: const Size(88, 40),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    );
+    ).copyWith(side: _primaryFocusSide);
 
 /// Cancel / secondary action of a dialog, next to [dialogPrimaryStyle];
 /// [destructive] (red text) confirms deleting or resetting something.
 ButtonStyle dialogSecondaryStyle({bool destructive = false}) =>
     OutlinedButton.styleFrom(
       foregroundColor: destructive ? const Color(0xFFFF6B6B) : Colors.white,
-      side: const BorderSide(color: Color(0xFF3A3A3A)),
       textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       padding: const EdgeInsets.symmetric(horizontal: 18),
       minimumSize: const Size(88, 40),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-    );
+    ).copyWith(side: _buttonFocusSide);
 
 Future<bool> confirmLiveAction(
   BuildContext context, {
@@ -304,8 +350,9 @@ class PageUrlRow extends StatelessWidget {
                 tooltip: l.copyUrl,
                 icon: const Icon(Icons.copy_rounded, size: 16),
                 color: Colors.white70,
-                onPressed:
-                    onCopy ?? () => Clipboard.setData(ClipboardData(text: url)))
+                onPressed: onCopy ??
+                    () =>
+                        copyLiveText(context, url, success: l.templatesCopied))
           ]),
           SelectableText(url,
               style: const TextStyle(

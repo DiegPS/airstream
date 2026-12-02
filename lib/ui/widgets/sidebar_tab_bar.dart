@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:airstream/ui/widgets/settings_controls.dart';
 
 class SidebarTabItem {
   final IconData icon;
@@ -41,17 +42,16 @@ class SidebarTabBar extends StatelessWidget {
           final isSelected = selectedIndex == index;
 
           return Expanded(
-            child: Tooltip(
-              message: tab.label,
-              waitDuration: const Duration(milliseconds: 400),
+            child: LabeledIconControl(
+              label: tab.label,
+              selected: isSelected,
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
+                  focusColor: settingsFocusColor,
                   onTap: () => onTabSelected(index),
                   borderRadius: BorderRadius.circular(8),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
+                  child: Ink(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       color: isSelected

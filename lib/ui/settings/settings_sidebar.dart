@@ -1,7 +1,9 @@
 part of 'package:airstream/ui/chat_screen.dart';
 
 class _SettingsSidebar extends ConsumerStatefulWidget {
-  const _SettingsSidebar();
+  const _SettingsSidebar({super.key, this.onClose});
+
+  final VoidCallback? onClose;
 
   @override
   ConsumerState<_SettingsSidebar> createState() => _SettingsSidebarState();
@@ -20,6 +22,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
   final _tabPages = <int, Widget>{};
   final _tabContents = <int, Widget>{};
   final _search = TextEditingController();
+  final _searchFocus = FocusNode(debugLabel: 'Settings search');
   final _selectedSearchKey = GlobalKey();
   int? _selectedSearchIndex;
   final _sectionKeys = <String, GlobalKey>{};
@@ -70,6 +73,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
     _highlightTimer?.cancel();
     _highlightedSection.dispose();
     _search.dispose();
+    _searchFocus.dispose();
 
     for (final entry in _focusListeners.entries) {
       entry.key.removeListener(entry.value);
@@ -486,6 +490,23 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
     if (_staleTabs.remove(index)) _tabRevisions[index].value++;
   }
 
+  void _openConnections() {
+    setState(() {
+      _search.clear();
+      _selectedSearchIndex = null;
+    });
+    _selectTab(0);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _selectedTab != 0) return;
+      final firstField = _form.channelFields.keys
+          .where((node) => node.context != null && node.canRequestFocus)
+          .firstOrNull;
+      final header = _sectionKeys['connections']?.currentContext;
+      if (header != null) unawaited(Scrollable.ensureVisible(header));
+      (firstField ?? _searchFocus).requestFocus();
+    });
+  }
+
   Widget Function(Widget) _searchHeader(String id) =>
       (header) => _searchSection(id, header);
 
@@ -515,6 +536,11 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
       _selectedSearchIndex = null;
     });
     _selectTab(entry.tab);
+    if (!ref.read(settingsProvider).overlayEnabled &&
+        _needsOverlayServer(entry)) {
+      showLiveMessage(
+          context, AppLocalizations.of(context)!.settingsSearchServerOff);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _selectedTab != entry.tab) return;
       final id = _sectionKeys[entry.id]?.currentContext != null
@@ -548,8 +574,13 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
     });
   }
 
+  bool _needsOverlayServer(SettingsSearchEntry entry) =>
+      entry.fallback == 'server' || entry.id == 'server';
+
   Widget _searchResults(AppLocalizations l, List<SettingsSearchEntry> results) {
     final tabs = settingsTabLabels(l);
+    final serverOff =
+        !ref.watch(settingsProvider.select((s) => s.overlayEnabled));
     return Material(
       type: MaterialType.transparency,
       // Same 14 px gutter as the tabs; each result is a card-coloured row.
@@ -575,7 +606,9 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
                   side: const BorderSide(color: Color(0xFF282828)),
                 ),
                 title: Text(entry.title),
-                subtitle: Text(tabs[entry.tab]),
+                subtitle: Text(serverOff && _needsOverlayServer(entry)
+                    ? l.settingsSearchServerOff
+                    : tabs[entry.tab]),
                 trailing: const Icon(Icons.chevron_right_rounded,
                     size: 18, color: Colors.white38),
                 onTap: () => _openSearchResult(entry),
@@ -831,7 +864,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
       _openSearchResult(results[index]);
     }
 
-    return SizedBox.expand(
+    final panel = SizedBox.expand(
       child: ColoredBox(
         color: const Color(0xFF141414),
         child: Column(
@@ -843,33 +876,50 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  KeyedSubtree(
-                    key: const Key('settings-search'),
-                    child: CallbackShortcuts(
-                      bindings: {
-                        if (results.isNotEmpty) ...{
-                          const SingleActivator(LogicalKeyboardKey.arrowDown):
-                              () => _moveSearchSelection(results, 1),
-                          const SingleActivator(LogicalKeyboardKey.arrowUp):
-                              () => _moveSearchSelection(results, -1),
-                          const SingleActivator(LogicalKeyboardKey.enter):
-                              openSelection,
-                          const SingleActivator(LogicalKeyboardKey.numpadEnter):
-                              openSelection,
-                        },
-                      },
-                      child: _field(
-                        _search,
-                        l.settingsSearchHint,
-                        onChanged: (_) =>
-                            setState(() => _selectedSearchIndex = null),
-                        onSubmitted: (_) => openSelection(),
-                        onClear: () => setState(() {
-                          _search.clear();
-                          _selectedSearchIndex = null;
-                        }),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: KeyedSubtree(
+                          key: const Key('settings-search'),
+                          child: CallbackShortcuts(
+                            bindings: {
+                              if (results.isNotEmpty) ...{
+                                const SingleActivator(
+                                        LogicalKeyboardKey.arrowDown):
+                                    () => _moveSearchSelection(results, 1),
+                                const SingleActivator(
+                                        LogicalKeyboardKey.arrowUp):
+                                    () => _moveSearchSelection(results, -1),
+                                const SingleActivator(LogicalKeyboardKey.enter):
+                                    openSelection,
+                                const SingleActivator(
+                                        LogicalKeyboardKey.numpadEnter):
+                                    openSelection,
+                              },
+                            },
+                            child: _field(
+                              _search,
+                              l.settingsSearchHint,
+                              focusNode: _searchFocus,
+                              autofocus: widget.onClose != null,
+                              onChanged: (_) =>
+                                  setState(() => _selectedSearchIndex = null),
+                              onSubmitted: (_) => openSelection(),
+                              onClear: () => setState(() {
+                                _search.clear();
+                                _selectedSearchIndex = null;
+                              }),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      if (widget.onClose case final close?)
+                        IconButton(
+                          tooltip: l.closeSettings,
+                          onPressed: close,
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                        ),
+                    ],
                   ),
                   if (!searching) ...[
                     const SizedBox(height: 10),
@@ -899,10 +949,13 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
                         children: [
                           for (var index = 0; index < _tabCount; index++)
                             _visitedTabs.contains(index)
-                                ? TickerMode(
-                                    enabled:
-                                        !searching && index == _selectedTab,
-                                    child: _tabPage(index),
+                                ? ExcludeFocus(
+                                    excluding: index != _selectedTab,
+                                    child: TickerMode(
+                                      enabled:
+                                          !searching && index == _selectedTab,
+                                      child: _tabPage(index),
+                                    ),
                                   )
                                 : const SizedBox.shrink(),
                         ],
@@ -917,12 +970,14 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
         ),
       ),
     );
+    return FocusTraversalGroup(child: panel);
   }
 
   Widget _field(
     TextEditingController ctrl,
     String hint, {
     FocusNode? focusNode,
+    bool autofocus = false,
     bool obscureText = false,
     ValueChanged<String>? onChanged,
     ValueChanged<String>? onSubmitted,
@@ -934,6 +989,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
       TextField(
         controller: ctrl,
         focusNode: focusNode,
+        autofocus: autofocus,
         obscureText: obscureText,
         enableSuggestions: !obscureText,
         autocorrect: !obscureText,
@@ -942,21 +998,11 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
         onChanged: onChanged,
         onSubmitted: onSubmitted,
         style: const TextStyle(color: Colors.white, fontSize: 13),
-        // Same fill, border, hint and 40 px height as settingsInput, used by
-        // the live tools and dialogs.
-        decoration: InputDecoration(
+        decoration: settingsInput(hint: hint, error: errorText).copyWith(
           constraints: minLines == 1 && maxLines == 1 && errorText == null
               ? const BoxConstraints.tightFor(height: 40)
               : null,
-          hintText: hint,
-          errorText: errorText,
           errorMaxLines: 3,
-          hintStyle: const TextStyle(color: Colors.white30, fontSize: 13),
-          filled: true,
-          fillColor: const Color(0xFF1E1E1E),
-          isDense: true,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           suffixIconConstraints: const BoxConstraints.tightFor(
             width: 36,
             height: 36,
@@ -980,18 +1026,6 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
               : onClear != null
                   ? const SizedBox(width: 36, height: 36)
                   : null,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFF2E2E2E)),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFF2E2E2E)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFF53FC18)),
-          ),
         ),
       );
 

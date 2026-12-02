@@ -133,6 +133,7 @@ void main() {
         const SettingsModel(
           appLanguageCode: 'es',
           overlayEnabled: false,
+          maxMessages: 43,
         ),
         [chatProvider.overrideWith((_) => chat.stream)]);
 
@@ -161,6 +162,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Chat en pausa'), findsNothing);
     expect(find.text('Mensaje 42').hitTestable(), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, 350));
+    await tester.pumpAndSettle();
+    final afterChurn = List.generate(43, (index) => _message(44 + index));
+    chat.add(afterChurn);
+    await tester.pumpAndSettle();
+    expect(find.text('Al menos 43 mensajes nuevos'), findsOneWidget);
+    expect(find.text('Mensaje 86'), findsNothing);
+
+    chat.add(afterChurn.skip(2).toList());
+    await tester.pumpAndSettle();
+    expect(find.text('Al menos 43 mensajes nuevos'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('chat-resume-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Mensaje 86').hitTestable(), findsOneWidget);
+    expect(find.text('Al menos 43 mensajes nuevos'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

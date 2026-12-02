@@ -87,7 +87,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get spanish => 'Español';
 
   @override
-  String get listeningForMessages => 'Escuchando mensajes...';
+  String get listeningForMessages =>
+      'Chat conectado. Esperando el primer mensaje.';
 
   @override
   String get channelsSavedStartPrompt =>
@@ -1344,7 +1345,41 @@ class AppLocalizationsEs extends AppLocalizations {
       'Todavía no hay canales configurados.';
 
   @override
-  String get configureChannels => 'Configurar canales';
+  String get configureChannels => 'Abrir Conexiones';
+
+  @override
+  String get firstRunChannelHint =>
+      'Añade un canal en Conexiones para ver su chat aquí. Puedes configurar OBS y las superposiciones después.';
+
+  @override
+  String get closeSettings => 'Cerrar ajustes';
+
+  @override
+  String get settingsSearchServerOff =>
+      'Activa el servidor de superposición para usar estos controles.';
+
+  @override
+  String get pausedChatCountUnavailable =>
+      'Puede que algunos mensajes ya no estén en el historial del chat.';
+
+  @override
+  String pausedChatAtLeast(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Al menos $count mensajes nuevos',
+      one: 'Al menos 1 mensaje nuevo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get silenceTtsFailed =>
+      'No se pudo silenciar el lector de voz. Inténtalo de nuevo.';
+
+  @override
+  String get windowStateLoadFailed =>
+      'No se pudo comprobar si la ventana está maximizada.';
 
   @override
   String platformStatusConnected(String platform) {

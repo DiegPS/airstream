@@ -220,4 +220,37 @@ void main() {
     expect(find.byKey(const Key('global-shortcuts-card')).hitTestable(),
         findsOneWidget);
   });
+
+  testWidgets(
+      'overlay search explains unavailable controls before and after opening',
+      (tester) async {
+    narrow(tester);
+    final settings = SettingsNotifier(systemLanguageCode: () => 'es');
+    await settings.ready;
+    await settings.update(settings.state.copyWith(overlayEnabled: false));
+    await tester.pumpWidget(ProviderScope(
+      overrides: [settingsProvider.overrideWith((_) => settings)],
+      child: const AirstreamApp(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Mostrar menú lateral (Ctrl+B)'));
+    await tester.pumpAndSettle();
+    final search = find.descendant(
+      of: find.byKey(const Key('settings-search')),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(search, 'Transformación 3D');
+    await tester.pumpAndSettle();
+    final result = find.byKey(const Key('settings-search-result-transform'));
+    const notice =
+        'Activa el servidor de superposición para usar estos controles.';
+    expect(find.descendant(of: result, matching: find.text(notice)),
+        findsOneWidget);
+    await tester.tap(result);
+    await tester.pumpAndSettle();
+    expect(
+        find.text('Servidor de superposición').hitTestable(), findsOneWidget);
+    expect(find.text(notice).hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -2,7 +2,11 @@ import 'package:airstream/models/chat_message.dart';
 
 /// What the chat shows while the viewer has scrolled up to read.
 class PausedChatView {
-  const PausedChatView({required this.messages, required this.newCount});
+  const PausedChatView({
+    required this.messages,
+    required this.newCount,
+    required this.countMayBeIncomplete,
+  });
 
   /// The messages that were on screen when reading started, in their latest
   /// version. Moderated messages drop out; messages the buffer trimmed while
@@ -12,6 +16,7 @@ class PausedChatView {
 
   /// Messages that arrived since reading started.
   final int newCount;
+  final bool countMayBeIncomplete;
 }
 
 /// [retained] is the whole current buffer (before any view filter) and
@@ -23,6 +28,7 @@ PausedChatView pausedChatView(
   List<ChatMessage> live, {
   List<ChatMessage>? retained,
   bool bufferFull = false,
+  String? snapshotTailKey,
 }) {
   final liveByKey = {for (final message in live) message.dedupeKey: message};
   final retainedKeys = {
@@ -46,5 +52,10 @@ PausedChatView pausedChatView(
     newCount: live
         .where((message) => !snapshotKeys.contains(message.dedupeKey))
         .length,
+    // If a full buffer has already lost the newest pre-pause message,
+    // messages from after the pause may have been trimmed as well.
+    countMayBeIncomplete: bufferFull &&
+        snapshotTailKey != null &&
+        !retainedKeys.contains(snapshotTailKey),
   );
 }
