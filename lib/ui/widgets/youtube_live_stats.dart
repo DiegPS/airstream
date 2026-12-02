@@ -12,12 +12,14 @@ class YoutubeLiveStats extends StatelessWidget {
     this.compact = false,
     this.loading = false,
     this.failed = false,
+    this.dualStream = false,
   });
 
   final YoutubeLiveMetadataSummary summary;
   final bool compact;
   final bool loading;
   final bool failed;
+  final bool dualStream;
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +182,7 @@ class YoutubeLiveStats extends StatelessWidget {
       return title.isEmpty ? '$label: $audience' : '$label: $audience\n$title';
     }).toList(growable: true);
     final total = summary.totalViewerCount;
-    if (lines.length > 1 && total != null) {
+    if ((dualStream || lines.length > 1) && total != null) {
       lines.add(_totalText(l, number.format(total)));
     }
     return lines.join('\n');
@@ -188,7 +190,9 @@ class YoutubeLiveStats extends StatelessWidget {
 
   /// A sum that misses a stream without data is not the total audience.
   String _totalText(AppLocalizations l, String count) {
-    return summary.streams.any((metadata) => metadata.viewerCount == null)
+    return (dualStream &&
+                (summary.horizontal == null || summary.vertical == null)) ||
+            summary.streams.any((metadata) => metadata.viewerCount == null)
         ? l.youtubeTotalViewersPartial(count)
         : l.youtubeTotalViewers(count);
   }

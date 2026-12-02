@@ -4318,7 +4318,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsImportProfileFull =>
-      'Your current profiles or the backup already fill all profile slots.';
+      'The backup already fills all profile slots.';
 
   @override
   String get settingsImportProfileFailed =>

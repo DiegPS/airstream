@@ -78,6 +78,7 @@ class _RulesImportDialogState extends ConsumerState<RulesImportDialog> {
   late RuleImportReview _review = widget.review;
 
   Future<void> _confirm() async {
+    if (_saving) return;
     setState(() {
       _saving = true;
       _failed = false;

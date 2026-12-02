@@ -220,6 +220,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
 
   Future<void> _startChat() async {
     await _saveTextSettings();
+    if (!mounted) return;
     if (ref.read(chatConnectionProvider)) {
       ref.read(appControllerProvider).retryChatConnections();
     } else {

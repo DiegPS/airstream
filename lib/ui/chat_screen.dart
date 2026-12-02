@@ -119,6 +119,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _sidebarButtonFocus = FocusNode(debugLabel: 'Settings menu');
   final _configureChannelsFocus = FocusNode(debugLabel: 'Configure channels');
   final _chatMessagesFocus = FocusNode(debugLabel: 'Chat messages');
+  final _chatSearchFocus = FocusNode(debugLabel: 'Chat search');
   _ChatMessageEntryState? _keyboardEntry;
   String? _keyboardMessageKey;
   FocusNode? _drawerReturnFocus;
@@ -224,6 +225,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _sidebarButtonFocus.dispose();
     _configureChannelsFocus.dispose();
     _chatMessagesFocus.dispose();
+    _chatSearchFocus.dispose();
     super.dispose();
   }
 
@@ -314,9 +316,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     setState(() => _topBarVisible = !_topBarVisible);
   }
 
+  void _openChatSearch() {
+    ref.read(chatSearchOpenProvider.notifier).state = true;
+    _chatSearchFocus.requestFocus();
+  }
+
   KeyEventResult _handleGlobalKeyEvent(KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    if (ModalRoute.of(context)?.isCurrent == false) {
+    if (GlobalShortcutsCard.hasCaptureFocus ||
+        ModalRoute.of(context)?.isCurrent == false) {
       return KeyEventResult.ignored;
     }
 
@@ -375,7 +383,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         !keyboard.isMetaPressed;
 
     if (isSearchShortcut && _scaffoldKey.currentState?.isDrawerOpen != true) {
-      ref.read(chatSearchOpenProvider.notifier).state = true;
+      _openChatSearch();
       return KeyEventResult.handled;
     }
 
@@ -490,6 +498,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 onToggleSidebar: () =>
                     _toggleSidebarVisibility(opener: _sidebarButtonFocus),
                 onSilenceTts: _silenceTts,
+                onSearch: _openChatSearch,
                 separateStatuses: separateStatuses,
               )
             : null,
@@ -699,6 +708,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final l = AppLocalizations.of(context)!;
     final chat = ref.watch(chatProvider);
     final settings = ref.watch(settingsProvider);
+    final searchOpen = ref.watch(chatSearchOpenProvider);
     final latestProviderEvent =
         ref.watch(chatProviderEventProvider).valueOrNull;
     final providerEvent = _bannerEvent = bannerProviderEvent(
@@ -707,6 +717,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       final pane = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (searchOpen) _ChatSearchField(focusNode: _chatSearchFocus),
           Expanded(child: child),
           const _ChatObsStatus(),
         ],
@@ -791,16 +802,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         final positions = <String, int>{
           for (var i = 0; i < messages.length; i++) _messageKey(messages[i]): i,
         };
-        final searchOpen = ref.watch(chatSearchOpenProvider);
-        final headers = [
-          if (searchOpen) const _ChatSearchField(),
-          if (viewFilter.isActive) _ChatFilterBar(filter: viewFilter),
-        ];
-        // Search and filter bars stay available while the chat is empty,
-        // so Ctrl+F always shows its field.
         Widget withControls(Widget content) => Column(
               children: [
-                Column(children: headers),
+                if (viewFilter.isActive) _ChatFilterBar(filter: viewFilter),
                 Expanded(child: content),
                 if (paused != null)
                   Padding(
@@ -1144,7 +1148,9 @@ class _ChatMessageEntryState extends ConsumerState<_ChatMessageEntry> {
 
 /// Searches the chat window: only messages containing the text stay.
 class _ChatSearchField extends ConsumerStatefulWidget {
-  const _ChatSearchField();
+  const _ChatSearchField({required this.focusNode});
+
+  final FocusNode focusNode;
 
   @override
   ConsumerState<_ChatSearchField> createState() => _ChatSearchFieldState();
@@ -1177,6 +1183,7 @@ class _ChatSearchFieldState extends ConsumerState<_ChatSearchField> {
         child: TextField(
           key: const Key('chat-search-field'),
           controller: _controller,
+          focusNode: widget.focusNode,
           autofocus: true,
           onChanged: (value) {
             final filter = ref.read(chatViewFilterProvider.notifier);

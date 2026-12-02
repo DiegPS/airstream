@@ -1613,7 +1613,7 @@
   "settingsImportReplace": "Replace my settings",
   "settingsImportProfileName": "Before import",
   "settingsImportSaveProfile": "Keep my current setup as the profile “{name}”",
-  "settingsImportProfileFull": "Your current profiles or the backup already fill all profile slots.",
+  "settingsImportProfileFull": "The backup already fills all profile slots.",
   "settingsImportProfileFailed": "Settings were replaced, but the profile with your previous setup could not be saved.",
   "@settingsImportSummary": {"placeholders":{"fields":{"type":"int"},"profiles":{"type":"int"},"channels":{"type":"String"},"obs":{"type":"String"}}},
   "@settingsImportSaveProfile": {"placeholders":{"name":{"type":"String"}}},

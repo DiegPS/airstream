@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:airstream/ui/widgets/rules_webhook_card.dart';
 import 'package:airstream/ui/widgets/rules_sharing.dart';
 import 'package:airstream/application/rules/rule_sharing.dart';
@@ -24,10 +26,12 @@ class MemoryRulesSettings extends SettingsNotifier {
     state = model;
   }
   bool failNextWrite = false;
+  Completer<void>? pendingWrite;
 
   @override
   Future<void> update(SettingsModel next) async {
     state = next;
+    await pendingWrite?.future;
     if (failNextWrite) {
       failNextWrite = false;
       throw StateError('Write failed');
@@ -182,7 +186,14 @@ void main() {
     expect(find.byKey(const Key('rules-import-failed')).hitTestable(),
         findsOneWidget);
     expect(settings.state.rules, isEmpty);
+    final write = settings.pendingWrite = Completer<void>();
+    final submit = t.widget<ElevatedButton>(confirm).onPressed!;
     await t.tap(confirm);
+    submit(); // A second activation can arrive before the button rebuilds.
+    await t.pump();
+    expect(t.widget<ElevatedButton>(confirm).onPressed, isNull);
+    expect(settings.state.rules, hasLength(1));
+    write.complete();
     await t.pumpAndSettle();
     expect(find.byKey(const Key('rules-import-dialog')), findsNothing);
     expect(settings.state.rules, hasLength(1));

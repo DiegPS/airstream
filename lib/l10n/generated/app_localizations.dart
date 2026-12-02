@@ -6836,7 +6836,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsImportProfileFull.
   ///
   /// In en, this message translates to:
-  /// **'Your current profiles or the backup already fill all profile slots.'**
+  /// **'The backup already fills all profile slots.'**
   String get settingsImportProfileFull;
 
   /// No description provided for @settingsImportProfileFailed.

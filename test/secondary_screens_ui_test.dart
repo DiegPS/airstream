@@ -12,7 +12,9 @@ import 'package:airstream/models/chat_message.dart';
 import 'package:airstream/models/chat_session_state.dart';
 import 'package:airstream/services/media_library.dart';
 import 'package:airstream/services/overlay_server.dart';
+import 'package:airstream/settings/settings_model.dart';
 import 'package:airstream/settings/settings_notifier.dart';
+import 'package:airstream/settings/settings_profiles.dart';
 import 'package:airstream/settings/settings_repository.dart';
 import 'package:airstream/ui/widgets/diagnostics_card.dart';
 import 'package:airstream/ui/widgets/global_shortcuts_card.dart';
@@ -188,7 +190,11 @@ void main() {
     });
     final settings = SettingsNotifier(systemLanguageCode: () => 'es');
     await settings.ready;
-    await settings.updateLatest((s) => s.copyWith(fontSize: 26));
+    await settings.updateLatest((s) => s.copyWith(fontSize: 26, profiles: {
+          for (var i = 0; i < SettingsProfiles.maxProfiles; i++)
+            'Perfil $i': {'fontSize': 24},
+        }));
+    expect(settings.state.profiles, hasLength(SettingsProfiles.maxProfiles));
     final repository = SharedPreferencesSettingsRepository();
     final original = await repository.read();
     await tester.pumpWidget(ProviderScope(
@@ -254,6 +260,7 @@ void main() {
     expect(settings.state.twitchChannel, 'incoming');
     expect(settings.state.profiles['Antes de importar']?['fontSize'], 20);
     expect(settings.state.profiles['Antes de importar (2)']?['fontSize'], 26);
+    expect(settings.state.profiles, hasLength(2));
     expect(tester.takeException(), isNull);
   });
 
@@ -274,6 +281,86 @@ void main() {
     await tester.pump();
     expect(find.descendant(of: record, matching: find.text('Sin asignar')),
         findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shortcut recording receives Ctrl+B without closing the drawer',
+      (tester) async {
+    narrow(tester);
+    final settings = SettingsNotifier(systemLanguageCode: () => 'es');
+    await settings.ready;
+    await settings.updateLatest((s) => s.copyWith(overlayEnabled: false));
+    await tester.pumpWidget(ProviderScope(
+      overrides: [settingsProvider.overrideWith((_) => settings)],
+      child: const AirstreamApp(),
+    ));
+    await tester.pumpAndSettle();
+    final l = lookupAppLocalizations(_es);
+    await tester.tap(find.byTooltip(l.showSidebarTooltip));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l.systemTab));
+    await tester.pumpAndSettle();
+    final record = find.byKey(const Key('shortcut-record-toggleTts'));
+    await tester.ensureVisible(record);
+    await tester.tap(record);
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyB);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(settings.state.shortcutToggleTts, isNotEmpty);
+    expect(record.hitTestable(), findsOneWidget);
+    expect(find.byType(Drawer), findsOneWidget);
+  });
+
+  testWidgets('Tab leaves shortcut recording without a validation error',
+      (tester) async {
+    narrow(tester);
+    await tester
+        .pumpWidget(ProviderScope(child: _host(const GlobalShortcutsCard())));
+    await tester.pumpAndSettle();
+    final l = lookupAppLocalizations(_es);
+    await tester.tap(find.byKey(const Key('shortcut-record-silenceTts')));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(find.text(l.shortcutRecording), findsNothing);
+    expect(find.text(l.globalShortcutNeedsModifier), findsNothing);
+  });
+
+  testWidgets('disposing Connections while Start saves does not start chat',
+      (tester) async {
+    narrow(tester);
+    final settings = _PendingWriteSettings();
+    await settings.ready;
+    final container = ProviderContainer(
+      overrides: [settingsProvider.overrideWith((_) => settings)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const AirstreamApp(),
+    ));
+    await tester.pumpAndSettle();
+    final l = lookupAppLocalizations(_es);
+    await tester.tap(find.byTooltip(l.showSidebarTooltip));
+    await tester.pumpAndSettle();
+    final start = find.ancestor(
+      of: find.text(l.startChat),
+      matching: find.byWidgetPredicate((widget) => widget is ElevatedButton),
+    );
+    await tester.ensureVisible(start);
+    final twitch = find.widgetWithText(TextField, 'canal');
+    await tester.ensureVisible(twitch);
+    await tester.enterText(twitch, 'nuevo');
+    // Invoke Start before the field's debounce or focus-loss save runs.
+    final write = settings.pending = Completer<void>();
+    tester.widget<ElevatedButton>(start).onPressed!();
+    expect(settings.state.twitchChannel, 'nuevo');
+    await tester.pumpWidget(const SizedBox.shrink());
+    write.complete();
+    await tester.pump();
+    expect(container.read(chatConnectionProvider), isFalse);
     expect(tester.takeException(), isNull);
   });
 
@@ -436,4 +523,19 @@ void main() {
     expect(find.text(notice).hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+class _PendingWriteSettings extends SettingsNotifier {
+  _PendingWriteSettings() : super(systemLanguageCode: () => 'es') {
+    state = const SettingsModel(
+        appLanguageCode: 'es', overlayEnabled: false, twitchChannel: 'canal');
+  }
+
+  Completer<void>? pending;
+
+  @override
+  Future<void> update(SettingsModel settings) async {
+    state = settings;
+    await pending?.future;
+  }
 }

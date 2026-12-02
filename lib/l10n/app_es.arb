@@ -1333,7 +1333,7 @@
   "settingsImportReplace": "Reemplazar mis ajustes",
   "settingsImportProfileName": "Antes de importar",
   "settingsImportSaveProfile": "Guardar mi configuración actual en el perfil «{name}»",
-  "settingsImportProfileFull": "Tus perfiles actuales o los de la copia ya ocupan todos los espacios para perfiles.",
+  "settingsImportProfileFull": "La copia ya ocupa todos los espacios para perfiles.",
   "settingsImportProfileFailed": "Se reemplazaron tus ajustes, pero no se pudo guardar el perfil con tu configuración anterior.",
   "profileOverwriteTitle": "¿Reemplazar el perfil guardado?",
   "profileApplyTitle": "¿Reemplazar tus ajustes actuales con este perfil?",

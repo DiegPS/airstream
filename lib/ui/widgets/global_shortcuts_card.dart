@@ -13,6 +13,9 @@ import 'package:material_ui/material_ui.dart';
 class GlobalShortcutsCard extends ConsumerWidget {
   const GlobalShortcutsCard({super.key});
 
+  static bool get hasCaptureFocus =>
+      FocusManager.instance.primaryFocus is _ShortcutCaptureFocusNode;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
@@ -56,8 +59,12 @@ class _ShortcutRow extends ConsumerStatefulWidget {
   ConsumerState<_ShortcutRow> createState() => _ShortcutRowState();
 }
 
+class _ShortcutCaptureFocusNode extends FocusNode {
+  _ShortcutCaptureFocusNode() : super(skipTraversal: true);
+}
+
 class _ShortcutRowState extends ConsumerState<_ShortcutRow> {
-  final _focus = FocusNode(skipTraversal: true);
+  final _focus = _ShortcutCaptureFocusNode();
   final _recordButton = FocusNode();
   bool _recording = false;
   String? _problem;
@@ -79,6 +86,14 @@ class _ShortcutRowState extends ConsumerState<_ShortcutRow> {
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (!_recording || event is! KeyDownEvent) return KeyEventResult.ignored;
+    final keyboard = HardwareKeyboard.instance;
+    if (event.logicalKey == LogicalKeyboardKey.tab &&
+        !keyboard.isControlPressed &&
+        !keyboard.isAltPressed &&
+        !keyboard.isMetaPressed) {
+      setState(() => _recording = false);
+      return KeyEventResult.ignored;
+    }
     final l = AppLocalizations.of(context)!;
     if (event.logicalKey == LogicalKeyboardKey.escape) {
       setState(() => _recording = false);
@@ -87,7 +102,7 @@ class _ShortcutRowState extends ConsumerState<_ShortcutRow> {
     }
     final shortcut = GlobalShortcut.fromKeyEvent(
       event.logicalKey,
-      HardwareKeyboard.instance.logicalKeysPressed,
+      keyboard.logicalKeysPressed,
     );
     // Modifier keys alone: keep waiting for the rest of the combination.
     if (shortcut == null) return KeyEventResult.handled;

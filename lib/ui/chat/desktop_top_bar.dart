@@ -6,6 +6,7 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
     required this.onToggleSidebar,
     required this.sidebarButtonFocus,
     required this.onSilenceTts,
+    required this.onSearch,
     required this.separateStatuses,
   });
 
@@ -17,6 +18,7 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
   final VoidCallback onToggleSidebar;
   final FocusNode sidebarButtonFocus;
   final Future<void> Function() onSilenceTts;
+  final VoidCallback onSearch;
   final bool separateStatuses;
 
   @override
@@ -136,7 +138,7 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
                   ),
                 ],
                 SizedBox(width: actionGap),
-                const _ChatFilterButton(),
+                _ChatFilterButton(onSearch: onSearch),
                 SizedBox(width: actionGap),
                 _TopBarIconButton(
                   focusNode: sidebarButtonFocus,
@@ -449,7 +451,9 @@ class _DesktopResizeFrame extends StatelessWidget {
 
 /// Filters what Airstream's chat window shows.
 class _ChatFilterButton extends ConsumerWidget {
-  const _ChatFilterButton();
+  const _ChatFilterButton({required this.onSearch});
+
+  final VoidCallback onSearch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -478,8 +482,7 @@ class _ChatFilterButton extends ConsumerWidget {
           leadingIcon: const Icon(Icons.search_rounded, size: 16),
           shortcut:
               const SingleActivator(LogicalKeyboardKey.keyF, control: true),
-          onPressed: () =>
-              ref.read(chatSearchOpenProvider.notifier).state = true,
+          onPressed: onSearch,
           child: Text(l.chatSearch),
         ),
         const Divider(height: 8),

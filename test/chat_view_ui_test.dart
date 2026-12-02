@@ -268,6 +268,33 @@ void main() {
     expect(copied, 'Ana: Mensaje 28');
   });
 
+  testWidgets('Ctrl+F focuses search during loading and after focus moves',
+      (tester) async {
+    final chat = StreamController<List<ChatMessage>>();
+    addTearDown(chat.close);
+    await _pumpChat(tester, const SettingsModel(overlayEnabled: false),
+        [chatProvider.overrideWith((_) => chat.stream)]);
+    final field = find.byKey(const Key('chat-search-field'));
+    Future<void> openSearch() async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+    }
+
+    await openSearch();
+    final focus = tester.widget<TextField>(field).focusNode!;
+    expect(focus.hasPrimaryFocus, isTrue);
+    chat.add([_message(0)]);
+    await tester.pumpAndSettle();
+    expect(focus.hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isFalse);
+    await openSearch();
+    expect(focus.hasPrimaryFocus, isTrue);
+  });
+
   testWidgets('dismissing a Spanish event keeps its queue across resize',
       (tester) async {
     final events = StreamController<ChatProviderEvent>();

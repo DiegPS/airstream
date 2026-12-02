@@ -4344,7 +4344,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsImportProfileFull =>
-      'Tus perfiles actuales o los de la copia ya ocupan todos los espacios para perfiles.';
+      'La copia ya ocupa todos los espacios para perfiles.';
 
   @override
   String get settingsImportProfileFailed =>

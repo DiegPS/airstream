@@ -61,6 +61,18 @@ class _BackupTestPaths extends PathProviderPlatform {
   Future<String> getApplicationSupportPath() async => path;
 }
 
+class _BackupTestMedia extends MediaLibrary {
+  _BackupTestMedia(io.Directory folder) : super(folder, () => {});
+
+  int stableFileOperations = 0;
+
+  @override
+  Future<T> withStableFiles<T>(Future<T> Function() work) {
+    stableFileOperations++;
+    return super.withStableFiles(work);
+  }
+}
+
 class _WidgetTestSettings extends SettingsNotifier {
   _WidgetTestSettings([
     String languageCode = 'en',
@@ -86,15 +98,14 @@ final _offlineApp = appControllerProvider.overrideWith((ref) {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets(
-      'full restore names Internet-enabled templates and missing audio before installation',
+  testWidgets('full restore reviews assets, supports cancel and applies once',
       (tester) async {
     final temp = (await tester.runAsync(
         () => io.Directory.systemTemp.createTemp('backup-review-widget-')))!;
     final support = io.Directory('${temp.path}/support');
     final incoming = TemplateLibrary(io.Directory('${temp.path}/incoming'));
     final installed = TemplateLibrary(io.Directory('${temp.path}/installed'));
-    final media = MediaLibrary(io.Directory('${temp.path}/media'), () => {});
+    final media = _BackupTestMedia(io.Directory('${temp.path}/media'));
     final path = '${temp.path}/restore.airstream-backup';
     final missingVoice = '${temp.path}/missing-reference.wav';
     await tester.runAsync(() async {
@@ -142,20 +153,20 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('backup-restore-everything')));
-    for (var i = 0; i < 100; i++) {
-      await tester.pump(const Duration(milliseconds: 25));
-      if (find
-          .byKey(const Key('backup-restore-confirm'))
-          .evaluate()
-          .isNotEmpty) {
-        break;
+    final confirm = find.byKey(const Key('backup-restore-confirm'));
+    Future<void> reviewBackup() async {
+      await tester.tap(find.byKey(const Key('backup-restore-everything')));
+      for (var i = 0; i < 100; i++) {
+        await tester.pump(const Duration(milliseconds: 25));
+        if (confirm.evaluate().isNotEmpty) break;
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
       }
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(confirm, findsOneWidget);
     }
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const Key('backup-restore-confirm')), findsOneWidget);
+
+    await reviewBackup();
     expect(find.text('Online Clock (Internet access)'), findsOneWidget);
     expect(find.textContaining('Offline Clock'), findsNothing);
     expect(find.textContaining('code that runs in OBS'), findsOneWidget);
@@ -166,6 +177,16 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await _flushTemplateIO(tester);
     expect(await tester.runAsync(installed.exists), isFalse);
+
+    await reviewBackup();
+    final before = media.stableFileOperations;
+    final restore = tester.widget<OutlinedButton>(confirm).onPressed!;
+    await tester.tap(confirm);
+    restore(); // Activate again before the disabled state has rendered.
+    expect(media.stableFileOperations, before + 1);
+    await _flushTemplateIO(tester);
+    expect(confirm, findsNothing);
+    expect(await tester.runAsync(installed.exists), isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -1175,6 +1196,27 @@ void main() {
       expect(find.text(invalidFont), findsNothing);
       expect(settings.state.chatFontFamily, 'Inter');
       expect(settings.state.chatFontInstalledOnly, isTrue);
+      final l = AppLocalizations.of(tester.element(custom))!;
+      expect(find.text(l.nameColorHexFormat), findsNothing);
+      tester.view.physicalSize = const Size(360, 600);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(mode);
+      await tester.tap(mode);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.nameColorSingle).last);
+      await tester.pumpAndSettle();
+      final swatch = find.text(settings.state.nameColorSingle);
+      await tester.ensureVisible(swatch);
+      await tester.tap(swatch);
+      await tester.pumpAndSettle();
+      final dialog = find.byType(AlertDialog);
+      expect(
+          find.descendant(
+              of: dialog, matching: find.text(l.nameColorHexFormat)),
+          findsOneWidget);
+      expect(find.text(l.nameColorUse).hitTestable(), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());

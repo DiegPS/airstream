@@ -85,6 +85,29 @@ void main() {
     expect(find.text('1.8K'), findsOneWidget);
   });
 
+  testWidgets('a dual stream with only one metadata record is partial',
+      (tester) async {
+    const partial = YoutubeLiveMetadataSummary(
+      horizontal: YoutubeLiveMetadata(
+        liveId: 'horizontal',
+        streamOrientation: YoutubeStreamOrientation.horizontal,
+        viewerCount: 42,
+      ),
+    );
+    await tester.pumpWidget(_app(
+      locale: const Locale('es'),
+      child: const Column(children: [
+        YoutubeLiveStats(summary: partial, dualStream: true),
+        YoutubeLiveStats(summary: partial, dualStream: true, compact: true),
+      ]),
+    ));
+    expect(find.text('42 con datos disponibles'), findsOneWidget);
+    expect(
+        find.byTooltip('Horizontal: 42 espectadores\n42 con datos disponibles'),
+        findsNWidgets(2));
+    expect(find.textContaining('en total'), findsNothing);
+  });
+
   testWidgets('distinguishes missing, loading, failed and zero counts',
       (tester) async {
     for (final (loading, failed, count, label) in [

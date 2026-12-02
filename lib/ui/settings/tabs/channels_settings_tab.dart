@@ -354,6 +354,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                     youtubeMetadata.valueOrNull?.hasData == true)) ...[
               const SizedBox(height: 12),
               YoutubeLiveStats(
+                dualStream: dualYoutube,
                 summary: youtubeMetadata.valueOrNull ??
                     const YoutubeLiveMetadataSummary(),
                 loading: youtubeMetadata.isLoading,

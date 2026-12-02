@@ -115,6 +115,7 @@ class _ConnectionDots extends ConsumerWidget {
                       summary: metadata.valueOrNull ??
                           const YoutubeLiveMetadataSummary(),
                       compact: true,
+                      dualStream: settings.youtubeDualStreamEnabled,
                       loading: metadata.isLoading,
                       failed: metadata.hasError,
                     ),

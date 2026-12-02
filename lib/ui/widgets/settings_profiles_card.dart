@@ -364,6 +364,7 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
                 onPressed: applying
                     ? null
                     : () async {
+                        if (applying) return;
                         refresh(() => applying = true);
                         try {
                           await restore();
@@ -430,8 +431,7 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
             : document;
         final current = ref.read(settingsProvider);
         String? profileName;
-        if (current.profiles.length < SettingsProfiles.maxProfiles &&
-            incoming.profiles.length < SettingsProfiles.maxProfiles) {
+        if (incoming.profiles.length < SettingsProfiles.maxProfiles) {
           final name = l.settingsImportProfileName;
           profileName = name;
           for (var index = 2;

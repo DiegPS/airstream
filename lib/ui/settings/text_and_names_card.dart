@@ -164,11 +164,7 @@ class _TextAndNamesCardState extends State<_TextAndNamesCard> {
             decoration: settingsInput(
               hint: l.chatFontOther,
               error: _invalidFont ? l.chatFontInvalid : null,
-            ).copyWith(
-              helperText: l.nameColorHexFormat,
-              helperMaxLines: 3,
-              errorMaxLines: 3,
-            ),
+            ).copyWith(errorMaxLines: 3),
             style: const TextStyle(color: Colors.white, fontSize: 13),
           ),
         ],
@@ -310,7 +306,11 @@ class _NameColorDialogState extends State<_NameColorDialog> {
               decoration: settingsInput(
                 hint: '#RRGGBB',
                 error: color.isEmpty ? l.nameColorHexInvalid : null,
-              ).copyWith(errorMaxLines: 3),
+              ).copyWith(
+                helperText: l.nameColorHexFormat,
+                helperMaxLines: 3,
+                errorMaxLines: 3,
+              ),
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) {
                 if (color.isNotEmpty) Navigator.pop(context, color);
