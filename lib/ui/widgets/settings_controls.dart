@@ -316,19 +316,58 @@ Future<void> copyLiveText(BuildContext context, String text,
   }
 }
 
+class ObsBrowserSourceHelp extends StatelessWidget {
+  const ObsBrowserSourceHelp({super.key, required this.hasConnected});
+
+  final bool hasConnected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return Material(
+      type: MaterialType.transparency,
+      child: ExpansionTile(
+        key: ValueKey(hasConnected),
+        initiallyExpanded: !hasConnected,
+        tilePadding: EdgeInsets.zero,
+        title: Text(l.obsBrowserHelp, style: settingsItemTitleStyle),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        childrenPadding: const EdgeInsets.only(bottom: 8),
+        children: [
+          for (final (index, step) in [
+            l.obsBrowserAddStep,
+            l.obsBrowserPasteStep,
+            l.obsBrowserSizeStep,
+          ].indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text('${index + 1}. $step', style: settingsBodyStyle),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class PageUrlRow extends StatelessWidget {
   const PageUrlRow(
       {super.key,
       required this.url,
       this.title,
       this.description,
-      this.onCopy});
+      this.onCopy,
+      this.browserSize,
+      this.testControls});
   final String url;
   final String? title, description;
   final VoidCallback? onCopy;
+  final (int, int)? browserSize;
+  final Widget? testControls;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final copy =
+        onCopy ?? () => copyLiveText(context, url, success: l.liveCopied);
     return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(10),
@@ -337,30 +376,44 @@ class PageUrlRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: const Color(0xFF2C2C2C))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(
-                // Untitled rows (live tools) say what the link is for, not
-                // the name of the OBS tab.
-                child: Text(title ?? l.pageUrlForObs,
-                    style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700))),
-            IconButton(
-                tooltip: l.copyUrl,
-                icon: const Icon(Icons.copy_rounded, size: 16),
-                color: Colors.white70,
-                onPressed: onCopy ??
-                    () =>
-                        copyLiveText(context, url, success: l.templatesCopied))
-          ]),
+          if (browserSize case (final width, final height)) ...[
+            Text(title ?? l.pageUrlForObs, style: settingsItemTitleStyle),
+            if (description != null)
+              Text(description!, style: settingsBodyStyle),
+            const SizedBox(height: 4),
+            Text(l.obsBrowserSize(width, height), style: settingsHintStyle),
+          ] else
+            Row(children: [
+              Expanded(
+                  // Untitled rows (live tools) say what the link is for, not
+                  // the name of the OBS tab.
+                  child: Text(title ?? l.pageUrlForObs,
+                      style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700))),
+              IconButton(
+                  tooltip: l.copyUrl,
+                  icon: const Icon(Icons.copy_rounded, size: 16),
+                  color: Colors.white70,
+                  onPressed: copy)
+            ]),
           SelectableText(url,
               style: const TextStyle(
                   color: Color(0xFFACCBFF),
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'monospace')),
-          if (description != null) ...[
+          if (browserSize != null) ...[
+            const SizedBox(height: 6),
+            OutlinedButton.icon(
+              onPressed: copy,
+              style: secondarySettingsStyle(),
+              icon: const Icon(Icons.copy_rounded, size: 16),
+              label: Text(l.copyUrl),
+            ),
+            if (testControls case final controls?) controls,
+          ] else if (description != null) ...[
             const SizedBox(height: 4),
             Text(description!,
                 style: const TextStyle(

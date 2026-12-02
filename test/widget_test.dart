@@ -2575,6 +2575,8 @@ void main() {
     await tester.pumpWidget(ProviderScope(overrides: [
       settingsProvider.overrideWith((ref) => settings),
       overlayUrlProvider.overrideWith((ref) => null),
+      overlayServerStateProvider.overrideWith((ref) => Stream.value(
+          const OverlayServerState(phase: OverlayServerPhase.ready))),
     ], child: const AirstreamApp()));
     await tester.pump();
     await tester.tap(find.byTooltip('OBS and overlay'));
@@ -2670,8 +2672,9 @@ void main() {
           expect(url, findsOneWidget,
               reason:
                   'OBS URLs: ${tester.widgetList<PageUrlRow>(find.byType(PageUrlRow)).map((row) => row.url).toList()}');
-          final featuredCopy =
-              find.descendant(of: url, matching: find.byType(IconButton));
+          final featuredCopy = find.descendant(
+              of: url,
+              matching: find.widgetWithText(OutlinedButton, l.copyUrl));
           String? copyValue;
           tester.binding.defaultBinaryMessenger
               .setMockMethodCallHandler(SystemChannels.platform, (call) async {

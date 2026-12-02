@@ -18,6 +18,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
   }
 
   int _selectedTab = 0;
+  bool _hasConnectedOverlay = false;
   final _visitedTabs = <int>{0};
   final _tabPages = <int, Widget>{};
   final _tabContents = <int, Widget>{};
@@ -712,6 +713,10 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
             );
           }),
         );
+        final server = ref.watch(overlayServerStateProvider);
+        final overlayClientCount =
+            ref.watch(overlayClientCountProvider).valueOrNull ?? 0;
+        _hasConnectedOverlay = _hasConnectedOverlay || overlayClientCount > 0;
         return _buildObsTab(
           ref,
           context,
@@ -722,10 +727,14 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           connected: connected,
           connecting: connecting,
           hasError: hasError,
-          overlayState: ref.watch(overlayServerStateProvider).valueOrNull ??
-              const OverlayServerState(),
-          overlayClientCount:
-              ref.watch(overlayClientCountProvider).valueOrNull ?? 0,
+          overlayState: server.valueOrNull ??
+              OverlayServerState(
+                phase: server.isLoading
+                    ? OverlayServerPhase.starting
+                    : OverlayServerPhase.error,
+              ),
+          overlayClientCount: overlayClientCount,
+          hasConnectedOverlay: _hasConnectedOverlay,
           overlayCopyUrl: overlayCopyUrl,
           alertsCopyUrl: '$overlayCopyUrl/alerts',
         );

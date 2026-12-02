@@ -614,79 +614,76 @@ Widget _overlayUrlCard({
   required String overlayUrl,
   required String description,
   required VoidCallback onCopy,
+}) =>
+    PageUrlRow(
+        url: overlayUrl,
+        title: title,
+        description: description,
+        onCopy: onCopy);
+
+Widget _obsBrowserUrl(
+  BuildContext context, {
+  required String title,
+  required String overlayUrl,
+  required String description,
+  required (int, int) browserSize,
+  required String copied,
+  Widget? testControls,
 }) {
   return PageUrlRow(
-      url: overlayUrl, title: title, description: description, onCopy: onCopy);
+    url: overlayUrl,
+    title: title,
+    description: description,
+    browserSize: browserSize,
+    onCopy: () => copyLiveText(context, overlayUrl, success: copied),
+    testControls: testControls,
+  );
 }
 
 Widget _alertTestButtons({
   required AppLocalizations l,
   required void Function(String kind) onTest,
 }) {
-  return Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      color: const Color(0xFF1E1E1E),
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: const Color(0xFF2C2C2C)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l.testAlerts,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-          ),
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const SizedBox(height: 4),
+      OutlinedButton(
+        style: secondarySettingsStyle(),
+        onPressed: () => onTest('superchat'),
+        child: Text(l.obsTestAlert),
+      ),
+      Material(
+        type: MaterialType.transparency,
+        child: ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: Text(l.obsOtherAlertTests, style: settingsHintStyle),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final (kind, label) in [
+                  ('superchat-empty', l.noMessage),
+                  ('membership', l.member),
+                  ('bits', l.testAlertBits),
+                  ('subscription', l.testAlertSubscription),
+                  ('gift', l.testAlertGift),
+                  ('raid', l.testAlertRaid),
+                  ('kicks', l.testAlertKicks),
+                ])
+                  OutlinedButton(
+                    style: secondarySettingsStyle(),
+                    onPressed: () => onTest(kind),
+                    child: Text(label),
+                  ),
+              ],
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        LayoutBuilder(builder: (context, constraints) {
-          final columns = constraints.maxWidth >= 520
-              ? 4
-              : constraints.maxWidth >= 220
-                  ? 2
-                  : 1;
-          final width = (constraints.maxWidth - 8 * (columns - 1)) / columns;
-          return Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final button in <Widget>[
-              _alertTestButton(
-                l.superChat,
-                () => onTest('superchat'),
-              ),
-              _alertTestButton(
-                l.noMessage,
-                () => onTest('superchat-empty'),
-              ),
-              _alertTestButton(
-                l.member,
-                () => onTest('membership'),
-              ),
-              _alertTestButton(l.testAlertBits, () => onTest('bits')),
-              _alertTestButton(
-                  l.testAlertSubscription, () => onTest('subscription')),
-              _alertTestButton(l.testAlertGift, () => onTest('gift')),
-              _alertTestButton(l.testAlertRaid, () => onTest('raid')),
-              _alertTestButton(l.testAlertKicks, () => onTest('kicks')),
-            ])
-              SizedBox(width: width, child: button),
-          ]);
-        }),
-      ],
-    ),
-  );
-}
-
-Widget _alertTestButton(String label, VoidCallback onPressed) {
-  return OutlinedButton(
-    onPressed: onPressed,
-    style: secondarySettingsStyle(),
-    child: Text(
-      label,
-      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-    ),
+      ),
+    ],
   );
 }
 
@@ -703,13 +700,31 @@ Widget _obsHudGroupLabel(String label) {
 }
 
 extension _ChatPreviewControls on _SettingsSidebarState {
-  Widget _previewSwitch(WidgetRef ref, AppLocalizations l) {
+  Widget _previewSwitch(WidgetRef ref, AppLocalizations l,
+      {bool forObs = false}) {
     final enabled = ref.watch(chatPreviewProvider);
-    return _switchTileWithSubtitle(
-      l.chatPreviewSwitch,
-      l.chatPreviewDescription,
-      enabled,
-      (value) => ref.read(chatPreviewProvider.notifier).state = value,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _switchTileWithSubtitle(
+          forObs ? l.obsTestMessages : l.chatPreviewSwitch,
+          l.chatPreviewDescription,
+          enabled,
+          (value) => ref.read(chatPreviewProvider.notifier).state = value,
+        ),
+        if (forObs && enabled)
+          Consumer(builder: (context, ref, _) {
+            final chatConnected = ref.watch(overlayViewCountsProvider
+                .select((counts) => (counts.valueOrNull?['chat'] ?? 0) > 0));
+            return Semantics(
+              liveRegion: true,
+              child: Text(
+                chatConnected ? l.obsTestChatConnected : l.obsTestChatMissing,
+                style: settingsHintStyle,
+              ),
+            );
+          }),
+      ],
     );
   }
 

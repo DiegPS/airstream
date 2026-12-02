@@ -30,6 +30,7 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
   StreamSubscription<TemplateChange>? _subscription;
   List<TemplateInfo> _items = [];
   bool _busy = false;
+  bool _hasConnectedOverlay = false;
   bool _loadingList = true, _listFailed = false;
   String? _workingOn;
   String? _notice;
@@ -328,6 +329,13 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
     final errors = ref.watch(templateErrorsProvider).valueOrNull ?? {};
     final enabled = _library != null && !library.hasError && !_busy;
     final overlayUrl = ref.watch(overlayUrlProvider);
+    final templateConnected = counts.values.any((count) => count > 0);
+    if (_items.isNotEmpty && !_hasConnectedOverlay) {
+      _hasConnectedOverlay = templateConnected ||
+          ref.watch(overlayClientCountProvider.select(
+            (value) => (value.valueOrNull ?? 0) > 0,
+          ));
+    }
     return UiCard(
         title: l.templatesTitle,
         icon: Icons.dashboard_customize_outlined,
@@ -378,27 +386,44 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                         })
                     : null,
                 child: Text(l.templatesOpenFolder)),
-            if (counts.values.any((count) => count > 0))
-              TextButton(
-                  key: const Key('templates-test'),
-                  onPressed: enabled
-                      ? () {
-                          final sent = ref
-                                  .read(appControllerProvider)
-                                  .templateServer
-                                  ?.broadcastTemplateTest() ??
-                              false;
-                          setState(() => _notice = sent
-                              ? l.templatesTestSent
-                              : l.templatesTestEmpty);
-                        }
-                      : null,
-                  child: Text(l.templatesTest))
           ]),
           if (!library.hasError && (library.isLoading || _loadingList))
             Text(l.loading, style: settingsHintStyle),
           if (library.hasError || _listFailed)
             settingsStatus(l.templatesFailed, const Color(0xFFFF6B6B)),
+          if (_items.isEmpty &&
+              !_loadingList &&
+              !_listFailed &&
+              !library.hasError)
+            Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(l.templatesEmptyGuide, style: settingsBodyStyle)),
+          _gallery(l, overlayUrl, enabled),
+          if (_items.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            if (overlayUrl == null)
+              Text(l.obsTemplateServerOff, style: settingsHintStyle),
+            ObsBrowserSourceHelp(hasConnected: _hasConnectedOverlay),
+            if (overlayUrl != null && !templateConnected)
+              Text(l.templatesTestEmpty, style: settingsHintStyle),
+          ],
+          if (templateConnected)
+            OutlinedButton(
+              key: const Key('templates-test'),
+              style: secondarySettingsStyle(),
+              onPressed: enabled
+                  ? () {
+                      final sent = ref
+                              .read(appControllerProvider)
+                              .templateServer
+                              ?.broadcastTemplateTest() ??
+                          false;
+                      setState(() => _notice =
+                          sent ? l.templatesTestSent : l.templatesTestEmpty);
+                    }
+                  : null,
+              child: Text(l.templatesTest),
+            ),
           if (_notice != null)
             Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -408,14 +433,6 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                         ? const Color(0xFF53FC18)
                         : const Color(0xFFFFB15C),
                     key: const Key('templates-notice'))),
-          if (_items.isEmpty &&
-              !_loadingList &&
-              !_listFailed &&
-              !library.hasError)
-            Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(l.templatesEmptyGuide, style: settingsBodyStyle)),
-          _gallery(l, overlayUrl, enabled),
           for (final info in _items)
             Padding(
                 key: Key('template-${info.id}'),
@@ -443,7 +460,6 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                                     : null),
                             itemBuilder: (_) => [
                                   for (final e in {
-                                    'preview': l.templatesPreview,
                                     'edit': l.templatesEdit,
                                     'folder': l.templatesOpenFolder,
                                     'export': l.templateExport,
@@ -454,26 +470,16 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                                         key:
                                             Key('template-${e.key}-${info.id}'),
                                         value: e.key,
-                                        enabled: e.key != 'preview' ||
-                                            overlayUrl != null,
-                                        child: Tooltip(
-                                            message: e.key == 'preview' &&
-                                                    overlayUrl == null
-                                                ? l.templatePreviewServerOff
-                                                : '',
-                                            child: Text(e.value,
-                                                style: e.key == 'delete'
-                                                    ? const TextStyle(
-                                                        color:
-                                                            Color(0xFFFF6B6B))
-                                                    : null)))
+                                        child: Text(e.value,
+                                            style: e.key == 'delete'
+                                                ? const TextStyle(
+                                                    color: Color(0xFFFF6B6B))
+                                                : null))
                                 ])
                       ]),
                       if (_workingOn == 'export-${info.id}')
                         Text(l.templateExporting, style: settingsHintStyle),
-                      Text(
-                          '${info.id} · ${info.manifest.width}×${info.manifest.height}',
-                          style: settingsHintStyle),
+                      Text(info.id, style: settingsHintStyle),
                       if (_galleryUpdate(info, l, enabled) case final update?)
                         update,
                       // A property of the template, not a button.
@@ -493,8 +499,6 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                               _ => l.templatesOversizedIndex
                             },
                             style: const TextStyle(color: Color(0xFFFFB15C))),
-                      Text(l.templatesOpenCount(counts[info.id] ?? 0),
-                          style: settingsHintStyle),
                       if (info.manifest.fields.isNotEmpty)
                         TemplateFields(
                             key: ValueKey('fields-${info.id}'),
@@ -519,15 +523,43 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                                   ?.clearTemplateError(info.id),
                               icon: const Icon(Icons.close, size: 16))
                         ]),
-                      TextButton.icon(
-                          key: Key('template-copy-${info.id}'),
-                          onPressed: enabled
-                              ? () => _action(() => copyLiveText(
-                                  context, _url(info.id),
-                                  success: l.templatesCopied))
-                              : null,
-                          icon: const Icon(Icons.copy, size: 16),
-                          label: Text(l.templatesCopy)),
+                      const SizedBox(height: 8),
+                      Text(l.obsTemplatePurpose, style: settingsBodyStyle),
+                      Text(
+                          l.obsBrowserSize(
+                              info.manifest.width, info.manifest.height),
+                          style: settingsHintStyle),
+                      if (overlayUrl != null)
+                        Text(l.templatesOpenCount(counts[info.id] ?? 0),
+                            style: settingsHintStyle),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          OutlinedButton.icon(
+                            key: Key('template-copy-${info.id}'),
+                            style: secondarySettingsStyle(),
+                            onPressed: enabled
+                                ? () => copyLiveText(context, _url(info.id),
+                                    success: l.templatesCopied)
+                                : null,
+                            icon: const Icon(Icons.copy, size: 16),
+                            label: Text(l.templatesCopy),
+                          ),
+                          Tooltip(
+                            message: overlayUrl == null
+                                ? l.templatePreviewServerOff
+                                : '',
+                            child: TextButton(
+                              key: Key('template-preview-${info.id}'),
+                              onPressed: enabled && overlayUrl != null
+                                  ? () => _action(() => _menu('preview', info))
+                                  : null,
+                              child: Text(l.templatesPreview),
+                            ),
+                          ),
+                        ],
+                      ),
                     ])),
         ]);
   }

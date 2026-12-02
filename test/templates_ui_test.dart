@@ -107,14 +107,20 @@ void main() {
       (tester) async {
     final templates = _Templates();
     await mount(tester, const TemplatesCard(), templates: templates);
+    final l = lookupAppLocalizations(const Locale('es'));
+    expect(find.text(l.obsTemplatePurpose), findsOneWidget);
+    expect(
+        find.text(
+            l.obsBrowserSize(_info.manifest.width, _info.manifest.height)),
+        findsOneWidget);
+    expect(find.text(l.obsTemplateServerOff), findsOneWidget);
+    final preview = find.byKey(const Key('template-preview-test'));
+    expect(tester.widget<TextButton>(preview).onPressed, isNull);
+    expect(find.byTooltip(l.templatePreviewServerOff), findsOneWidget);
     final menu = find.byKey(const Key('template-menu-test'));
     await tester.ensureVisible(menu);
     await tester.tap(menu);
     await tester.pumpAndSettle();
-    final l = lookupAppLocalizations(const Locale('es'));
-    final preview = find.byKey(const Key('template-preview-test'));
-    expect(tester.widget<PopupMenuItem<String>>(preview).enabled, isFalse);
-    expect(find.byTooltip(l.templatePreviewServerOff), findsOneWidget);
     await tester.tap(find.byKey(const Key('template-edit-test')));
     await tester.pumpAndSettle();
     expect(

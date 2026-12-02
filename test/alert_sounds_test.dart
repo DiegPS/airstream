@@ -107,7 +107,10 @@ void main() {
     await tester.tap(button);
     await tester.pump();
     expect(controller.testKinds, ['raid']);
-    expect(find.text('Test alert sent'), findsOneWidget);
+    expect(
+        find.text(
+            'Test alert sent to the alerts page. Check the source in OBS.'),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

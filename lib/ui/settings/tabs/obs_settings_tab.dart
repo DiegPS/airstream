@@ -13,9 +13,27 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
     required bool hasError,
     required OverlayServerState overlayState,
     required int overlayClientCount,
+    required bool hasConnectedOverlay,
     required String overlayCopyUrl,
     required String alertsCopyUrl,
   }) {
+    final ready = overlayState.phase == OverlayServerPhase.ready;
+    final port = overlayState.port ?? s.overlayPort;
+    void testAlert(String kind) {
+      // Always hand the test to the controller (it may also preview the
+      // sound locally); the phase only explains why nothing was sent.
+      final sent = appController.testOverlayAlert(kind);
+      final message = sent
+          ? l.testAlertSent
+          : switch (overlayState.phase) {
+              OverlayServerPhase.disabled => l.obsOverlayStopped,
+              OverlayServerPhase.starting => l.overlayStarting,
+              OverlayServerPhase.error => l.overlayStartFailed(port),
+              OverlayServerPhase.ready => l.openAlertsOverlayFirst,
+            };
+      showLiveMessage(context, message);
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -245,9 +263,10 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 onSubmitted: (_) => _saveTextSettings(),
               ),
               const SizedBox(height: 10),
-              _previewSwitch(ref, l),
-              if (overlayState.phase == OverlayServerPhase.starting ||
-                  overlayState.phase == OverlayServerPhase.disabled)
+              if (!ready) _previewSwitch(ref, l),
+              if (overlayState.phase == OverlayServerPhase.disabled)
+                settingsStatus(l.obsOverlayStopped, const Color(0xFFFFB15C)),
+              if (overlayState.phase == OverlayServerPhase.starting)
                 _statusMessage(
                   l.overlayStarting,
                   color: const Color(0xFFFFB15C),
@@ -255,9 +274,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 ),
               if (overlayState.phase == OverlayServerPhase.error)
                 _statusMessage(
-                  l.overlayStartFailed(
-                    overlayState.port ?? s.overlayPort,
-                  ),
+                  l.overlayStartFailed(port),
                   color: const Color(0xFFFF6B6B),
                   icon: Icons.error_outline_rounded,
                 ),
@@ -266,110 +283,119 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 _statusMessage(
                   l.overlayPortFallback(
                     overlayState.requestedPort!,
-                    overlayState.port ?? s.overlayPort,
+                    port,
                   ),
                   color: const Color(0xFFFFB15C),
                   icon: Icons.info_outline_rounded,
                 ),
                 const SizedBox(height: 8),
               ],
-              if (overlayState.phase == OverlayServerPhase.ready) ...[
-                settingsStatus(l.settingsOverlayReady, const Color(0xFF53FC18)),
-                const SizedBox(height: 8),
-                _overlayUrlCard(
-                  l: l,
+              if (ready) ...[
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 6,
+                  children: [
+                    settingsStatus(
+                        l.settingsOverlayReady, const Color(0xFF53FC18)),
+                    Semantics(
+                      liveRegion: true,
+                      child: settingsStatus(
+                        overlayClientCount == 1
+                            ? l.oneOverlayClientConnected
+                            : l.overlayClientsConnected(overlayClientCount),
+                        overlayClientCount > 0
+                            ? const Color(0xFF53FC18)
+                            : const Color(0xFFFFB15C),
+                      ),
+                    ),
+                  ],
+                ),
+                if (overlayClientCount == 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child:
+                        Text(l.obsBrowserNoClients, style: settingsHintStyle),
+                  ),
+                ObsBrowserSourceHelp(hasConnected: hasConnectedOverlay),
+                _obsBrowserUrl(
+                  context,
                   title: l.chatObsUrl,
                   overlayUrl: overlayCopyUrl,
                   description: l.chatObsUrlDescription,
-                  onCopy: () => copyLiveText(context, overlayCopyUrl,
-                      success: l.chatOverlayUrlCopied),
+                  browserSize: (400, 600),
+                  copied: l.chatOverlayUrlCopied,
+                  testControls: _previewSwitch(ref, l, forObs: true),
                 ),
                 const SizedBox(height: 8),
-                _overlayUrlCard(
-                  l: l,
+                _obsBrowserUrl(
+                  context,
                   title: l.alertsObsUrl,
                   overlayUrl: alertsCopyUrl,
                   description: l.alertsObsUrlDescription,
-                  onCopy: () => copyLiveText(context, alertsCopyUrl,
-                      success: l.alertsOverlayUrlCopied),
+                  browserSize: (1920, 1080),
+                  copied: l.alertsOverlayUrlCopied,
+                  testControls: _alertTestButtons(l: l, onTest: testAlert),
                 ),
-                const SizedBox(height: 8),
-                _overlayUrlCard(
-                  l: l,
-                  title: l.featuredTitle,
-                  overlayUrl: '$overlayCopyUrl/featured',
-                  description: l.featuredDescription,
-                  onCopy: () => copyLiveText(
-                      context, '$overlayCopyUrl/featured',
-                      success: l.featuredUrlCopied),
-                ),
-                _overlayUrlCard(
-                  l: l,
-                  title: l.giveawayTitle,
-                  overlayUrl: '$overlayCopyUrl/giveaway',
-                  description: l.giveawayDescription,
-                  onCopy: () => copyLiveText(
-                      context, '$overlayCopyUrl/giveaway',
-                      success: l.giveawayUrlCopied),
-                ),
-                _overlayUrlCard(
-                  l: l,
-                  title: l.goalsTitle,
-                  overlayUrl: '$overlayCopyUrl/goals',
-                  description: l.goalsDescription,
-                  onCopy: () => copyLiveText(context, '$overlayCopyUrl/goals',
-                      success: l.goalsUrlCopied),
-                ),
-                _overlayUrlCard(
-                  l: l,
-                  title: l.subathonTitle,
-                  overlayUrl: '$overlayCopyUrl/timer',
-                  description: l.subathonDescription,
-                  onCopy: () => copyLiveText(context, '$overlayCopyUrl/timer',
-                      success: l.subathonUrlCopied),
-                ),
-                _overlayUrlCard(
-                  l: l,
-                  title: l.clockTitle,
-                  overlayUrl: '$overlayCopyUrl/clock',
-                  description: l.clockDescription,
-                  onCopy: () => copyLiveText(context, '$overlayCopyUrl/clock',
-                      success: l.liveCopied),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  overlayClientCount == 1
-                      ? l.oneOverlayClientConnected
-                      : l.overlayClientsConnected(overlayClientCount),
-                  style: const TextStyle(color: Colors.white38, fontSize: 11),
-                ),
-              ],
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    final reloaded = appController.reloadOverlay();
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          reloaded
-                              ? l.overlayReloadSent
-                              : l.noOverlayClientConnected,
-                        ),
-                        duration: const Duration(milliseconds: 1400),
-                      ),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFFFC877),
-                    side: const BorderSide(color: Color(0xFF6A4C1D)),
+                for (final (path, title, description, size, copied) in [
+                  (
+                    'featured',
+                    l.featuredTitle,
+                    l.featuredDescription,
+                    (800, 300),
+                    l.featuredUrlCopied
                   ),
+                  (
+                    'giveaway',
+                    l.giveawayTitle,
+                    l.giveawayDescription,
+                    (600, 400),
+                    l.giveawayUrlCopied
+                  ),
+                  (
+                    'goals',
+                    l.goalsTitle,
+                    l.goalsDescription,
+                    (600, 400),
+                    l.goalsUrlCopied
+                  ),
+                  (
+                    'timer',
+                    l.subathonTitle,
+                    l.subathonDescription,
+                    (600, 300),
+                    l.subathonUrlCopied
+                  ),
+                  (
+                    'clock',
+                    l.clockTitle,
+                    l.clockDescription,
+                    (600, 300),
+                    l.liveCopied
+                  ),
+                ]) ...[
+                  const SizedBox(height: 8),
+                  _obsBrowserUrl(
+                    context,
+                    title: title,
+                    overlayUrl: '$overlayCopyUrl/$path',
+                    description: description,
+                    browserSize: size,
+                    copied: copied,
+                  ),
+                ],
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => showLiveMessage(
+                    context,
+                    appController.reloadOverlay()
+                        ? l.overlayReloadSent
+                        : l.obsBrowserNoClients,
+                  ),
+                  style: secondarySettingsStyle(),
                   icon: const Icon(Icons.refresh_rounded, size: 16),
                   label: Text(l.reloadOverlay),
                 ),
-              ),
+              ],
               const SizedBox(height: 12),
               _searchSection('alerts', _section(l.alerts)),
               Text(
@@ -490,30 +516,8 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   label: label,
                   settings: s,
                   onChanged: (next) => _saveSetting(next),
-                  onTest: () {
-                    final sent = appController.testOverlayAlert(id);
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(
-                          sent ? l.testAlertSent : l.openAlertsOverlayFirst),
-                      duration: const Duration(milliseconds: 1400),
-                    ));
-                  },
+                  onTest: () => testAlert(id),
                 ),
-              const SizedBox(height: 8),
-              _alertTestButtons(
-                l: l,
-                onTest: (kind) {
-                  final sent = appController.testOverlayAlert(kind);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        sent ? l.testAlertSent : l.openAlertsOverlayFirst,
-                      ),
-                      duration: const Duration(milliseconds: 1400),
-                    ),
-                  );
-                },
-              ),
               const SizedBox(height: 12),
               _searchSection('featured', _section(l.featuredTitle)),
               _dropdownRow(
@@ -882,10 +886,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                 ),
               ],
             ] else ...[
-              Text(
-                l.overlayDisabledHelp,
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
-              ),
+              Text(l.overlayDisabledHelp, style: settingsHintStyle),
             ],
           ],
         ),

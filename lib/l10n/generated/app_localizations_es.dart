@@ -436,8 +436,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatObsUrl => 'URL de chat para OBS';
 
   @override
-  String get chatObsUrlDescription =>
-      'Usa este enlace como fuente de navegador para el chat en OBS.';
+  String get chatObsUrlDescription => 'Muestra el chat en tu transmisión.';
 
   @override
   String get chatOverlayUrlCopied => 'URL de la superposición del chat copiada';
@@ -447,7 +446,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alertsObsUrlDescription =>
-      'Usa esta URL como fuente de navegador independiente para las alertas y los mensajes que muestras en vivo.';
+      'Muestra alertas y mensajes destacados en tu transmisión.';
+
+  @override
+  String get obsBrowserHelp => 'Cómo añadirlo a OBS';
+
+  @override
+  String get obsBrowserAddStep => 'En OBS, elige Fuentes > + > Navegador.';
+
+  @override
+  String get obsBrowserPasteStep => 'Copia la URL y pégala en el campo URL.';
+
+  @override
+  String get obsBrowserSizeStep =>
+      'Escribe el ancho y el alto indicados y pulsa Aceptar.';
+
+  @override
+  String obsBrowserSize(int width, int height) {
+    return 'Tamaño recomendado (ancho × alto): $width × $height px';
+  }
+
+  @override
+  String get obsBrowserNoClients =>
+      'Comprueba que pegaste la URL completa, que la fuente sea visible en OBS y que el puerto del servidor esté libre.';
+
+  @override
+  String get obsTestAlert => 'Probar alerta';
+
+  @override
+  String get obsOtherAlertTests => 'Probar otros tipos de alerta';
+
+  @override
+  String get obsTestMessages => 'Mostrar mensajes de prueba';
+
+  @override
+  String get obsTestChatConnected =>
+      'Página de chat conectada. Busca los mensajes de prueba en OBS.';
+
+  @override
+  String get obsTestChatMissing =>
+      'No hay una página de chat conectada. Añade la URL del chat a OBS para ver los mensajes de prueba.';
+
+  @override
+  String get obsOverlayStopped =>
+      'El servidor de superposición está detenido. Desactívalo y vuelve a activarlo para reiniciarlo.';
+
+  @override
+  String get obsTemplatePurpose =>
+      'Usa esta URL para mostrar la plantilla en OBS.';
+
+  @override
+  String get obsTemplateServerOff =>
+      'Las URL de las plantillas funcionan cuando el servidor de superposición está activo. Compruébalo en los ajustes de OBS.';
 
   @override
   String get alertsOverlayUrlCopied =>
@@ -489,7 +539,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alertAvatars => 'Avatares de alerta';
 
   @override
-  String get testAlertSent => 'Alerta de prueba enviada';
+  String get testAlertSent =>
+      'Alerta de prueba enviada a la página de alertas. Comprueba la fuente en OBS.';
 
   @override
   String get openAlertsOverlayFirst =>
@@ -605,7 +656,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get overlayDisabledHelp =>
-      'Actívalo para elegir un puerto y mostrar la URL de OBS.';
+      'El servidor de superposición está desactivado. Actívalo para obtener las URL de las fuentes de navegador.';
 
   @override
   String get ready => 'Listo';
@@ -653,7 +704,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String overlayStartFailed(int port) {
-    return 'No se pudo iniciar el servidor de superposición en el puerto $port. Prueba otro puerto y pulsa Enter.';
+    return 'No se pudo iniciar el servidor de superposición en el puerto $port. Libera ese puerto y reinicia el servidor, o escribe otro puerto y pulsa Intro.';
   }
 
   @override
@@ -1468,7 +1519,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String overlayPortFallback(int requested, int port) {
-    return 'Otra aplicación usa el puerto $requested. Airstream usa el puerto $port en las URL de abajo.';
+    return 'El puerto $requested está en uso. Vuelve a copiar las URL de abajo para actualizar tus fuentes de OBS al puerto $port.';
   }
 
   @override
@@ -2661,14 +2712,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get templatesOpenFolder => 'Abrir carpeta';
 
   @override
-  String get templatesTest => 'Enviar pruebas';
+  String get templatesTest => 'Probar plantillas abiertas';
 
   @override
   String get templatesTestSent =>
-      'Eventos de prueba enviados a las páginas abiertas';
+      'Se envió un mensaje de prueba a las plantillas abiertas. Compruébalas en OBS.';
 
   @override
-  String get templatesTestEmpty => 'Abre primero una plantilla en OBS';
+  String get templatesTestEmpty =>
+      'Añade la URL de una plantilla a OBS y haz visible la fuente para enviar un mensaje y una alerta de prueba.';
 
   @override
   String get templatesEmpty => 'Todavía no hay plantillas.';
@@ -2775,7 +2827,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String templatesOpenCount(int count) {
-    return '$count abiertas en OBS';
+    return 'Páginas conectadas: $count';
   }
 
   @override

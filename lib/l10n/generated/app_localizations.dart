@@ -899,7 +899,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatObsUrlDescription.
   ///
   /// In en, this message translates to:
-  /// **'Use this link as a browser source for chat in OBS.'**
+  /// **'Shows live chat on your stream.'**
   String get chatObsUrlDescription;
 
   /// No description provided for @chatOverlayUrlCopied.
@@ -917,8 +917,92 @@ abstract class AppLocalizations {
   /// No description provided for @alertsObsUrlDescription.
   ///
   /// In en, this message translates to:
-  /// **'Use this URL as a separate browser source for alerts and messages you show on stream.'**
+  /// **'Shows stream alerts and messages you feature.'**
   String get alertsObsUrlDescription;
+
+  /// No description provided for @obsBrowserHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How to add it to OBS'**
+  String get obsBrowserHelp;
+
+  /// No description provided for @obsBrowserAddStep.
+  ///
+  /// In en, this message translates to:
+  /// **'In OBS, choose Sources > + > Browser.'**
+  String get obsBrowserAddStep;
+
+  /// No description provided for @obsBrowserPasteStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the URL and paste it into the URL field.'**
+  String get obsBrowserPasteStep;
+
+  /// No description provided for @obsBrowserSizeStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the width and height shown, then click OK.'**
+  String get obsBrowserSizeStep;
+
+  /// No description provided for @obsBrowserSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended size (W × H): {width} × {height} px'**
+  String obsBrowserSize(int width, int height);
+
+  /// No description provided for @obsBrowserNoClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that you pasted the full URL, the browser source is visible in OBS, and the server port is free.'**
+  String get obsBrowserNoClients;
+
+  /// No description provided for @obsTestAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Test alert'**
+  String get obsTestAlert;
+
+  /// No description provided for @obsOtherAlertTests.
+  ///
+  /// In en, this message translates to:
+  /// **'Test other alert types'**
+  String get obsOtherAlertTests;
+
+  /// No description provided for @obsTestMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Show test messages'**
+  String get obsTestMessages;
+
+  /// No description provided for @obsTestChatConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat page connected. Look for the test messages in OBS.'**
+  String get obsTestChatConnected;
+
+  /// No description provided for @obsTestChatMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No chat page connected. Add the chat URL to OBS to see test messages there.'**
+  String get obsTestChatMissing;
+
+  /// No description provided for @obsOverlayStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The overlay server is stopped. Turn it off and back on to restart it.'**
+  String get obsOverlayStopped;
+
+  /// No description provided for @obsTemplatePurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this URL to show this template in OBS.'**
+  String get obsTemplatePurpose;
+
+  /// No description provided for @obsTemplateServerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Template URLs work once the overlay server is running. Check the server in OBS settings.'**
+  String get obsTemplateServerOff;
 
   /// No description provided for @alertsOverlayUrlCopied.
   ///
@@ -989,7 +1073,7 @@ abstract class AppLocalizations {
   /// No description provided for @testAlertSent.
   ///
   /// In en, this message translates to:
-  /// **'Test alert sent'**
+  /// **'Test alert sent to the alerts page. Check the source in OBS.'**
   String get testAlertSent;
 
   /// No description provided for @openAlertsOverlayFirst.
@@ -1217,7 +1301,7 @@ abstract class AppLocalizations {
   /// No description provided for @overlayDisabledHelp.
   ///
   /// In en, this message translates to:
-  /// **'Turn it on to choose a port and reveal the OBS URL.'**
+  /// **'The overlay server is off. Turn it on to get the browser source URLs.'**
   String get overlayDisabledHelp;
 
   /// No description provided for @ready.
@@ -1301,7 +1385,7 @@ abstract class AppLocalizations {
   /// No description provided for @overlayStartFailed.
   ///
   /// In en, this message translates to:
-  /// **'The overlay server could not start on port {port}. Try another port and press Enter.'**
+  /// **'The overlay server could not start on port {port}. Free that port and restart the server, or enter a different port and press Enter.'**
   String overlayStartFailed(int port);
 
   /// No description provided for @invalidOverlayPort.
@@ -2706,7 +2790,7 @@ abstract class AppLocalizations {
   /// No description provided for @overlayPortFallback.
   ///
   /// In en, this message translates to:
-  /// **'Another app is using port {requested}. Airstream uses port {port} in the URLs below.'**
+  /// **'Port {requested} is in use. Copy the URLs below again to update your OBS sources to port {port}.'**
   String overlayPortFallback(int requested, int port);
 
   /// No description provided for @chatPreviewSwitch.
@@ -4542,19 +4626,19 @@ abstract class AppLocalizations {
   /// No description provided for @templatesTest.
   ///
   /// In en, this message translates to:
-  /// **'Send test events'**
+  /// **'Test open templates'**
   String get templatesTest;
 
   /// No description provided for @templatesTestSent.
   ///
   /// In en, this message translates to:
-  /// **'Test events sent to open template pages'**
+  /// **'Test message sent to open template pages. Check them in OBS.'**
   String get templatesTestSent;
 
   /// No description provided for @templatesTestEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Open a template in OBS first'**
+  /// **'Add a template URL to OBS and make the source visible to send a test message and alert.'**
   String get templatesTestEmpty;
 
   /// No description provided for @templatesEmpty.
@@ -4752,7 +4836,7 @@ abstract class AppLocalizations {
   /// No description provided for @templatesOpenCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} open in OBS'**
+  /// **'Connected pages: {count}'**
   String templatesOpenCount(int count);
 
   /// No description provided for @templatesError.

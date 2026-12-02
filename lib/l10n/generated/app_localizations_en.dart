@@ -434,8 +434,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatObsUrl => 'Chat URL for OBS';
 
   @override
-  String get chatObsUrlDescription =>
-      'Use this link as a browser source for chat in OBS.';
+  String get chatObsUrlDescription => 'Shows live chat on your stream.';
 
   @override
   String get chatOverlayUrlCopied => 'Chat overlay URL copied';
@@ -445,7 +444,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertsObsUrlDescription =>
-      'Use this URL as a separate browser source for alerts and messages you show on stream.';
+      'Shows stream alerts and messages you feature.';
+
+  @override
+  String get obsBrowserHelp => 'How to add it to OBS';
+
+  @override
+  String get obsBrowserAddStep => 'In OBS, choose Sources > + > Browser.';
+
+  @override
+  String get obsBrowserPasteStep =>
+      'Copy the URL and paste it into the URL field.';
+
+  @override
+  String get obsBrowserSizeStep =>
+      'Enter the width and height shown, then click OK.';
+
+  @override
+  String obsBrowserSize(int width, int height) {
+    return 'Recommended size (W × H): $width × $height px';
+  }
+
+  @override
+  String get obsBrowserNoClients =>
+      'Check that you pasted the full URL, the browser source is visible in OBS, and the server port is free.';
+
+  @override
+  String get obsTestAlert => 'Test alert';
+
+  @override
+  String get obsOtherAlertTests => 'Test other alert types';
+
+  @override
+  String get obsTestMessages => 'Show test messages';
+
+  @override
+  String get obsTestChatConnected =>
+      'Chat page connected. Look for the test messages in OBS.';
+
+  @override
+  String get obsTestChatMissing =>
+      'No chat page connected. Add the chat URL to OBS to see test messages there.';
+
+  @override
+  String get obsOverlayStopped =>
+      'The overlay server is stopped. Turn it off and back on to restart it.';
+
+  @override
+  String get obsTemplatePurpose => 'Use this URL to show this template in OBS.';
+
+  @override
+  String get obsTemplateServerOff =>
+      'Template URLs work once the overlay server is running. Check the server in OBS settings.';
 
   @override
   String get alertsOverlayUrlCopied => 'Alerts overlay URL copied';
@@ -484,7 +534,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertAvatars => 'Alert avatars';
 
   @override
-  String get testAlertSent => 'Test alert sent';
+  String get testAlertSent =>
+      'Test alert sent to the alerts page. Check the source in OBS.';
 
   @override
   String get openAlertsOverlayFirst =>
@@ -600,7 +651,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overlayDisabledHelp =>
-      'Turn it on to choose a port and reveal the OBS URL.';
+      'The overlay server is off. Turn it on to get the browser source URLs.';
 
   @override
   String get ready => 'Ready';
@@ -648,7 +699,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String overlayStartFailed(int port) {
-    return 'The overlay server could not start on port $port. Try another port and press Enter.';
+    return 'The overlay server could not start on port $port. Free that port and restart the server, or enter a different port and press Enter.';
   }
 
   @override
@@ -1456,7 +1507,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String overlayPortFallback(int requested, int port) {
-    return 'Another app is using port $requested. Airstream uses port $port in the URLs below.';
+    return 'Port $requested is in use. Copy the URLs below again to update your OBS sources to port $port.';
   }
 
   @override
@@ -2666,13 +2717,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get templatesOpenFolder => 'Open folder';
 
   @override
-  String get templatesTest => 'Send test events';
+  String get templatesTest => 'Test open templates';
 
   @override
-  String get templatesTestSent => 'Test events sent to open template pages';
+  String get templatesTestSent =>
+      'Test message sent to open template pages. Check them in OBS.';
 
   @override
-  String get templatesTestEmpty => 'Open a template in OBS first';
+  String get templatesTestEmpty =>
+      'Add a template URL to OBS and make the source visible to send a test message and alert.';
 
   @override
   String get templatesEmpty => 'No templates yet.';
@@ -2777,7 +2830,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String templatesOpenCount(int count) {
-    return '$count open in OBS';
+    return 'Connected pages: $count';
   }
 
   @override
