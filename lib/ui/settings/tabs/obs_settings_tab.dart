@@ -7,13 +7,15 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
     AppLocalizations l,
     SettingsModel s,
     SettingsNotifier notifier,
-    AppController appController,
-    ObsState obsState,
-    OverlayServerState overlayState,
-    int overlayClientCount,
-    String overlayCopyUrl,
-    String alertsCopyUrl,
-  ) {
+    AppController appController, {
+    required bool connected,
+    required bool connecting,
+    required bool hasError,
+    required OverlayServerState overlayState,
+    required int overlayClientCount,
+    required String overlayCopyUrl,
+    required String alertsCopyUrl,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -26,7 +28,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
             value: s.obsEnabled,
             onChanged: (v) async {
               if (!v &&
-                  (obsState.connected || obsState.connecting) &&
+                  (connected || connecting) &&
                   !await confirmLiveAction(context,
                       title: l.settingsDisconnectObs,
                       action: l.disconnectObs)) {
@@ -91,10 +93,10 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: obsState.connecting
+                  onPressed: connecting
                       ? null
                       : () async {
-                          if (obsState.connected &&
+                          if (connected &&
                               !await confirmLiveAction(context,
                                   title: l.settingsDisconnectObs,
                                   action: l.disconnectObs)) {
@@ -102,7 +104,7 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                           }
                           if (!context.mounted) return;
                           try {
-                            if (obsState.connected) {
+                            if (connected) {
                               await appController.disconnectObs();
                             } else {
                               await _saveTextSettings();
@@ -117,25 +119,22 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                           }
                         },
                   icon: Icon(
-                    obsState.connected
-                        ? Icons.link_off_rounded
-                        : Icons.link_rounded,
+                    connected ? Icons.link_off_rounded : Icons.link_rounded,
                     size: 18,
                   ),
                   label: Text(
-                    obsState.connecting
+                    connecting
                         ? l.connectingToObs
-                        : obsState.connected
+                        : connected
                             ? l.disconnectObs
-                            : (obsState.error != null &&
-                                    obsState.error!.isNotEmpty)
+                            : hasError
                                 ? l.reconnectObs
                                 : l.connectObs,
                   ),
                   // OBS keeps its blue (as in its status badge) but the
                   // shape and height of every other main button.
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: obsState.connected
+                    backgroundColor: connected
                         ? const Color(0xFFFF6B6B)
                         : const Color(0xFF5B9CFF),
                     foregroundColor: Colors.white,
@@ -155,8 +154,6 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
               ),
               const SizedBox(height: 10),
               _ObsStatusCard(
-                state: obsState,
-                showHost: true,
                 displaySettings: s,
               ),
               const SizedBox(height: 12),

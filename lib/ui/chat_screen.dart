@@ -32,6 +32,7 @@ import 'package:airstream/models/chat_session_state.dart';
 import 'package:airstream/models/chat_provider_event.dart';
 import 'package:airstream/models/chat_view_filter.dart';
 import 'package:airstream/models/youtube_live_metadata.dart';
+import 'package:airstream/pipeline/chat_highlighter.dart';
 import 'package:airstream/models/chat_message.dart'
     show
         ChatAuthor,
@@ -513,9 +514,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         ignoring: !_sidebarVisible,
                         child: ExcludeFocus(
                           excluding: !_sidebarVisible,
-                          child: SizedBox(
-                            width: _sidebarWidth,
-                            child: _SettingsSidebar(key: _sidebarKey),
+                          child: TickerMode(
+                            enabled: _sidebarVisible,
+                            child: SizedBox(
+                              width: _sidebarWidth,
+                              child: _SettingsSidebar(key: _sidebarKey),
+                            ),
                           ),
                         ),
                       ),
@@ -558,23 +562,41 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         builder: (context, ref, _) => _chatListContent(context, ref),
       );
 
-  /// Bubbles already built, reused while their message is unchanged so a new
-  /// message only builds its own bubble.
-  final _bubbles = <String, _ChatMessageEntry>{};
+  // Entries and keys follow the lifetime of the message, including paused
+  // snapshots. Chat buffer churn doesn't require a second key scan.
+  final _bubbles = Expando<_ChatMessageEntry>();
+  final _messageKeys = Expando<String>();
 
-  Widget _bubbleFor(ChatMessage message) {
-    final cached = _bubbles[message.dedupeKey];
-    if (cached != null && identical(cached.message, message)) return cached;
-    return _bubbles[message.dedupeKey] = _ChatMessageEntry(
-      key: ValueKey(message.dedupeKey),
-      message: message,
-    );
-  }
+  String _messageKey(ChatMessage message) =>
+      _messageKeys[message] ??= message.dedupeKey;
 
-  void _forgetRemovedBubbles(List<ChatMessage> messages) {
-    if (_bubbles.length <= messages.length) return;
-    final keys = {for (final message in messages) message.dedupeKey};
-    _bubbles.removeWhere((key, _) => !keys.contains(key));
+  Widget _bubbleFor(ChatMessage message) =>
+      _bubbles[message] ??= _ChatMessageEntry(
+        key: ValueKey(_messageKey(message)),
+        message: message,
+      );
+
+  ChatViewFilter? _cachedFilter;
+  ChatHighlighter? _cachedHighlighter;
+  Expando<bool> _filterMatches = Expando<bool>();
+
+  List<ChatMessage> _filterMessages(
+    List<ChatMessage> messages,
+    ChatViewFilter filter,
+    ChatHighlighter highlighter,
+  ) {
+    if (!identical(filter, _cachedFilter) ||
+        !identical(highlighter, _cachedHighlighter)) {
+      _cachedFilter = filter;
+      _cachedHighlighter = highlighter;
+      _filterMatches = Expando<bool>();
+    }
+    if (!filter.isActive) return messages;
+    return [
+      for (final message in messages)
+        if (_filterMatches[message] ??= filter.accepts(message, highlighter))
+          message,
+    ];
   }
 
   void _onChatListFocus(bool focused) {
@@ -681,39 +703,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ref.watch(chatProviderEventProvider).valueOrNull;
     final providerEvent = _bannerEvent = bannerProviderEvent(
         latestProviderEvent, _bannerEvent, settings.providerEventBannerKinds);
-    final showObsCard = settings.obsEnabled;
-    final obsBottomSpacing =
-        settings.messageGap < 6 ? 6.0 : settings.messageGap;
     Widget buildPane(Widget child) {
       final pane = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: child),
-          if (showObsCard)
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                24,
-                obsBottomSpacing,
-                24,
-                obsBottomSpacing,
-              ),
-              child: Align(
-                alignment: chatHorizontalAlignment(settings.chatTextAlign),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 320),
-                  // OBS stats update every second: only this card follows.
-                  child: Consumer(
-                    builder: (context, ref, _) => _ObsStatusCard(
-                      state: ref.watch(obsStateProvider).valueOrNull ??
-                          const ObsState(),
-                      compact: true,
-                      styleSettings: settings,
-                      displaySettings: settings,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          const _ChatObsStatus(),
         ],
       );
       // The pane keeps the same place in the tree whether or not a banner
@@ -767,24 +762,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ? sampleChatMessages(settings.appLanguageCode)
                 : chatMessages;
         final viewFilter = ref.watch(chatViewFilterProvider);
-        final liveMessages = viewFilter.apply(
-          allMessages,
-          ref.watch(chatHighlighterProvider),
-        );
+        final highlighter = ref.watch(chatHighlighterProvider);
+        final liveMessages =
+            _filterMessages(allMessages, viewFilter, highlighter);
         final snapshot = _pausedSnapshot;
         final paused = snapshot == null
             ? null
             : pausedChatView(
-                viewFilter.apply(
-                  snapshot,
-                  ref.watch(chatHighlighterProvider),
-                ),
+                _filterMessages(snapshot, viewFilter, highlighter),
                 liveMessages,
                 retained: chatMessages,
                 bufferFull: settings.maxMessages > 0 &&
                     chatMessages.length >= settings.maxMessages,
                 snapshotTailKey:
-                    snapshot.isEmpty ? null : snapshot.last.dedupeKey,
+                    snapshot.isEmpty ? null : _messageKey(snapshot.last),
               );
         if (paused != null) {
           _pausedCountMayBeIncomplete |= paused.countMayBeIncomplete;
@@ -797,9 +788,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           }
         }
         final messages = paused?.messages ?? liveMessages;
-        _forgetRemovedBubbles(messages);
         final positions = <String, int>{
-          for (var i = 0; i < messages.length; i++) messages[i].dedupeKey: i,
+          for (var i = 0; i < messages.length; i++) _messageKey(messages[i]): i,
         };
         final searchOpen = ref.watch(chatSearchOpenProvider);
         final headers = [

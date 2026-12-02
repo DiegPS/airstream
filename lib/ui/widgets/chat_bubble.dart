@@ -40,8 +40,42 @@ class ChatBubble extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
-    final s = ref.watch(settingsProvider);
-    final highlighted = ref.watch(chatHighlighterProvider).matches(message);
+    // These are the inputs to the row and the shared name-color calculation.
+    ref.watch(settingsProvider.select((s) => (
+          s.bgOpacity,
+          s.borderRadius,
+          s.chatFontFamily,
+          s.chatFontWeight,
+          s.chatLineHeight,
+          s.chatMaxMessageWidth,
+          s.chatTextAlign,
+          s.chatTextShadow,
+          s.chatTextStroke,
+          s.fontSize,
+          s.highlightFirstMessages,
+          s.messageGap,
+          s.messageOpacity,
+          s.nameColorMode,
+          s.nameColorSingle,
+          s.nameReadability,
+          s.nameRoleColors,
+          s.overlayKickBubbleAccent,
+          s.overlayMessageOpacity,
+          s.overlayShowBubble,
+          s.overlayTwitchBubbleAccent,
+          s.showAvatars,
+          s.showBadges,
+          s.showBubble,
+          s.showBubbleShadow,
+          s.showPlatformIcons,
+          s.showTimestamp,
+          s.showYoutubeStreamBadges,
+        )));
+    final s = ref.read(settingsProvider);
+    final highlighted = ref.watch(
+      chatHighlighterProvider
+          .select((highlighter) => highlighter.matches(message)),
+    );
     final firstInSession =
         !highlighted && s.highlightFirstMessages && message.isFirstInSession;
     final bubbleOpacity = s.messageOpacity.clamp(0.0, 1.0);

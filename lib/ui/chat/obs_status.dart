@@ -1,23 +1,99 @@
 part of 'package:airstream/ui/chat_screen.dart';
 
-class _ObsStatusCard extends StatelessWidget {
+class _ChatObsStatus extends ConsumerWidget {
+  const _ChatObsStatus();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(settingsProvider.select((s) => s.obsEnabled))) {
+      return const SizedBox.shrink();
+    }
+    final settings = ref.watch(settingsProvider);
+    final spacing = settings.messageGap < 6 ? 6.0 : settings.messageGap;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(24, spacing, 24, spacing),
+      child: Align(
+        alignment: chatHorizontalAlignment(settings.chatTextAlign),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: _ObsStatusCard(compact: true, displaySettings: settings),
+        ),
+      ),
+    );
+  }
+}
+
+class _ObsStatusCard extends ConsumerStatefulWidget {
   const _ObsStatusCard({
-    required this.state,
     this.compact = false,
-    this.showHost = false,
-    this.styleSettings,
-    this.displaySettings,
+    required this.displaySettings,
   });
 
-  final ObsState state;
   final bool compact;
-  final bool showHost;
-  final SettingsModel? styleSettings;
-  final SettingsModel? displaySettings;
+  final SettingsModel displaySettings;
+
+  @override
+  ConsumerState<_ObsStatusCard> createState() => _ObsStatusCardState();
+}
+
+class _ObsStatusCardState extends ConsumerState<_ObsStatusCard> {
+  Widget? _lastVisible;
 
   @override
   Widget build(BuildContext context) {
+    // Keep the settings tab's scroll geometry while hidden, without listening
+    // to stats. Resuming reads the latest data from the provider.
+    final compact = widget.compact;
+    if (!compact && !TickerMode.valuesOf(context).enabled) {
+      return _lastVisible ?? const SizedBox.shrink();
+    }
     final l = AppLocalizations.of(context)!;
+    final displaySettings = widget.displaySettings;
+    ref.watch(obsStateProvider.select((value) {
+      final state = value.valueOrNull ?? const ObsState();
+      final recording = state.recordingActive && (state.connected || !compact);
+      // Compare rendered values so sub-display precision changes and hidden
+      // metrics leave this subtree alone.
+      return (
+        _obsStatusVisuals(state, l, displaySettings),
+        state.error?.isNotEmpty == true,
+        compact ? '' : state.host,
+        (state.connected || !compact) && _showObsScene(displaySettings, state)
+            ? state.currentScene
+            : '',
+        !compact && state.connected && _showObsStreamState(displaySettings)
+            ? (state.reconnecting, state.outputActive)
+            : null,
+        !compact && recording && _showObsRecordingState(displaySettings)
+            ? state.recordingPaused
+            : null,
+        state.connected && _showObsFps(displaySettings)
+            ? state.fps.toStringAsFixed(0)
+            : null,
+        state.connected && _showObsBitrate(displaySettings)
+            ? state.bitrateKbps.toStringAsFixed(0)
+            : null,
+        state.connected &&
+                (!compact || state.outputActive) &&
+                _showObsDroppedFrames(displaySettings)
+            ? (
+                state.dropPercentage.toStringAsFixed(1),
+                state.droppedFrames,
+                state.dropTrend
+              )
+            : null,
+        state.connected &&
+                recording &&
+                _showObsRecordingDuration(displaySettings)
+            ? _formatObsDuration(state.recordingDurationMs)
+            : null,
+        state.connected && recording && _showObsRecordingSize(displaySettings)
+            ? _formatObsBytes(state.recordingBytes)
+            : null,
+        !compact && state.connected,
+      );
+    }));
+    final state = ref.read(obsStateProvider).valueOrNull ?? const ObsState();
     final (title, color) = _obsStatusVisuals(state, l, displaySettings);
 
     if (compact) {
@@ -25,12 +101,12 @@ class _ObsStatusCard extends StatelessWidget {
         state: state,
         title: title,
         color: color,
-        styleSettings: styleSettings ?? const SettingsModel(),
-        displaySettings: displaySettings ?? const SettingsModel(),
+        styleSettings: displaySettings,
+        displaySettings: displaySettings,
       );
     }
 
-    return Container(
+    return _lastVisible = Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -62,7 +138,7 @@ class _ObsStatusCard extends StatelessWidget {
               ),
             ],
           ),
-          if (showHost && state.host.isNotEmpty) ...[
+          if (state.host.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
               state.host,

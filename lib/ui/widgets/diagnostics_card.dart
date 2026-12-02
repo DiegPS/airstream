@@ -14,11 +14,21 @@ import 'package:airstream/ui/widgets/ui_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DiagnosticsCard extends ConsumerWidget {
+class DiagnosticsCard extends ConsumerStatefulWidget {
   const DiagnosticsCard({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DiagnosticsCard> createState() => _DiagnosticsCardState();
+}
+
+class _DiagnosticsCardState extends ConsumerState<DiagnosticsCard> {
+  Widget? _lastVisible;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!TickerMode.valuesOf(context).enabled) {
+      return _lastVisible ?? const SizedBox.shrink();
+    }
     final l = AppLocalizations.of(context)!;
     final snapshot = DiagnosticsSnapshot(
       settings: ref.watch(settingsProvider),
@@ -36,7 +46,7 @@ class DiagnosticsCard extends ConsumerWidget {
     // Keep the existing total-client subscription consistent with other cards.
     ref.watch(overlayClientCountProvider);
     final items = diagnosticItems(snapshot, text: l.diagnosticsMessage);
-    return UiCard(
+    return _lastVisible = UiCard(
       key: const Key('diagnostics-card'),
       title: l.diagnosticsTitle,
       icon: Icons.monitor_heart_outlined,

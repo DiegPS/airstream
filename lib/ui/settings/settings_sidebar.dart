@@ -702,6 +702,16 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
         final overlayUrl = ref.watch(overlayUrlProvider);
         final overlayCopyUrl =
             overlayUrl ?? 'http://localhost:${s.overlayPort}';
+        final (connected, connecting, hasError) = ref.watch(
+          obsStateProvider.select((value) {
+            final state = value.valueOrNull;
+            return (
+              state?.connected == true,
+              state?.connecting == true,
+              state?.error?.isNotEmpty == true,
+            );
+          }),
+        );
         return _buildObsTab(
           ref,
           context,
@@ -709,12 +719,15 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           s,
           notifier,
           ref.read(appControllerProvider),
-          ref.watch(obsStateProvider).valueOrNull ?? const ObsState(),
-          ref.watch(overlayServerStateProvider).valueOrNull ??
+          connected: connected,
+          connecting: connecting,
+          hasError: hasError,
+          overlayState: ref.watch(overlayServerStateProvider).valueOrNull ??
               const OverlayServerState(),
-          ref.watch(overlayClientCountProvider).valueOrNull ?? 0,
-          overlayCopyUrl,
-          '$overlayCopyUrl/alerts',
+          overlayClientCount:
+              ref.watch(overlayClientCountProvider).valueOrNull ?? 0,
+          overlayCopyUrl: overlayCopyUrl,
+          alertsCopyUrl: '$overlayCopyUrl/alerts',
         );
       case 4:
         final ready = s.overlayEnabled &&
