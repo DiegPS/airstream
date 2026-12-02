@@ -6796,6 +6796,55 @@ abstract class AppLocalizations {
   /// **'Could not import settings. Check that the file is readable and try again.'**
   String get settingsImportCouldNotApply;
 
+  /// No description provided for @settingsImportReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review settings backup'**
+  String get settingsImportReviewTitle;
+
+  /// No description provided for @settingsImportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings fields: {fields}\nProfiles: {profiles}\nChannels: {channels, select, included{Included} other{Not included}}\nOBS: {obs, select, included{Included} other{Not included}}'**
+  String settingsImportSummary(
+      int fields, int profiles, String channels, String obs);
+
+  /// No description provided for @settingsImportReviewWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces your settings and saved profiles. Settings missing from the file may return to their defaults.'**
+  String get settingsImportReviewWarning;
+
+  /// No description provided for @settingsImportReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace my settings'**
+  String get settingsImportReplace;
+
+  /// No description provided for @settingsImportProfileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Before import'**
+  String get settingsImportProfileName;
+
+  /// No description provided for @settingsImportSaveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my current setup as the profile “{name}”'**
+  String settingsImportSaveProfile(String name);
+
+  /// No description provided for @settingsImportProfileFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current profiles or the backup already fill all profile slots.'**
+  String get settingsImportProfileFull;
+
+  /// No description provided for @settingsImportProfileFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings were replaced, but the profile with your previous setup could not be saved.'**
+  String get settingsImportProfileFailed;
+
   /// No description provided for @profileOverwriteTitle.
   ///
   /// In en, this message translates to:

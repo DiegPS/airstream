@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:airstream/application/app_controller.dart';
 import 'package:airstream/application/app_providers.dart';
@@ -9,8 +10,10 @@ import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/main.dart';
 import 'package:airstream/models/chat_message.dart';
 import 'package:airstream/models/chat_session_state.dart';
+import 'package:airstream/services/media_library.dart';
 import 'package:airstream/services/overlay_server.dart';
 import 'package:airstream/settings/settings_notifier.dart';
+import 'package:airstream/settings/settings_repository.dart';
 import 'package:airstream/ui/widgets/diagnostics_card.dart';
 import 'package:airstream/ui/widgets/global_shortcuts_card.dart';
 import 'package:airstream/ui/widgets/recent_alerts_card.dart';
@@ -167,6 +170,90 @@ void main() {
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).profiles.keys, [name]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('JSON import reviews before writes and keeps an opted-in profile',
+      (tester) async {
+    narrow(tester);
+    final folder = Directory.systemTemp.createTempSync('settings-import-');
+    final file = File('${folder.path}/settings.json');
+    const channel = MethodChannel('plugins.flutter.io/file_selector');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => [file.path]);
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(channel, null);
+      file.deleteSync();
+      folder.deleteSync();
+    });
+    final settings = SettingsNotifier(systemLanguageCode: () => 'es');
+    await settings.ready;
+    await settings.updateLatest((s) => s.copyWith(fontSize: 26));
+    final repository = SharedPreferencesSettingsRepository();
+    final original = await repository.read();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        settingsProvider.overrideWith((_) => settings),
+        mediaLibraryProvider
+            .overrideWith((_) async => MediaLibrary(folder, () => {})),
+      ],
+      child: _host(const SettingsBackupCard()),
+    ));
+    await tester.pumpAndSettle();
+    final l = lookupAppLocalizations(_es);
+    final review = find.byKey(const Key('settings-import-review'));
+    final keep = find.byKey(const Key('settings-import-save-profile'));
+    final replace = find.byKey(const Key('settings-import-confirm'));
+
+    Future<void> pick(String contents, Finder outcome) async {
+      file.writeAsStringSync(contents);
+      await tester.tap(find.byKey(const Key('settings-import')));
+      for (var i = 0; i < 50 && outcome.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)));
+      }
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(outcome, findsOneWidget);
+    }
+
+    await pick('invalid JSON', find.text(l.settingsImportFailed));
+    expect(review, findsNothing);
+    const backup = '{"schemaVersion":1,"settings":{'
+        '"fontSize":18,"twitchChannel":"incoming",'
+        '"profiles":{"Antes de importar":{"fontSize":20}}}}';
+    await pick(backup, review);
+    expect(
+        find.text(
+            'Campos de ajustes: 2\nPerfiles: 1\nCanales: Incluidos\nOBS: No incluido'),
+        findsOneWidget);
+    expect(replace.hitTestable(), findsOneWidget);
+    await tester.ensureVisible(keep);
+    await tester.tap(keep);
+    await tester.pump();
+    expect(tester.widget<CheckboxListTile>(keep).value, isTrue);
+    expect(await repository.read(), original);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(review, findsNothing);
+    expect(await repository.read(), original);
+
+    await pick(backup, review);
+    await tester.tap(find.text(l.cancel));
+    await tester.pumpAndSettle();
+    expect(await repository.read(), original);
+
+    await pick(backup, review);
+    await tester.ensureVisible(keep);
+    await tester.tap(keep);
+    await tester.pump();
+    await tester.tap(replace);
+    await tester.pumpAndSettle();
+    expect(find.text(l.settingsImported), findsOneWidget);
+    expect(settings.state.fontSize, 18);
+    expect(settings.state.twitchChannel, 'incoming');
+    expect(settings.state.profiles['Antes de importar']?['fontSize'], 20);
+    expect(settings.state.profiles['Antes de importar (2)']?['fontSize'], 26);
     expect(tester.takeException(), isNull);
   });
 

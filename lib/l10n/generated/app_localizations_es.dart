@@ -4305,6 +4305,52 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudieron importar los ajustes. Comprueba que el archivo se pueda leer e inténtalo de nuevo.';
 
   @override
+  String get settingsImportReviewTitle => 'Revisa la copia de tus ajustes';
+
+  @override
+  String settingsImportSummary(
+      int fields, int profiles, String channels, String obs) {
+    String _temp0 = intl.Intl.selectLogic(
+      channels,
+      {
+        'included': 'Incluidos',
+        'other': 'No incluidos',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      obs,
+      {
+        'included': 'Incluido',
+        'other': 'No incluido',
+      },
+    );
+    return 'Campos de ajustes: $fields\nPerfiles: $profiles\nCanales: $_temp0\nOBS: $_temp1';
+  }
+
+  @override
+  String get settingsImportReviewWarning =>
+      'Se reemplazarán tus ajustes y perfiles guardados. Los ajustes que falten en el archivo pueden volver a sus valores predeterminados.';
+
+  @override
+  String get settingsImportReplace => 'Reemplazar mis ajustes';
+
+  @override
+  String get settingsImportProfileName => 'Antes de importar';
+
+  @override
+  String settingsImportSaveProfile(String name) {
+    return 'Guardar mi configuración actual en el perfil «$name»';
+  }
+
+  @override
+  String get settingsImportProfileFull =>
+      'Tus perfiles actuales o los de la copia ya ocupan todos los espacios para perfiles.';
+
+  @override
+  String get settingsImportProfileFailed =>
+      'Se reemplazaron tus ajustes, pero no se pudo guardar el perfil con tu configuración anterior.';
+
+  @override
   String get profileOverwriteTitle => '¿Reemplazar el perfil guardado?';
 
   @override

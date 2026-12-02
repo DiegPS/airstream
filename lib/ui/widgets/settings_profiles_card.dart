@@ -1,12 +1,12 @@
-import 'package:airstream/application/app_providers.dart';
-import 'package:airstream/services/media_library.dart';
-import 'package:airstream/services/system_backup.dart';
-import 'package:path_provider/path_provider.dart';
-
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:airstream/application/app_providers.dart';
 import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/services/app_logger.dart';
+import 'package:airstream/services/media_library.dart';
+import 'package:airstream/services/system_backup.dart';
+import 'package:airstream/settings/settings_document.dart';
 import 'package:airstream/settings/settings_notifier.dart';
 import 'package:airstream/settings/settings_profiles.dart';
 import 'package:airstream/ui/widgets/settings_controls.dart';
@@ -14,6 +14,7 @@ import 'package:airstream/ui/widgets/ui_card.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// Saves the current setup under a name and switches between setups.
 class SettingsProfilesCard extends ConsumerStatefulWidget {
@@ -244,6 +245,65 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
     }
   }
 
+  Future<bool?> _reviewSettingsImport({
+    required String summary,
+    required String? profileName,
+  }) {
+    final l = AppLocalizations.of(context)!;
+    var saveProfile = false;
+    return showDialog<bool>(
+      context: context,
+      builder: (_) => StatefulBuilder(
+        builder: (dialog, refresh) => AlertDialog(
+          key: const Key('settings-import-review'),
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          scrollable: true,
+          title: Text(l.settingsImportReviewTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(summary, style: settingsBodyStyle),
+              const SizedBox(height: 12),
+              Text(l.settingsImportReviewWarning, style: settingsBodyStyle),
+              if (profileName != null)
+                CheckboxListTile(
+                  key: const Key('settings-import-save-profile'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.settingsImportSaveProfile(profileName),
+                      style: settingsBodyStyle),
+                  value: saveProfile,
+                  onChanged: (value) =>
+                      refresh(() => saveProfile = value == true),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(l.settingsImportProfileFull,
+                      style: settingsHintStyle),
+                ),
+            ],
+          ),
+          actions: [
+            OutlinedButton(
+              autofocus: true,
+              style: dialogSecondaryStyle(),
+              onPressed: () => Navigator.pop(dialog),
+              child: Text(l.cancel),
+            ),
+            OutlinedButton(
+              key: const Key('settings-import-confirm'),
+              style: dialogSecondaryStyle(destructive: true),
+              onPressed: () => Navigator.pop(dialog, saveProfile),
+              child: Text(l.settingsImportReplace),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<bool?> _review(
     AppLocalizations l,
     ValidatedSystemBackup backup,
@@ -291,6 +351,7 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
             ),
             actions: [
               OutlinedButton(
+                autofocus: true,
                 style: dialogSecondaryStyle(),
                 onPressed:
                     applying ? null : () => Navigator.pop(dialogContext, false),
@@ -325,6 +386,8 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final notifier = ref.read(settingsProvider.notifier);
+    final unavailable =
+        _busy || ref.watch(settingsInitializationProvider).isLoading;
     // Failures read in red so they never look like the success notice.
     void notify(String text, {bool error = false}) =>
         ScaffoldMessenger.of(context)
@@ -360,13 +423,74 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
         if (file == null || !context.mounted) return;
         final source = await file.readAsString();
         if (!mounted) return;
+        final incoming = SettingsDocumentCodec.decode(source).settings;
+        final document = jsonDecode(source) as Map<String, dynamic>;
+        final fields = document.containsKey('schemaVersion')
+            ? document['settings'] as Map<String, dynamic>
+            : document;
+        final current = ref.read(settingsProvider);
+        String? profileName;
+        if (current.profiles.length < SettingsProfiles.maxProfiles &&
+            incoming.profiles.length < SettingsProfiles.maxProfiles) {
+          final name = l.settingsImportProfileName;
+          profileName = name;
+          for (var index = 2;
+              current.profiles.containsKey(profileName) ||
+                  incoming.profiles.containsKey(profileName);
+              index++) {
+            profileName = '$name ($index)';
+          }
+        }
+        final saveProfile = await _reviewSettingsImport(
+          summary: l.settingsImportSummary(
+            fields.length - (fields.containsKey('profiles') ? 1 : 0),
+            incoming.profiles.length,
+            fields.keys.any((key) =>
+                    key.startsWith('youtube') ||
+                    key.startsWith('twitch') ||
+                    key.startsWith('kick'))
+                ? 'included'
+                : 'missing',
+            fields.keys
+                    .any((key) => key.startsWith('obs') && key != 'obsPassword')
+                ? 'included'
+                : 'missing',
+          ),
+          profileName: profileName,
+        );
+        if (saveProfile == null || !mounted) return;
+        // Import replaces the profile list. Capture now, then save the snapshot
+        // alongside the imported profiles once the replacement succeeds.
+        final snapshot = saveProfile
+            ? SettingsProfiles.capture(ref.read(settingsProvider))
+            : null;
         final media = await ref.read(mediaLibraryProvider.future);
+        if (!mounted) return;
         await media.withStableFiles(() => notifier.importSettings(
               source,
               mediaDirectory: media.directory,
             ));
+        if (snapshot != null && profileName != null) {
+          final name = profileName;
+          try {
+            await notifier.updateLatest((s) {
+              if (s.profiles.length >= SettingsProfiles.maxProfiles ||
+                  s.profiles.containsKey(name)) {
+                throw StateError('No slot for the pre-import profile');
+              }
+              return s.copyWith(profiles: {...s.profiles, name: snapshot});
+            });
+          } catch (_, stack) {
+            AppLogger.warning('Pre-import profile save failed',
+                stackTrace: stack);
+            if (mounted) notify(l.settingsImportProfileFailed, error: true);
+            return;
+          }
+        }
         if (context.mounted) notify(l.settingsImported);
       } on FormatException {
+        if (context.mounted) notify(l.settingsImportFailed, error: true);
+      } on TypeError {
         if (context.mounted) notify(l.settingsImportFailed, error: true);
       } catch (_, stack) {
         AppLogger.warning('Settings import failed', stackTrace: stack);
@@ -491,7 +615,7 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
       icon: Icons.save_alt_rounded,
       description: l.settingsBackupDescription,
       children: [
-        if (_busy) const LinearProgressIndicator(),
+        if (unavailable) const LinearProgressIndicator(),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,
@@ -499,41 +623,39 @@ class _SettingsBackupCardState extends ConsumerState<SettingsBackupCard> {
             OutlinedButton.icon(
               key: const Key('settings-export'),
               style: secondarySettingsStyle(),
-              onPressed: _busy ? null : () => _runBackup(export),
+              onPressed: unavailable ? null : () => _runBackup(export),
               icon: const Icon(Icons.upload_file_rounded, size: 16),
               label: Text(l.settingsExport),
             ),
             OutlinedButton.icon(
               key: const Key('settings-import'),
               style: secondarySettingsStyle(),
-              onPressed: _busy ? null : () => _runBackup(import),
+              onPressed: unavailable ? null : () => _runBackup(import),
               icon: const Icon(Icons.download_rounded, size: 16),
               label: Text(l.settingsImport),
             ),
             OutlinedButton.icon(
               key: const Key('backup-export-everything'),
               style: secondarySettingsStyle(),
-              onPressed: _busy ? null : exportEverything,
+              onPressed: unavailable ? null : exportEverything,
               icon: const Icon(Icons.archive_outlined, size: 16),
               label: Text(l.backupExportEverything),
             ),
             OutlinedButton.icon(
               key: const Key('backup-restore-everything'),
               style: secondarySettingsStyle(),
-              onPressed: _busy ? null : restoreEverything,
+              onPressed: unavailable ? null : restoreEverything,
               icon: const Icon(Icons.restore_rounded, size: 16),
               label: Text(l.backupRestoreEverything),
             ),
             Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
+                child: OutlinedButton.icon(
                   key: const Key('settings-reset'),
-                  onPressed: _busy ? null : reset,
+                  onPressed: unavailable ? null : () => _runBackup(reset),
                   icon: const Icon(Icons.restart_alt_rounded, size: 16),
                   label: Text(l.settingsReset),
-                  style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFFFF8A80),
-                  ),
+                  style: secondarySettingsStyle(destructive: true),
                 )),
           ],
         ),

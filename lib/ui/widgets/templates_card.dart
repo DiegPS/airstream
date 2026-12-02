@@ -107,11 +107,8 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
   }
 
   Widget _gallery(AppLocalizations l, String? url, bool enabled) => Column(
-        key: const Key('template-gallery'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Divider(height: 28),
-          settingsLabel(l.templatesGallery),
           // Said once for the whole gallery, not under every item.
           if (url == null)
             Text(l.galleryPreviewUnavailable,
@@ -329,6 +326,9 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
     final errors = ref.watch(templateErrorsProvider).valueOrNull ?? {};
     final enabled = _library != null && !library.hasError && !_busy;
     final overlayUrl = ref.watch(overlayUrlProvider);
+    final baseUrl = overlayUrl ??
+        'http://localhost:${ref.watch(settingsProvider.select((s) => s.overlayPort))}';
+    final galleryStartsExpanded = _items.isEmpty && !_loadingList;
     final templateConnected = counts.values.any((count) => count > 0);
     if (_items.isNotEmpty && !_hasConnectedOverlay) {
       _hasConnectedOverlay = templateConnected ||
@@ -389,8 +389,25 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
           ]),
           if (!library.hasError && (library.isLoading || _loadingList))
             Text(l.loading, style: settingsHintStyle),
-          if (library.hasError || _listFailed)
+          if (library.hasError || _listFailed) ...[
             settingsStatus(l.templatesFailed, const Color(0xFFFF6B6B)),
+            TextButton(
+              onPressed: _busy
+                  ? null
+                  : () {
+                      if (library.hasError) {
+                        ref.invalidate(templateLibraryProvider);
+                      } else {
+                        setState(() {
+                          _loadingList = true;
+                          _listFailed = false;
+                        });
+                        unawaited(_refresh());
+                      }
+                    },
+              child: Text(l.retry),
+            ),
+          ],
           if (_items.isEmpty &&
               !_loadingList &&
               !_listFailed &&
@@ -398,7 +415,6 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
             Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Text(l.templatesEmptyGuide, style: settingsBodyStyle)),
-          _gallery(l, overlayUrl, enabled),
           if (_items.isNotEmpty) ...[
             const SizedBox(height: 12),
             if (overlayUrl == null)
@@ -529,6 +545,8 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                           l.obsBrowserSize(
                               info.manifest.width, info.manifest.height),
                           style: settingsHintStyle),
+                      SelectableText('$baseUrl/custom/${info.id}/',
+                          style: settingsHintStyle),
                       if (overlayUrl != null)
                         Text(l.templatesOpenCount(counts[info.id] ?? 0),
                             style: settingsHintStyle),
@@ -561,6 +579,24 @@ class _TemplatesCardState extends ConsumerState<TemplatesCard> {
                         ],
                       ),
                     ])),
+          const Divider(height: 28),
+          KeyedSubtree(
+            key: const Key('template-gallery'),
+            child: Material(
+              type: MaterialType.transparency,
+              child: ExpansionTile(
+                key: ValueKey(galleryStartsExpanded),
+                initiallyExpanded: galleryStartsExpanded,
+                tilePadding: EdgeInsets.zero,
+                shape: const Border(),
+                collapsedShape: const Border(),
+                title: Text(l.templatesGallery, style: settingsItemTitleStyle),
+                children: [
+                  Builder(builder: (_) => _gallery(l, overlayUrl, enabled)),
+                ],
+              ),
+            ),
+          ),
         ]);
   }
 }
@@ -847,12 +883,14 @@ class _TemplateEditorState extends State<_TemplateEditor> {
               key: const Key('template-editor-unsaved'),
               style: settingsHintStyle),
         // A stale "Saved" would be wrong once there are new edits.
-        if (_notice != null && (!_dirty || _notice == l.templatesFailed))
+        if (_notice != null && (!_dirty || _notice != l.templatesSaved))
           settingsStatus(
               _notice!,
-              _notice == l.templatesFailed
-                  ? const Color(0xFFFF6B6B)
-                  : const Color(0xFF53FC18)),
+              _notice == l.templatesSaved
+                  ? const Color(0xFF53FC18)
+                  : _notice == l.templatePreviewServerOff
+                      ? const Color(0xFFFFB15C)
+                      : const Color(0xFFFF6B6B)),
         if (compact)
           Row(children: [
             Expanded(child: close),

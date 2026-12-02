@@ -41,11 +41,17 @@ class _Settings extends SettingsNotifier {
 }
 
 class _Templates extends TemplateLibrary {
-  _Templates() : super(Directory('.'));
+  _Templates({this.items = const []}) : super(Directory('.'));
+  final List<TemplateInfo> items;
+  bool failListing = false;
   Map<String, Object?> values = {};
   String html = '<p>Saved</p>';
   @override
-  Future<List<TemplateInfo>> list() async => [_info];
+  Future<List<TemplateInfo>> list() async {
+    if (failListing) throw StateError('Cannot list templates');
+    return items;
+  }
+
   @override
   Future<Map<String, Object?>> editorValues(TemplateInfo info) async =>
       info.manifest.values(values);
@@ -105,7 +111,7 @@ void main() {
 
   testWidgets('Spanish editor handles Escape without discarding edits silently',
       (tester) async {
-    final templates = _Templates();
+    final templates = _Templates(items: [_info]);
     await mount(tester, const TemplatesCard(), templates: templates);
     final l = lookupAppLocalizations(const Locale('es'));
     expect(find.text(l.obsTemplatePurpose), findsOneWidget);
@@ -145,6 +151,45 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(field, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Installed template URLs are above a collapsed gallery at 360 px',
+      (tester) async {
+    await mount(tester, const TemplatesCard(),
+        templates: _Templates(items: [_info]));
+    final l = lookupAppLocalizations(const Locale('es'));
+    final gallery = find.text(l.templatesGallery);
+    final item = find.byKey(const Key('gallery-item-recent-support'));
+    final url = find.byWidgetPredicate((widget) =>
+        widget is SelectableText && widget.data!.endsWith('/custom/test/'));
+    expect(
+        tester.getBottomLeft(url).dy, lessThan(tester.getTopLeft(gallery).dy));
+    expect(item, findsNothing);
+    await tester.ensureVisible(gallery);
+    await tester.tap(gallery);
+    await tester.pumpAndSettle();
+    expect(item, findsOneWidget);
+    await tester.tap(gallery);
+    await tester.pumpAndSettle();
+    expect(item, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'Retrying a failed listing opens the gallery for an empty library',
+      (tester) async {
+    final templates = _Templates()..failListing = true;
+    await mount(tester, const TemplatesCard(), templates: templates);
+    final l = lookupAppLocalizations(const Locale('es'));
+    expect(find.text(l.templatesFailed), findsOneWidget);
+    templates.failListing = false;
+    await tester.tap(find.text(l.retry));
+    await tester.pumpAndSettle();
+    expect(find.text(l.templatesFailed), findsNothing);
+    expect(find.text(l.templatesEmptyGuide), findsOneWidget);
+    expect(
+        find.byKey(const Key('gallery-item-recent-support')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

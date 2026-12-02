@@ -4279,6 +4279,52 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not import settings. Check that the file is readable and try again.';
 
   @override
+  String get settingsImportReviewTitle => 'Review settings backup';
+
+  @override
+  String settingsImportSummary(
+      int fields, int profiles, String channels, String obs) {
+    String _temp0 = intl.Intl.selectLogic(
+      channels,
+      {
+        'included': 'Included',
+        'other': 'Not included',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      obs,
+      {
+        'included': 'Included',
+        'other': 'Not included',
+      },
+    );
+    return 'Settings fields: $fields\nProfiles: $profiles\nChannels: $_temp0\nOBS: $_temp1';
+  }
+
+  @override
+  String get settingsImportReviewWarning =>
+      'This replaces your settings and saved profiles. Settings missing from the file may return to their defaults.';
+
+  @override
+  String get settingsImportReplace => 'Replace my settings';
+
+  @override
+  String get settingsImportProfileName => 'Before import';
+
+  @override
+  String settingsImportSaveProfile(String name) {
+    return 'Keep my current setup as the profile “$name”';
+  }
+
+  @override
+  String get settingsImportProfileFull =>
+      'Your current profiles or the backup already fill all profile slots.';
+
+  @override
+  String get settingsImportProfileFailed =>
+      'Settings were replaced, but the profile with your previous setup could not be saved.';
+
+  @override
   String get profileOverwriteTitle => 'Replace saved profile?';
 
   @override

@@ -141,6 +141,7 @@ void main() {
         home: Scaffold(body: SettingsBackupCard()),
       ),
     ));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('backup-restore-everything')));
     for (var i = 0; i < 100; i++) {
       await tester.pump(const Duration(milliseconds: 25));
@@ -2872,6 +2873,12 @@ void main() {
         await tester.pump();
         expect(find.byKey(const Key('templates-test')), findsNothing);
         final gallery = find.byKey(const Key('template-gallery'));
+        // This fixture has no template storage, so open the gallery by hand.
+        final heading = find.descendant(
+            of: gallery, matching: find.text(l.templatesGallery));
+        await tester.ensureVisible(heading);
+        await tester.tap(heading);
+        await tester.pumpAndSettle();
         expect(
             find.descendant(
                 of: gallery,
@@ -2971,6 +2978,13 @@ void main() {
       await _flushTemplateIO(tester);
       expect(find.byKey(const Key('template-gallery')), findsOneWidget);
       final card = find.byKey(const Key('gallery-item-$id'));
+      if (spanish) {
+        expect(card, findsNothing);
+        final heading = find.text('Galería');
+        await tester.ensureVisible(heading);
+        await tester.tap(heading);
+        await tester.pumpAndSettle();
+      }
       expect(
           find.descendant(
               of: card,
