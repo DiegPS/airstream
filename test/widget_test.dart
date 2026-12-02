@@ -1379,8 +1379,11 @@ void main() {
 
     expect(tester.takeException(), isNull);
     final stop = tester.getRect(find.text('Stop'));
-    final youtube = tester.getRect(find.text('YT'));
-    expect(youtube.right, lessThan(stop.left));
+    for (final platform in ['YT', 'TW', 'KK']) {
+      final status = find.text(platform).hitTestable();
+      expect(status, findsOneWidget);
+      expect(tester.getTopLeft(status).dy, greaterThanOrEqualTo(stop.bottom));
+    }
     final tooltips = tester
         .widgetList<Tooltip>(find.byType(Tooltip))
         .map((tooltip) => tooltip.message)
@@ -1904,8 +1907,8 @@ void main() {
     );
     final tabs = tester.getRect(find.byType(SidebarTabBar));
     final search = tester.getRect(find.byKey(const Key('settings-search')));
-    // The 38 px title bar and 12 px margin precede the search field.
-    expect(search.top, 38 + 12);
+    // The title bar and its platform status row precede the 12 px margin.
+    expect(search.top, 38 + 24 + 12);
     expect(badges.top - search.bottom, 10);
     expect(tabs.top - badges.bottom, 10);
 

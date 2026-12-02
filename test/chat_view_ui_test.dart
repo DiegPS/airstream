@@ -1,0 +1,311 @@
+import 'dart:async';
+
+import 'package:airstream/application/app_providers.dart';
+import 'package:airstream/main.dart';
+import 'package:airstream/models/chat_message.dart';
+import 'package:airstream/models/chat_provider_event.dart';
+import 'package:airstream/models/chat_session_state.dart';
+import 'package:airstream/models/youtube_live_metadata.dart';
+import 'package:airstream/services/kick_service.dart' show ServiceStatus;
+import 'package:airstream/services/obs_service.dart';
+import 'package:airstream/settings/settings_model.dart';
+import 'package:airstream/settings/settings_notifier.dart';
+import 'package:airstream/ui/widgets/chat_bubble.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('Spanish title bar keeps statuses and actions visible on resize',
+      (tester) async {
+    await _pumpChat(
+        tester,
+        const SettingsModel(
+          appLanguageCode: 'es',
+          overlayEnabled: false,
+          youtubeHandle: '@creator',
+          twitchChannel: 'creator',
+          kickSlug: 'creator',
+        ),
+        [
+          chatSessionPhaseProvider.overrideWith((_) => ChatSessionPhase.failed),
+          connectionStatusProvider.overrideWith((_) => Stream.value(const {
+                'youtube': (ServiceStatus.connected, null),
+                'twitch': (ServiceStatus.connecting, null),
+                'kick': (ServiceStatus.error, 'private error'),
+              })),
+          youtubeMetadataProvider.overrideWith((_) => Stream.value(
+                const YoutubeLiveMetadataSummary(
+                  primary:
+                      YoutubeLiveMetadata(liveId: 'live', viewerCount: 1234),
+                ),
+              )),
+          platformMetadataProvider.overrideWith((_) => Stream.value({
+                Platform.kick: PlatformLiveMetadata(
+                  platform: Platform.kick,
+                  channel: 'creator',
+                  isLive: true,
+                  viewerCount: 987654321,
+                  title: '',
+                  updatedAt: DateTime.utc(2026, 5, 9),
+                ),
+              })),
+          overlayUrlProvider.overrideWithValue('http://localhost:9456'),
+          ttsBusyProvider.overrideWith((_) => Stream.value(true)),
+        ]);
+
+    for (final width in [360.0, 560.0, 740.0, 741.0, 800.0, 900.0, 1200.0]) {
+      tester.view.physicalSize = Size(width, 600);
+      await tester.pumpAndSettle();
+      for (final label in ['YT', 'TW', 'KK', '1,2K', '988M']) {
+        expect(find.text(label).hitTestable(), findsOneWidget,
+            reason: '$label at $width px');
+      }
+      for (final action in [
+        find.byTooltip('Reintentar'),
+        find.byTooltip('Detener'),
+        find.byKey(const Key('silence-tts-button')),
+        find.byTooltip('Cerrar'),
+      ]) {
+        expect(action.hitTestable(), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('wrapped OBS metrics stay outside the chat viewport',
+      (tester) async {
+    final obs = StreamController<ObsState>();
+    addTearDown(obs.close);
+    await _pumpChat(
+        tester,
+        const SettingsModel(
+          appLanguageCode: 'es',
+          overlayEnabled: false,
+          obsEnabled: true,
+          obsShowRecordingSize: true,
+        ),
+        [
+          chatProvider.overrideWith((_) => Stream.value([_message(0)])),
+          obsStateProvider.overrideWith((_) => obs.stream),
+        ]);
+    obs.add(ObsState(
+      connected: true,
+      outputActive: true,
+      recordingActive: true,
+      recordingPaused: true,
+      currentScene: 'Escena principal ' * 15,
+      droppedFrames: 1234567,
+      dropPercentage: 25.6,
+      dropTrend: ObsDropTrend.rising,
+      bitrateKbps: 12345,
+      fps: 60,
+      recordingDurationMs: 4321000,
+      recordingBytes: 4000000000,
+    ));
+    await tester.pump();
+    final title = find.text('OBS: En directo · Grabación en pausa');
+    final viewport = tester.getRect(find.byType(ListView));
+    expect(tester.getTopLeft(title).dy, greaterThan(viewport.bottom));
+    expect(tester.getTopLeft(find.byTooltip('Tasa de bits')).dy,
+        greaterThan(tester.getTopLeft(title).dy));
+    expect(find.byTooltip('Tasa de bits').hitTestable(), findsOneWidget);
+    expect(find.byType(ChatBubble).hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    obs.add(const ObsState(error: 'private error'));
+    await tester.pump();
+    expect(find.text('OBS: Error de conexión'), findsOneWidget);
+    expect(find.textContaining('private error'), findsNothing);
+  });
+
+  testWidgets('paused chat counts incoming messages and resumes in one click',
+      (tester) async {
+    final chat = StreamController<List<ChatMessage>>();
+    addTearDown(chat.close);
+    await _pumpChat(
+        tester,
+        const SettingsModel(
+          appLanguageCode: 'es',
+          overlayEnabled: false,
+        ),
+        [chatProvider.overrideWith((_) => chat.stream)]);
+
+    final messages = List.generate(40, _message);
+    chat.add(messages);
+    await tester.pumpAndSettle();
+    final lastBubble = find.ancestor(
+      of: find.text('Mensaje 39'),
+      matching: find.byType(ChatBubble),
+    );
+    final rendered = tester.widget<ChatBubble>(lastBubble);
+    final live = [...messages, _message(40)];
+    chat.add(live);
+    await tester.pumpAndSettle();
+    expect(tester.widget<ChatBubble>(lastBubble), same(rendered));
+
+    await tester.drag(find.byType(ListView), const Offset(0, 350));
+    await tester.pumpAndSettle();
+    expect(find.text('Chat en pausa'), findsOneWidget);
+    chat.add([...live, _message(41), _message(42)]);
+    await tester.pumpAndSettle();
+    expect(find.text('2 mensajes nuevos'), findsOneWidget);
+    expect(find.text('Mensaje 42'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('chat-resume-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Chat en pausa'), findsNothing);
+    expect(find.text('Mensaje 42').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('clipboard failure is visible after the source row disappears',
+      (tester) async {
+    final chat = StreamController<List<ChatMessage>>();
+    addTearDown(chat.close);
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        throw PlatformException(code: 'clipboard-busy');
+      }
+      return null;
+    });
+    addTearDown(() =>
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await _pumpChat(
+        tester,
+        const SettingsModel(
+          appLanguageCode: 'es',
+          overlayEnabled: false,
+        ),
+        [chatProvider.overrideWith((_) => chat.stream)]);
+
+    chat.add([_message(0)]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ChatBubble));
+    await tester.pumpAndSettle();
+    chat.add([]);
+    await tester.pumpAndSettle();
+    expect(find.byType(ChatBubble, skipOffstage: false), findsNothing);
+    await tester.tap(find.byKey(const Key('message-copy')));
+    await tester.pumpAndSettle();
+    expect(find.text('No se pudo copiar al portapapeles. Inténtalo de nuevo.'),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('RTL text, long URLs and failed emotes fit the narrow chat',
+      (tester) async {
+    final text = 'مرحبا! https://example.com/${'a' * 90}';
+    await _pumpChat(tester, const SettingsModel(overlayEnabled: false), [
+      chatProvider.overrideWith((_) => Stream.value([
+            ChatMessage(
+              platform: Platform.twitch,
+              id: 'rtl',
+              author: const ChatAuthor(
+                name: 'Ana Medina',
+                channelId: 'ana',
+                avatarUrl: 'invalid-avatar',
+                badge: AuthorBadge(label: 'Custom badge', imageUrl: 'invalid'),
+              ),
+              items: [
+                MessageItem.text(text),
+                for (var i = 0; i < 18; i++)
+                  const MessageItem.emoji(
+                    EmojiItem(url: 'invalid-emote', alt: 'wave'),
+                  ),
+              ],
+              timestamp: DateTime.utc(2026, 5, 9),
+            ),
+          ])),
+    ]);
+    final richText = find.byWidgetPredicate(
+      (widget) =>
+          widget is RichText && widget.text.toPlainText().startsWith(text),
+    );
+    final paragraph = tester.renderObject<RenderParagraph>(richText.last);
+    expect(paragraph.textDirection, TextDirection.rtl);
+    expect(
+        paragraph
+            .getBoxesForSelection(TextSelection(
+              baseOffset: text.indexOf('https'),
+              extentOffset: text.length,
+            ))
+            .map((box) => box.top)
+            .toSet()
+            .length,
+        greaterThan(1));
+    final emotes = find.byKey(const Key('emoji-cluster'));
+    expect(emotes, findsNWidgets(18));
+    expect(tester.getTopLeft(emotes.last).dy,
+        greaterThan(tester.getTopLeft(emotes.first).dy));
+    expect(find.text('wave'), findsNWidgets(18));
+    expect(find.text('AM'), findsOneWidget);
+    expect(find.byIcon(Icons.verified_outlined), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('native command failure displays a localized message',
+      (tester) async {
+    await _pumpChat(
+        tester,
+        const SettingsModel(
+          appLanguageCode: 'es',
+          overlayEnabled: false,
+        ),
+        []);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('window_manager'),
+      (call) async {
+        if (call.method == 'minimize') throw PlatformException(code: 'denied');
+        return false;
+      },
+    );
+    await tester.tap(find.byTooltip('Minimizar'));
+    await tester.pumpAndSettle();
+    expect(
+        find.text('Windows no pudo completar la acción de la ventana. '
+            'Inténtalo de nuevo.'),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+Future<void> _pumpChat(
+    WidgetTester tester, SettingsModel model, List<Override> overrides) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(360, 600);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPhysicalSize);
+  const channel = MethodChannel('window_manager');
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(channel, (_) async => false);
+  addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      settingsProvider.overrideWith((_) => _ChatTestSettings(model)),
+      ...overrides,
+    ],
+    child: const AirstreamApp(),
+  ));
+  await tester.pump();
+}
+
+ChatMessage _message(int index) => ChatMessage(
+      platform: Platform.twitch,
+      id: '$index',
+      author: const ChatAuthor(name: 'Ana', channelId: 'ana'),
+      items: [MessageItem.text('Mensaje $index')],
+      timestamp: DateTime.utc(2026, 5, 9, 12, 0, index),
+    );
+
+class _ChatTestSettings extends SettingsNotifier {
+  _ChatTestSettings(SettingsModel model) : super(systemLanguageCode: () => '') {
+    state = model;
+  }
+}

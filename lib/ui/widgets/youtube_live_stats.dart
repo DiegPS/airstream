@@ -33,7 +33,7 @@ class YoutubeLiveStats extends StatelessWidget {
             ),
             const SizedBox(width: 3),
             Text(
-              _compactNumber(context, total),
+              compactViewerCount(context, total),
               key: const Key('youtube-total-viewers'),
               style: const TextStyle(
                 color: Color(0xFFCCCCCC),
@@ -182,17 +182,17 @@ class YoutubeLiveStats extends StatelessWidget {
     }
     return result.toString();
   }
+}
 
-  static String _compactNumber(BuildContext context, int value) {
-    if (value < 1000) return value.toString();
-    final divisor = value >= 1000000 ? 1000000 : 1000;
-    final suffix = value >= 1000000 ? 'M' : 'K';
-    final scaled = value / divisor;
-    final fraction = scaled >= 100 || scaled == scaled.roundToDouble() ? 0 : 1;
-    var text = scaled.toStringAsFixed(fraction);
-    if (Localizations.localeOf(context).languageCode == 'es') {
-      text = text.replaceFirst('.', ',');
-    }
-    return '$text$suffix';
+String compactViewerCount(BuildContext context, int value) {
+  if (value < 1000) return value.toString();
+  final divisor = value >= 1000000 ? 1000000 : 1000;
+  final suffix = value >= 1000000 ? 'M' : 'K';
+  final scaled = value / divisor;
+  final fraction = scaled >= 100 || scaled == scaled.roundToDouble() ? 0 : 1;
+  var text = scaled.toStringAsFixed(fraction);
+  if (Localizations.localeOf(context).languageCode == 'es') {
+    text = text.replaceFirst('.', ',');
   }
+  return '$text$suffix';
 }

@@ -1366,6 +1366,30 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ignorar clics activado: los clics llegan a la ventana de detrás. Pulsa Ctrl+Shift+C para desactivarlo.';
 
   @override
+  String get chatPaused => 'Chat en pausa';
+
+  @override
+  String get connectingToChats => 'Conectando al chat…';
+
+  @override
+  String get chatSettingsLoadFailed =>
+      'No se pudo cargar la configuración. Airstream está usando los valores predeterminados.';
+
+  @override
+  String get windowActionFailed =>
+      'Windows no pudo completar la acción de la ventana. Inténtalo de nuevo.';
+
+  @override
+  String get obsStatusLiveAndRecPaused =>
+      'OBS: En directo · Grabación en pausa';
+
+  @override
+  String get obsStatusRecPaused => 'OBS: Grabación en pausa';
+
+  @override
+  String get obsStatusConnectionFailed => 'OBS: Error de conexión';
+
+  @override
   String get chatResumeLive => 'Volver al chat en vivo';
 
   @override

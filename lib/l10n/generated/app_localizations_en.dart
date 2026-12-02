@@ -1353,6 +1353,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'Click-Through is on: clicks go to the window behind. Press Ctrl+Shift+C to turn it off.';
 
   @override
+  String get chatPaused => 'Chat paused';
+
+  @override
+  String get connectingToChats => 'Connecting to chat…';
+
+  @override
+  String get chatSettingsLoadFailed =>
+      'Could not load settings. Airstream is using defaults.';
+
+  @override
+  String get windowActionFailed =>
+      'Windows could not complete the window action. Try again.';
+
+  @override
+  String get obsStatusLiveAndRecPaused => 'OBS: Live · Recording paused';
+
+  @override
+  String get obsStatusRecPaused => 'OBS: Recording paused';
+
+  @override
+  String get obsStatusConnectionFailed => 'OBS: Connection failed';
+
+  @override
   String get chatResumeLive => 'Back to live chat';
 
   @override

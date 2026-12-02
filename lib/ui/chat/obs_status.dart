@@ -18,7 +18,7 @@ class _ObsStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final (title, color) = _obsStatusVisuals(state, l);
+    final (title, color) = _obsStatusVisuals(state, l, displaySettings);
 
     if (compact) {
       return _ObsCompactPill(
@@ -82,10 +82,14 @@ class _ObsStatusCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ],
-          if (_showObsStreamState(displaySettings)) ...[
+          if (state.connected && _showObsStreamState(displaySettings)) ...[
             const SizedBox(height: 6),
             Text(
-              state.outputActive ? l.obsOutputLive : l.obsOutputOffline,
+              state.reconnecting
+                  ? l.obsStatusReconnecting
+                  : state.outputActive
+                      ? l.obsOutputLive
+                      : l.obsOutputOffline,
               style: const TextStyle(color: Colors.white38, fontSize: 11),
             ),
           ],
@@ -182,6 +186,8 @@ class _ObsCompactPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final showScene = state.connected && _showObsScene(displaySettings, state);
     final showBubble = styleSettings.showBubble;
     final bubbleOpacity = styleSettings.messageOpacity.clamp(0.0, 1.0);
     final backgroundColor = _obsCompactBackground(
@@ -204,50 +210,40 @@ class _ObsCompactPill extends StatelessWidget {
         borderRadius: radius,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          // Every "Panel elements" switch applies here too; badges wrap to a
-          // second line (inside the space the chat reserves) when needed.
           child: Wrap(
             spacing: 4,
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration:
-                        BoxDecoration(color: color, shape: BoxShape.circle),
+              if (state.error?.isNotEmpty == true)
+                Tooltip(
+                  message: l.obsConnectionProblem,
+                  child: settingsStatus(title, color),
+                )
+              else
+                settingsStatus(title, color),
+              if (showScene)
+                Tooltip(
+                  message: l.obsScenePrefix(state.currentScene),
+                  child: Text(
+                    state.currentScene,
+                    style: settingsHintStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      state.connected &&
-                              !state.reconnecting &&
-                              _showObsScene(displaySettings, state)
-                          ? state.currentScene
-                          : title,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
+                ),
               if (state.connected && _showObsFps(displaySettings))
                 _ObsPillBadge(
                   label: '${state.fps.toStringAsFixed(0)} FPS',
+                  tooltip: l.fps,
                   foreground: const Color(0xFFE7E7E7),
                   background: const Color(0xFF242424),
                   fontSize: 10,
                 ),
               if (state.connected && _showObsBitrate(displaySettings))
                 _ObsPillBadge(
-                  label: '${state.bitrateKbps.toStringAsFixed(0)}k',
+                  label: '${state.bitrateKbps.toStringAsFixed(0)} kbps',
+                  tooltip: l.bitrate,
                   foreground: const Color(0xFFE7E7E7),
                   background: const Color(0xFF242424),
                   fontSize: 10,
@@ -256,7 +252,11 @@ class _ObsCompactPill extends StatelessWidget {
                   state.outputActive &&
                   _showObsDroppedFrames(displaySettings))
                 _ObsPillBadge(
-                  label: '${state.dropPercentage.toStringAsFixed(1)}%',
+                  label: l.droppedFramesBadge(
+                    state.dropPercentage.toStringAsFixed(1),
+                    state.droppedFrames,
+                  ),
+                  tooltip: l.droppedFrames,
                   foreground: _obsDropBadgeForeground(state.dropTrend),
                   background: _obsDropBadgeBackground(state.dropTrend),
                   fontSize: 10,
@@ -266,6 +266,7 @@ class _ObsCompactPill extends StatelessWidget {
                   _showObsRecordingDuration(displaySettings))
                 _ObsPillBadge(
                   label: 'REC ${_formatObsDuration(state.recordingDurationMs)}',
+                  tooltip: l.recordingDuration,
                   foreground: const Color(0xFFFFB4AB),
                   background: const Color(0x33FF6B6B),
                   fontSize: 10,
@@ -275,6 +276,7 @@ class _ObsCompactPill extends StatelessWidget {
                   _showObsRecordingSize(displaySettings))
                 _ObsPillBadge(
                   label: _formatObsBytes(state.recordingBytes),
+                  tooltip: l.recordingSize,
                   foreground: const Color(0xFFE7E7E7),
                   background: const Color(0xFF242424),
                   fontSize: 10,
@@ -293,16 +295,18 @@ class _ObsPillBadge extends StatelessWidget {
     required this.foreground,
     required this.background,
     required this.fontSize,
+    this.tooltip,
   });
 
   final String label;
   final Color foreground;
   final Color background;
   final double fontSize;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: background,
@@ -318,14 +322,22 @@ class _ObsPillBadge extends StatelessWidget {
         ),
       ),
     );
+    return tooltip == null ? badge : Tooltip(message: tooltip!, child: badge);
   }
 }
 
-(String, Color) _obsStatusVisuals(ObsState state, AppLocalizations l) {
+(String, Color) _obsStatusVisuals(
+  ObsState state,
+  AppLocalizations l,
+  SettingsModel? settings,
+) {
   if (state.connecting) {
-    return (l.obsStatusConnecting, Colors.amber);
+    return (l.obsStatusConnecting, const Color(0xFFFFB15C));
   }
   if (!state.connected) {
+    if (state.error?.isNotEmpty == true) {
+      return (l.obsStatusConnectionFailed, const Color(0xFFFF6B6B));
+    }
     return (l.obsStatusDisconnected, Colors.white38);
   }
   // OBS keeps outputActive while the stream output reconnects; showing
@@ -333,14 +345,22 @@ class _ObsPillBadge extends StatelessWidget {
   if (state.reconnecting) {
     return (l.obsStatusReconnecting, const Color(0xFFFFB15C));
   }
-  if (state.outputActive && state.recordingActive) {
+  final live = state.outputActive && _showObsStreamState(settings);
+  final recording = state.recordingActive && _showObsRecordingState(settings);
+  if (recording && state.recordingPaused) {
+    return (
+      live ? l.obsStatusLiveAndRecPaused : l.obsStatusRecPaused,
+      const Color(0xFFFFB15C),
+    );
+  }
+  if (live && recording) {
     return (l.obsStatusLiveAndRec, const Color(0xFF53FC18));
   }
-  if (state.outputActive) {
+  if (live) {
     return (l.obsStatusLive, const Color(0xFF53FC18));
   }
-  if (state.recordingActive) {
-    return (l.obsStatusRecording, const Color(0xFFFF8A80));
+  if (recording) {
+    return (l.obsStatusRecording, const Color(0xFFFF6B6B));
   }
   return (l.obsStatusConnected, const Color(0xFF5B9CFF));
 }
@@ -387,8 +407,8 @@ bool _showObsRecordingSize(SettingsModel? settings) {
 
 Color _obsDropBadgeForeground(ObsDropTrend trend) {
   return switch (trend) {
-    ObsDropTrend.rising => const Color(0xFFFFB4AB),
-    ObsDropTrend.steady => Colors.amber,
+    ObsDropTrend.rising => const Color(0xFFFF6B6B),
+    ObsDropTrend.steady => const Color(0xFFFFB15C),
     ObsDropTrend.normal => Colors.white70,
   };
 }

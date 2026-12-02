@@ -562,6 +562,13 @@
     "placeholders": { "platform": { "type": "String" } }
   },
   "clickThroughEnabledNotice": "Click-Through is on: clicks go to the window behind. Press Ctrl+Shift+C to turn it off.",
+  "chatPaused": "Chat paused",
+  "connectingToChats": "Connecting to chat…",
+  "chatSettingsLoadFailed": "Could not load settings. Airstream is using defaults.",
+  "windowActionFailed": "Windows could not complete the window action. Try again.",
+  "obsStatusLiveAndRecPaused": "OBS: Live · Recording paused",
+  "obsStatusRecPaused": "OBS: Recording paused",
+  "obsStatusConnectionFailed": "OBS: Connection failed",
   "chatResumeLive": "Back to live chat",
   "newChatMessages": "{count, plural, =1{1 new message} other{{count} new messages}}",
   "@newChatMessages": {

@@ -55,13 +55,14 @@ class ChatNetworkImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final normalized = normalizeChatImageUrl(imageUrl);
     final uri = Uri.tryParse(normalized);
+    final fallback = errorWidget ?? placeholder ?? const SizedBox.shrink();
     if (uri == null ||
         !const {'http', 'https'}.contains(uri.scheme) ||
         uri.host.isEmpty) {
       return SizedBox(
         width: width,
         height: height,
-        child: errorWidget ?? placeholder,
+        child: fallback,
       );
     }
     final ratio = MediaQuery.devicePixelRatioOf(context);
@@ -83,7 +84,7 @@ class ChatNetworkImage extends StatelessWidget {
       maxHeightDiskCache: decodeHeight,
       placeholder: placeholder == null ? null : (_, __) => placeholder!,
       errorWidget: (_, __, ___) =>
-          errorWidget ?? placeholder ?? const SizedBox(),
+          SizedBox(width: width, height: height, child: fallback),
     );
   }
 }

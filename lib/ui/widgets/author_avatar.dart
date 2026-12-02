@@ -48,7 +48,6 @@ class AuthorAvatar extends StatelessWidget {
                     height: 44,
                     fit: BoxFit.cover,
                     placeholder: _initials(backgroundColor),
-                    errorWidget: _initials(backgroundColor),
                   )
                 : _initials(backgroundColor),
           ),

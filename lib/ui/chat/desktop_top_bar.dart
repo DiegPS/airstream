@@ -4,16 +4,21 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
   const _DesktopTopBar({
     required this.sidebarVisible,
     required this.onToggleSidebar,
+    required this.separateStatuses,
   });
 
   static const _barHeight = 38.0;
+  static const inlineStatusMinWidth = 900.0;
   static const _accent = Color(0xFF53FC18);
 
   final bool sidebarVisible;
   final VoidCallback onToggleSidebar;
+  final bool separateStatuses;
 
   @override
-  Size get preferredSize => const Size.fromHeight(_barHeight);
+  Size get preferredSize => Size.fromHeight(
+        _barHeight + (separateStatuses ? 24 : 0),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,8 +33,123 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
     final hasChannels = ref.watch(settingsProvider.select(hasStartableChat));
     final ttsSpeaking = ref.watch(ttsBusyProvider).valueOrNull ?? false;
     final width = MediaQuery.sizeOf(context).width;
-    final compact = width < 380;
+    final compact = width < 460;
+    final canToggle = hasChannels || isRunning;
     final actionGap = compact ? 4.0 : 6.0;
+
+    final controls = SizedBox(
+      height: _barHeight,
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: DragToMoveArea(
+              child: ColoredBox(color: Colors.transparent),
+            ),
+          ),
+          Positioned.fill(
+            child: Row(
+              children: [
+                SizedBox(width: compact ? 8 : 12),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      if (constraints.maxWidth < 28) {
+                        return const SizedBox.shrink();
+                      }
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: DragToMoveArea(
+                          child: _TitleBarCaption(
+                            overlayUrl: overlayUrl,
+                            showStatuses: !separateStatuses,
+                            showAppName: sidebarVisible &&
+                                (separateStatuses ||
+                                    !hasChannels ||
+                                    constraints.maxWidth >= 400),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _TopBarActionButton(
+                  showLabel: !compact ||
+                      (width >= 380 &&
+                          !ttsSpeaking &&
+                          sessionPhase != ChatSessionPhase.failed),
+                  label: isRunning
+                      ? l.stop
+                      : sessionPhase == ChatSessionPhase.failed
+                          ? l.retry
+                          : l.start,
+                  icon: isRunning
+                      ? Icons.stop_circle_rounded
+                      : Icons.play_arrow_rounded,
+                  enabled: canToggle,
+                  accentColor: isRunning ? const Color(0xFFFF6B6B) : _accent,
+                  onTap: canToggle
+                      ? () {
+                          // Commits a channel still being edited.
+                          FocusManager.instance.primaryFocus?.unfocus();
+                          if (isRunning) {
+                            ref.read(chatConnectionProvider.notifier).state =
+                                false;
+                          } else if (chatRequested) {
+                            ref
+                                .read(appControllerProvider)
+                                .retryChatConnections();
+                          } else {
+                            ref.read(chatConnectionProvider.notifier).state =
+                                true;
+                          }
+                        }
+                      : null,
+                ),
+                if (sessionPhase == ChatSessionPhase.failed) ...[
+                  SizedBox(width: actionGap),
+                  _TopBarIconButton(
+                    tooltip: l.stop,
+                    icon: Icons.stop_circle_outlined,
+                    active: false,
+                    onTap: () =>
+                        ref.read(chatConnectionProvider.notifier).state = false,
+                  ),
+                ],
+                if (ttsSpeaking) ...[
+                  SizedBox(width: actionGap),
+                  _TopBarIconButton(
+                    key: const Key('silence-tts-button'),
+                    tooltip: l.silenceTts,
+                    icon: Icons.voice_over_off_rounded,
+                    active: false,
+                    onTap: () => unawaited(
+                      ref.read(appControllerProvider).silenceTts(),
+                    ),
+                  ),
+                ],
+                SizedBox(width: actionGap),
+                const _ChatFilterButton(),
+                SizedBox(width: actionGap),
+                _TopBarIconButton(
+                  tooltip: sidebarVisible
+                      ? l.hideSidebarTooltip
+                      : l.showSidebarTooltip,
+                  icon: sidebarVisible
+                      ? Icons.menu_open_rounded
+                      : Icons.menu_rounded,
+                  active: sidebarVisible,
+                  onTap: onToggleSidebar,
+                ),
+                SizedBox(width: actionGap),
+                WindowControlBar(compact: compact),
+                SizedBox(width: compact ? 4 : 8),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
 
     return Material(
       color: Colors.transparent,
@@ -42,115 +162,21 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
         ),
         child: SafeArea(
           bottom: false,
-          child: SizedBox(
-            height: _barHeight,
-            child: Stack(
-              children: [
-                const Positioned.fill(
-                  child: DragToMoveArea(
-                    child: ColoredBox(color: Colors.transparent),
+          child: Column(
+            children: [
+              Expanded(child: controls),
+              if (separateStatuses)
+                const SizedBox(
+                  height: 23,
+                  width: double.infinity,
+                  child: Center(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: _ConnectionDots(),
+                    ),
                   ),
                 ),
-                Positioned.fill(
-                  child: Row(
-                    children: [
-                      SizedBox(width: compact ? 8 : 12),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            if (constraints.maxWidth < 28) {
-                              return const SizedBox.shrink();
-                            }
-                            return Align(
-                              alignment: Alignment.centerLeft,
-                              child: DragToMoveArea(
-                                child: _TitleBarCaption(
-                                  overlayUrl: overlayUrl,
-                                  showAppName: sidebarVisible,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      _TopBarActionButton(
-                        showLabel: !compact,
-                        label: isRunning
-                            ? l.stop
-                            : sessionPhase == ChatSessionPhase.failed
-                                ? l.retry
-                                : l.start,
-                        icon: isRunning
-                            ? Icons.stop_circle_rounded
-                            : Icons.play_arrow_rounded,
-                        enabled: hasChannels,
-                        accentColor:
-                            isRunning ? const Color(0xFFFF5252) : _accent,
-                        onTap: hasChannels
-                            ? () {
-                                // Commits a channel still being edited.
-                                FocusManager.instance.primaryFocus?.unfocus();
-                                if (isRunning) {
-                                  ref
-                                      .read(chatConnectionProvider.notifier)
-                                      .state = false;
-                                } else if (chatRequested) {
-                                  ref
-                                      .read(appControllerProvider)
-                                      .retryChatConnections();
-                                } else {
-                                  ref
-                                      .read(chatConnectionProvider.notifier)
-                                      .state = true;
-                                }
-                              }
-                            : null,
-                      ),
-                      if (sessionPhase == ChatSessionPhase.failed) ...[
-                        SizedBox(width: actionGap),
-                        _TopBarIconButton(
-                          tooltip: l.stop,
-                          icon: Icons.stop_circle_outlined,
-                          active: false,
-                          onTap: () => ref
-                              .read(chatConnectionProvider.notifier)
-                              .state = false,
-                        ),
-                      ],
-                      if (ttsSpeaking) ...[
-                        SizedBox(width: actionGap),
-                        _TopBarIconButton(
-                          key: const Key('silence-tts-button'),
-                          tooltip: l.silenceTts,
-                          icon: Icons.voice_over_off_rounded,
-                          active: false,
-                          onTap: () => unawaited(
-                            ref.read(appControllerProvider).silenceTts(),
-                          ),
-                        ),
-                      ],
-                      SizedBox(width: actionGap),
-                      const _ChatFilterButton(),
-                      SizedBox(width: actionGap),
-                      _TopBarIconButton(
-                        tooltip: sidebarVisible
-                            ? l.hideSidebarTooltip
-                            : l.showSidebarTooltip,
-                        icon: sidebarVisible
-                            ? Icons.menu_open_rounded
-                            : Icons.menu_rounded,
-                        active: sidebarVisible,
-                        onTap: onToggleSidebar,
-                      ),
-                      SizedBox(width: actionGap),
-                      WindowControlBar(compact: width < 460),
-                      SizedBox(width: compact ? 4 : 8),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
         ),
       ),
@@ -162,10 +188,12 @@ class _TitleBarCaption extends StatelessWidget {
   const _TitleBarCaption({
     required this.overlayUrl,
     required this.showAppName,
+    required this.showStatuses,
   });
 
   final String? overlayUrl;
   final bool showAppName;
+  final bool showStatuses;
 
   @override
   Widget build(BuildContext context) {
@@ -205,7 +233,8 @@ class _TitleBarCaption extends StatelessWidget {
           const SizedBox(width: 12),
         ] else
           const SizedBox(width: 8),
-        Flexible(child: _TitleBarCenterStatus(overlayUrl: overlayUrl)),
+        if (showStatuses)
+          Flexible(child: _TitleBarCenterStatus(overlayUrl: overlayUrl)),
       ],
     );
   }
@@ -227,16 +256,14 @@ class _TitleBarCenterStatus extends ConsumerWidget {
         builder: (context, constraints) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Flexible(
+            const Flexible(
               flex: 3,
-              // Clips quietly only when even the statuses do not fit.
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                physics: const NeverScrollableScrollPhysics(),
                 child: _ConnectionDots(),
               ),
             ),
-            if (overlayUrl != null && constraints.maxWidth >= 300) ...[
+            if (overlayUrl != null && constraints.maxWidth >= 340) ...[
               const SizedBox(width: 8),
               const Text(
                 '•',
@@ -250,6 +277,7 @@ class _TitleBarCenterStatus extends ConsumerWidget {
               Flexible(
                 child: Text(
                   overlayUrl!,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Color(0xFF888888),

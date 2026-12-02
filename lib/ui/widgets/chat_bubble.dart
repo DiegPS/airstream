@@ -12,6 +12,7 @@ import 'package:airstream/ui/widgets/platform_badge.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show Bidi;
 
 /// Outline of messages that mention the streamer or a highlight word.
 const chatHighlightColor = Color(0xFFFFC83D);
@@ -575,7 +576,8 @@ class _AuthorRow extends StatelessWidget {
           for (final badge in message.author.allBadges)
             if (!_isBuiltInBadge(badge.kind))
               badge.imageUrl != null
-                  ? _CustomImageBadge(imageUrl: badge.imageUrl!)
+                  ? _CustomImageBadge(
+                      imageUrl: badge.imageUrl!, label: badge.label)
                   : _LabelBadge(
                       text: badge.label,
                       backgroundColor: const Color(0xFF454545),
@@ -689,18 +691,20 @@ class _StreamOrientationBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final vertical = orientation == YoutubeStreamOrientation.vertical;
     return _LabelBadge(
-      text: vertical ? 'VERTICAL' : 'HORIZONTAL',
+      text: (vertical ? l.youtubeVertical : l.youtubeHorizontal).toUpperCase(),
       backgroundColor: const Color(0xFFB3261E),
     );
   }
 }
 
 class _CustomImageBadge extends StatelessWidget {
-  const _CustomImageBadge({required this.imageUrl});
+  const _CustomImageBadge({required this.imageUrl, required this.label});
 
   final String imageUrl;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -714,6 +718,8 @@ class _CustomImageBadge extends StatelessWidget {
       width: 16,
       height: 16,
       fit: BoxFit.contain,
+      errorWidget: Icon(Icons.verified_outlined,
+          size: 14, color: Colors.white54, semanticLabel: label),
     );
   }
 }
@@ -733,10 +739,13 @@ class _MessageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = _buildText(textStyle, renderEmojis: true);
+    final visualItems = _composeEmojiClusters(items);
+    final direction = _messageDirection(visualItems);
+    final fill =
+        _buildText(visualItems, direction, textStyle, renderEmojis: true);
     final stroke = strokeStyle == null
         ? null
-        : _buildText(strokeStyle!, renderEmojis: false);
+        : _buildText(visualItems, direction, strokeStyle!, renderEmojis: false);
 
     if (stroke == null) return fill;
 
@@ -748,9 +757,23 @@ class _MessageContent extends StatelessWidget {
     );
   }
 
-  Text _buildText(TextStyle style, {required bool renderEmojis}) {
+  static TextDirection _messageDirection(List<_InlineMessageItem> items) {
+    for (final item in items) {
+      if (item case _InlineText(:final value)) {
+        if (Bidi.startsWithRtl(value)) return TextDirection.rtl;
+        if (Bidi.startsWithLtr(value)) break;
+      }
+    }
+    return TextDirection.ltr;
+  }
+
+  Text _buildText(
+    List<_InlineMessageItem> visualItems,
+    TextDirection direction,
+    TextStyle style, {
+    required bool renderEmojis,
+  }) {
     final emojiSize = (style.fontSize ?? 14) * 1.5;
-    final visualItems = _composeEmojiClusters(items);
 
     return Text.rich(
       hyphens: chatTextHyphens,
@@ -776,7 +799,9 @@ class _MessageContent extends StatelessWidget {
         ],
       ),
       textAlign: textAlign,
+      textDirection: direction,
       softWrap: true,
+      overflow: TextOverflow.clip,
     );
   }
 }
@@ -905,15 +930,14 @@ class _EmojiWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (emoji.url.isEmpty) {
-      return Text(
-        emoji.alt,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: size * 0.85,
-        ),
-      );
-    }
+    final fallback = Text(
+      emoji.alt,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: TextStyle(color: Colors.white, fontSize: size * 0.65),
+    );
+    if (emoji.url.isEmpty) return fallback;
 
     if (emoji.isAnimated && emoji.url.endsWith('.webp')) {
       return ExtendedImage.network(
@@ -924,6 +948,8 @@ class _EmojiWidget extends StatelessWidget {
         // Decode animated emotes at their on-screen size (keeping their
         // aspect ratio): every frame is decoded while they play.
         cacheHeight: (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
+        loadStateChanged: (state) =>
+            state.extendedImageLoadState == LoadState.failed ? fallback : null,
       );
     }
 
@@ -937,13 +963,7 @@ class _EmojiWidget extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
-      errorWidget: Text(
-        emoji.alt,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: size * 0.85,
-        ),
-      ),
+      errorWidget: fallback,
     );
   }
 }

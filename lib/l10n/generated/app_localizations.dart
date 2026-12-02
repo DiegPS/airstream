@@ -2547,6 +2547,48 @@ abstract class AppLocalizations {
   /// **'Click-Through is on: clicks go to the window behind. Press Ctrl+Shift+C to turn it off.'**
   String get clickThroughEnabledNotice;
 
+  /// No description provided for @chatPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat paused'**
+  String get chatPaused;
+
+  /// No description provided for @connectingToChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to chat…'**
+  String get connectingToChats;
+
+  /// No description provided for @chatSettingsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load settings. Airstream is using defaults.'**
+  String get chatSettingsLoadFailed;
+
+  /// No description provided for @windowActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows could not complete the window action. Try again.'**
+  String get windowActionFailed;
+
+  /// No description provided for @obsStatusLiveAndRecPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'OBS: Live · Recording paused'**
+  String get obsStatusLiveAndRecPaused;
+
+  /// No description provided for @obsStatusRecPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'OBS: Recording paused'**
+  String get obsStatusRecPaused;
+
+  /// No description provided for @obsStatusConnectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'OBS: Connection failed'**
+  String get obsStatusConnectionFailed;
+
   /// No description provided for @chatResumeLive.
   ///
   /// In en, this message translates to:

@@ -1,6 +1,8 @@
 part of 'package:airstream/ui/chat_screen.dart';
 
 class _ConnectionDots extends ConsumerWidget {
+  const _ConnectionDots();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
@@ -19,19 +21,20 @@ class _ConnectionDots extends ConsumerWidget {
       ),
     );
     final metadata = ref.watch(youtubeMetadataProvider).valueOrNull;
-    final platformMetadata =
-        ref.watch(platformMetadataProvider).valueOrNull ?? const {};
+    final kickViewers = ref.watch(platformMetadataProvider.select(
+      (metadata) => metadata.valueOrNull?[Platform.kick]?.viewerCount,
+    ));
     final platforms = <(String, bool, String, String)>[
       ('YT', settings.youtubeConfigured, 'youtube', 'YouTube'),
       (
         'TW',
-        settings.twitchEnabled && settings.twitchChannel.isNotEmpty,
+        settings.twitchEnabled && settings.twitchChannel.trim().isNotEmpty,
         'twitch',
         'Twitch',
       ),
       (
         'KK',
-        settings.kickEnabled && settings.kickSlug.isNotEmpty,
+        settings.kickEnabled && settings.kickSlug.trim().isNotEmpty,
         'kick',
         'Kick',
       ),
@@ -42,6 +45,7 @@ class _ConnectionDots extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: platforms.where((p) => p.$2).map((p) {
           final s = p.$3 == 'youtube' && settings.youtubeDualStreamEnabled
               ? combineYoutubeChatStatuses(
@@ -55,11 +59,19 @@ class _ConnectionDots extends ConsumerWidget {
               serviceStatus == ServiceStatus.connected &&
               s?.$2 != null;
           final color = switch (serviceStatus) {
-            ServiceStatus.connected when partial => Colors.amber,
+            ServiceStatus.connected when partial => const Color(0xFFFFB15C),
             ServiceStatus.connected => const Color(0xFF53FC18),
-            ServiceStatus.connecting => Colors.amber,
+            ServiceStatus.connecting => const Color(0xFFFFB15C),
             ServiceStatus.error => const Color(0xFFFF6B6B),
             ServiceStatus.idle || ServiceStatus.ended => Colors.white24,
+          };
+          final icon = switch (serviceStatus) {
+            ServiceStatus.connected when partial => Icons.warning_amber_rounded,
+            ServiceStatus.connected => Icons.check_rounded,
+            ServiceStatus.connecting => Icons.more_horiz_rounded,
+            ServiceStatus.error => Icons.error_outline_rounded,
+            ServiceStatus.idle => Icons.circle_outlined,
+            ServiceStatus.ended => Icons.stop_circle_outlined,
           };
           return Tooltip(
             message: switch (serviceStatus) {
@@ -83,14 +95,7 @@ class _ConnectionDots extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
+                  Icon(icon, size: 10, color: color),
                   const SizedBox(width: 2),
                   Text(
                     p.$1,
@@ -105,23 +110,30 @@ class _ConnectionDots extends ConsumerWidget {
                     const SizedBox(width: 4),
                     YoutubeLiveStats(summary: metadata!, compact: true),
                   ],
-                  if (p.$3 == 'kick' &&
-                      platformMetadata[Platform.kick]?.viewerCount != null) ...[
+                  if (p.$3 == 'kick' && kickViewers != null) ...[
                     const SizedBox(width: 4),
-                    const Icon(
-                      Icons.visibility_outlined,
-                      key: Key('kick-viewers-icon'),
-                      size: 11,
-                      color: Colors.white70,
-                    ),
-                    const SizedBox(width: 2),
-                    Text(
-                      '${platformMetadata[Platform.kick]!.viewerCount}',
-                      key: const Key('kick-viewer-count'),
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
+                    Tooltip(
+                      message: l.youtubeViewers('$kickViewers'),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.visibility_outlined,
+                            key: Key('kick-viewers-icon'),
+                            size: 11,
+                            color: Colors.white70,
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            compactViewerCount(context, kickViewers),
+                            key: const Key('kick-viewer-count'),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

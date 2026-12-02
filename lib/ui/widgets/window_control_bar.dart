@@ -6,6 +6,21 @@ import 'package:window_manager/window_manager.dart';
 
 import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/window/window_state.dart';
+import 'package:airstream/ui/widgets/settings_controls.dart';
+
+Future<void> runWindowAction(
+  BuildContext context,
+  Future<void> Function() action,
+) async {
+  try {
+    await action();
+  } catch (_) {
+    if (context.mounted) {
+      showLiveMessage(
+          context, AppLocalizations.of(context)!.windowActionFailed);
+    }
+  }
+}
 
 /// Compact desktop controls styled like a native title bar cluster.
 class WindowControlBar extends ConsumerWidget {
@@ -189,7 +204,7 @@ class _WindowToggleButton extends StatelessWidget {
   final bool active;
   final double width;
   final Color activeColor;
-  final VoidCallback? onTap;
+  final Future<void> Function() onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +219,7 @@ class _WindowToggleButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         child: InkWell(
           borderRadius: BorderRadius.circular(6),
-          onTap: onTap,
+          onTap: () => runWindowAction(context, onTap),
           child: SizedBox(
             width: width,
             height: 28,
@@ -250,7 +265,7 @@ class _WindowCommandButtonState extends State<_WindowCommandButton> {
         child: Material(
           color: _isHovered ? widget.hoverColor : Colors.transparent,
           child: InkWell(
-            onTap: widget.onTap,
+            onTap: () => runWindowAction(context, widget.onTap),
             child: SizedBox(
               width: widget.width,
               height: 28,
