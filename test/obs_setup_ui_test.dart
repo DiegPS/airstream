@@ -6,6 +6,7 @@ import 'package:airstream/application/overlay_coordinator.dart';
 import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/main.dart';
 import 'package:airstream/models/app_notice.dart';
+import 'package:airstream/services/obs_service.dart';
 import 'package:airstream/settings/settings_model.dart';
 import 'package:airstream/settings/settings_notifier.dart';
 import 'package:airstream/ui/widgets/settings_controls.dart';
@@ -18,12 +19,56 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'application/coordinator_fakes.dart';
 
 class _Settings extends SettingsNotifier {
-  _Settings() : super(systemLanguageCode: () => 'es') {
-    state = const SettingsModel(appLanguageCode: 'es', overlayEnabled: true);
+  _Settings({bool obsEnabled = false}) : super(systemLanguageCode: () => 'es') {
+    state = SettingsModel(
+        appLanguageCode: 'es', overlayEnabled: true, obsEnabled: obsEnabled);
+  }
+}
+
+class _PendingObsController extends AppController {
+  final connection = Completer<void>();
+  int calls = 0;
+
+  @override
+  Future<void> connectObs() {
+    calls++;
+    return connection.future;
   }
 }
 
 void main() {
+  testWidgets('OBS connect submits once while its first request is pending',
+      (tester) async {
+    final l = lookupAppLocalizations(const Locale('es'));
+    final app = _PendingObsController();
+    final obs = StreamController<ObsState>();
+    addTearDown(() => unawaited(app.dispose()));
+    addTearDown(obs.close);
+    SharedPreferences.setMockInitialValues({});
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 800);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(overrides: [
+      settingsProvider.overrideWith((_) => _Settings(obsEnabled: true)),
+      appControllerProvider.overrideWithValue(app),
+      obsStateProvider.overrideWith((_) => obs.stream),
+    ], child: const AirstreamApp()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l.obsAndOverlay));
+    await tester.pumpAndSettle();
+    final connect = find.widgetWithText(ElevatedButton, l.connectObs);
+    await tester.tap(connect);
+    await tester.tap(connect);
+    expect(app.calls, 1);
+    app.connection.complete();
+    obs.add(const ObsState(connected: true));
+    await tester.pumpAndSettle();
+    final disconnect = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, l.disconnectObs));
+    expect(disconnect.style!.backgroundColor!.resolve({}), settingsErrorColor);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('OBS setup and recovery at 360 × 600 in Spanish', (tester) async {
     final l = lookupAppLocalizations(const Locale('es'));
     const url = 'http://localhost:8081';

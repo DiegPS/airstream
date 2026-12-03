@@ -13,6 +13,11 @@ class KeyboardShortcutsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final foreground =
+        scheme.brightness == Brightness.light ? scheme.onSurface : null;
+    final bodyStyle = settingsBodyStyle.copyWith(color: foreground);
+    final keyStyle = settingsItemTitleStyle.copyWith(color: foreground);
     final arrows = l.shortcutArrowKeys;
     final enter = l.shortcutEnterKeys;
     final groups = [
@@ -72,7 +77,13 @@ class KeyboardShortcutsDialog extends StatelessWidget {
         children: [
           for (final (index, (title, shortcuts)) in groups.indexed) ...[
             if (index > 0) const SizedBox(height: 16),
-            Semantics(header: true, child: settingsLabel(title)),
+            Semantics(
+              header: true,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(title, style: bodyStyle),
+              ),
+            ),
             for (final (description, keys) in shortcuts)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -80,14 +91,12 @@ class KeyboardShortcutsDialog extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                        flex: 3,
-                        child: Text(description, style: settingsBodyStyle)),
+                        flex: 3, child: Text(description, style: bodyStyle)),
                     const SizedBox(width: 12),
                     Expanded(
                       flex: 2,
-                      child: Text(keys,
-                          textAlign: TextAlign.end,
-                          style: settingsItemTitleStyle),
+                      child:
+                          Text(keys, textAlign: TextAlign.end, style: keyStyle),
                     ),
                   ],
                 ),
@@ -98,7 +107,10 @@ class KeyboardShortcutsDialog extends StatelessWidget {
       actions: [
         OutlinedButton(
           autofocus: true,
-          style: dialogSecondaryStyle(),
+          style: dialogSecondaryStyle().copyWith(
+            foregroundColor:
+                foreground == null ? null : WidgetStatePropertyAll(foreground),
+          ),
           onPressed: () => Navigator.pop(context),
           child: Text(l.close),
         ),

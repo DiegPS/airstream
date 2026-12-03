@@ -125,6 +125,49 @@ void main() {
     });
   }
 
+  for (final brightness in Brightness.values) {
+    testWidgets('shortcut dialog text contrasts in $brightness',
+        (tester) async {
+      final theme = ThemeData(brightness: brightness, useMaterial3: true);
+      const l = Locale('es');
+      final strings = lookupAppLocalizations(l);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 600);
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(MaterialApp(
+        theme: theme,
+        locale: l,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const KeyboardShortcutsDialog(settings: SettingsModel()),
+      ));
+      final dialog = find.byType(AlertDialog);
+      final material = tester.widget<Material>(
+          find.descendant(of: dialog, matching: find.byType(Material)).first);
+      final background = material.color!;
+      final context = tester.element(dialog);
+      for (final label in [
+        strings.desktopWindow,
+        strings.chatSearch,
+        'Ctrl + B',
+        strings.close
+      ]) {
+        final element = tester.element(find.text(label));
+        final text = element.widget as Text;
+        final foreground =
+            DefaultTextStyle.of(element).style.merge(text.style).color!;
+        final fg =
+            Color.alphaBlend(foreground, background).computeLuminance() + .05;
+        final bg = background.computeLuminance() + .05;
+        expect(fg > bg ? fg / bg : bg / fg, greaterThanOrEqualTo(4.5),
+            reason: '$label on ${Theme.of(context).brightness}');
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('copies redacted diagnostics and shows clipboard feedback',
       (tester) async {
     final messenger = tester.binding.defaultBinaryMessenger;

@@ -19,6 +19,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
 
   int _selectedTab = 0;
   bool _hasConnectedOverlay = false;
+  bool _obsConnectionActionPending = false;
   final _visitedTabs = <int>{0};
   final _tabPages = <int, Widget>{};
   final _tabContents = <int, Widget>{};

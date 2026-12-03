@@ -80,6 +80,8 @@ const settingsBodyStyle =
 const settingsFieldStyle = TextStyle(color: Colors.white, fontSize: 13);
 const settingsStatusTextStyle =
     TextStyle(fontSize: 12, fontWeight: FontWeight.w600);
+const settingsStatusTitleStyle =
+    TextStyle(fontSize: 12, fontWeight: FontWeight.w700);
 
 /// Titles inside a card (a rule, a gallery item, a switch with a hint).
 const settingsItemTitleStyle =
@@ -212,9 +214,12 @@ Widget settingsDropdown<T>({
 Widget settingsLabel(String text) => Padding(
     padding: const EdgeInsets.only(bottom: 6),
     child: Text(text, style: settingsBodyStyle));
-ButtonStyle primarySettingsStyle({bool destructive = false}) =>
+ButtonStyle primarySettingsStyle({
+  bool destructive = false,
+  Color accentColor = settingsAccentColor,
+}) =>
     ElevatedButton.styleFrom(
-      backgroundColor: destructive ? settingsErrorColor : settingsAccentColor,
+      backgroundColor: destructive ? settingsErrorColor : accentColor,
       foregroundColor: Colors.black,
       disabledBackgroundColor: const Color(0xFF262626),
       minimumSize: const Size(double.infinity, 40),

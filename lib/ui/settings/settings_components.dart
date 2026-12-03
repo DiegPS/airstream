@@ -275,7 +275,7 @@ Widget _ttsStatusCard(
             Expanded(
               child: Text(
                 l.ttsModelStatusBadge(model.name, label),
-                style: settingsStatusTextStyle.copyWith(color: color),
+                style: settingsStatusTitleStyle.copyWith(color: color),
               ),
             ),
             if (percentageText != null && isDownloading)
@@ -292,8 +292,7 @@ Widget _ttsStatusCard(
         const SizedBox(height: 3),
         Text(
           _ttsStatusDescription(l, state.phase),
-          maxLines: 2,
-          style: settingsHintStyle,
+          style: settingsHintStyle.copyWith(color: Colors.white70),
         ),
         if (isBusy) ...[
           const SizedBox(height: 6),

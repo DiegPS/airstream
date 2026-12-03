@@ -114,14 +114,16 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                   onPressed: connecting
                       ? null
                       : () async {
-                          if (connected &&
-                              !await confirmLiveAction(context,
-                                  title: l.settingsDisconnectObs,
-                                  action: l.disconnectObs)) {
-                            return;
-                          }
-                          if (!context.mounted) return;
+                          if (_obsConnectionActionPending) return;
+                          _obsConnectionActionPending = true;
                           try {
+                            if (connected &&
+                                !await confirmLiveAction(context,
+                                    title: l.settingsDisconnectObs,
+                                    action: l.disconnectObs)) {
+                              return;
+                            }
+                            if (!context.mounted) return;
                             if (connected) {
                               await appController.disconnectObs();
                             } else {
@@ -134,6 +136,8 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                             if (context.mounted) {
                               showLiveMessage(context, l.obsConnectionProblem);
                             }
+                          } finally {
+                            _obsConnectionActionPending = false;
                           }
                         },
                   icon: Icon(
@@ -149,7 +153,10 @@ extension _ObsSettingsTabBuilder on _SettingsSidebarState {
                                 ? l.reconnectObs
                                 : l.connectObs,
                   ),
-                  style: primarySettingsStyle(destructive: connected),
+                  style: primarySettingsStyle(
+                    destructive: connected,
+                    accentColor: settingsObsColor,
+                  ),
                 ),
               ),
               _switchRow(

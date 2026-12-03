@@ -129,7 +129,7 @@ class _ObsStatusCardState extends ConsumerState<_ObsStatusCard> {
               Expanded(
                 child: Text(
                   title,
-                  style: settingsStatusTextStyle.copyWith(color: color),
+                  style: settingsStatusTitleStyle.copyWith(color: color),
                 ),
               ),
             ],
