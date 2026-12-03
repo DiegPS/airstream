@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:airstream/application/app_controller.dart';
 import 'package:airstream/application/app_providers.dart';
+import 'package:airstream/application/chat_coordinator.dart';
 import 'package:airstream/application/overlay_coordinator.dart';
 import 'package:airstream/application/session_summary.dart';
 import 'package:airstream/l10n/app_localization_delegates.dart';
@@ -140,8 +141,8 @@ void main() {
     expect(tester.widget<Switch>(toggle('Twitch')).onChanged, isNotNull);
     expect(help, findsNWidgets(2));
     // Enter in a valid channel field starts that platform.
-    final container = ProviderScope.containerOf(
-        tester.element(find.byType(AirstreamApp)));
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(AirstreamApp)));
     expect(container.read(chatConnectionProvider), isTrue);
     container.read(chatConnectionProvider.notifier).state = false;
     await tester.pump(const Duration(seconds: 11));
@@ -334,13 +335,30 @@ void main() {
     expect(find.text(l.globalShortcutNeedsModifier), findsNothing);
   });
 
-  testWidgets('disposing Connections while Start saves does not start chat',
+  testWidgets('a Start write cannot restart chat after Connections is disposed',
       (tester) async {
     narrow(tester);
     final settings = _PendingWriteSettings();
     await settings.ready;
     final container = ProviderContainer(
-      overrides: [settingsProvider.overrideWith((_) => settings)],
+      overrides: [
+        settingsProvider.overrideWith((_) => settings),
+        appControllerProvider.overrideWith((ref) {
+          final app = AppController(
+            chatCoordinator: ChatCoordinator(
+              youtube: FakeYouTubeChatClient(),
+              youtubeHorizontal: FakeYouTubeChatClient(),
+              youtubeVertical: FakeYouTubeChatClient(),
+              twitch: FakeChannelChatClient(),
+              kick: FakeChannelChatClient(),
+            ),
+            overlayCoordinator:
+                OverlayCoordinator(overlay: FakeOverlayClient()),
+          );
+          ref.onDispose(app.dispose);
+          return app;
+        }),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(
@@ -363,10 +381,13 @@ void main() {
     final write = settings.pending = Completer<void>();
     tester.widget<ElevatedButton>(start).onPressed!();
     expect(settings.state.twitchChannel, 'nuevo');
+    expect(container.read(chatConnectionProvider), isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
+    container.read(chatConnectionProvider.notifier).state = false;
     write.complete();
     await tester.pump();
     expect(container.read(chatConnectionProvider), isFalse);
+    expect(tester.takeException(), isNull);
     expect(tester.takeException(), isNull);
   });
 

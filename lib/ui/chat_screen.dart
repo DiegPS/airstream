@@ -118,6 +118,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _drawerScaffoldKey = GlobalKey<ScaffoldState>();
   final _sidebarKey = GlobalKey<_SettingsSidebarState>();
+  final _channelSaveFailed = ValueNotifier(false);
+  int _channelSaveRevision = 0;
   final _sidebarButtonFocus = FocusNode(debugLabel: 'Settings menu');
   final _configureChannelsFocus = FocusNode(debugLabel: 'Configure channels');
   final _chatMessagesFocus = FocusNode(debugLabel: 'Chat messages');
@@ -228,6 +230,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _configureChannelsFocus.dispose();
     _chatMessagesFocus.dispose();
     _chatSearchFocus.dispose();
+    _channelSaveFailed.dispose();
     super.dispose();
   }
 
@@ -279,6 +282,34 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _closeSettingsDrawer() => _scaffoldKey.currentState?.closeDrawer();
+
+  Future<void> _showChannelSaveResult(Future<void> write) async {
+    final revision = ++_channelSaveRevision;
+    var failed = false;
+    try {
+      await write;
+    } catch (_) {
+      failed = true;
+    }
+    if (!mounted || revision != _channelSaveRevision) return;
+    _channelSaveFailed.value = failed;
+    if (!failed) return;
+
+    final sidebar = _sidebarKey.currentState;
+    final drawer = _usesSidebarDrawer(MediaQuery.sizeOf(context).width);
+    final visible = drawer
+        ? _scaffoldKey.currentState?.isDrawerOpen == true
+        : _sidebarVisible;
+    if (!visible ||
+        sidebar == null ||
+        sidebar._selectedTab != 0 ||
+        sidebar._search.text.trim().isNotEmpty) {
+      showLiveMessage(
+        visible && sidebar != null ? sidebar.context : context,
+        AppLocalizations.of(context)!.liveSaveFailed,
+      );
+    }
+  }
 
   void _openConnections() {
     if (_usesSidebarDrawer(MediaQuery.sizeOf(context).width)) {
@@ -485,6 +516,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         child: _SettingsSidebar(
                           key: _sidebarKey,
                           onClose: _closeSettingsDrawer,
+                          channelSaveFailed: _channelSaveFailed,
+                          onChannelSave: _showChannelSaveResult,
                         ),
                       ),
                     ),
@@ -529,7 +562,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             enabled: _sidebarVisible,
                             child: SizedBox(
                               width: _sidebarWidth,
-                              child: _SettingsSidebar(key: _sidebarKey),
+                              child: _SettingsSidebar(
+                                key: _sidebarKey,
+                                channelSaveFailed: _channelSaveFailed,
+                                onChannelSave: _showChannelSaveResult,
+                              ),
                             ),
                           ),
                         ),

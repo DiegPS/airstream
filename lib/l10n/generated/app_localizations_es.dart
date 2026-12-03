@@ -4552,7 +4552,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get channelActionPending => 'Guardando cambios de los canales…';
+  String get channelIsolatedStartHint =>
+      'Al iniciar una plataforma con el chat detenido, se desactivan las demás.';
 
   @override
   String channelReconnecting(String platform) {

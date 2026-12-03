@@ -4515,7 +4515,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get channelActionPending => 'Saving channel changes…';
+  String get channelIsolatedStartHint =>
+      'Starting one platform while chat is stopped turns off the others.';
 
   @override
   String channelReconnecting(String platform) {

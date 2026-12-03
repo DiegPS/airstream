@@ -7175,11 +7175,11 @@ abstract class AppLocalizations {
   /// **'Include {platform} when starting chat'**
   String channelInclude(String platform);
 
-  /// No description provided for @channelActionPending.
+  /// No description provided for @channelIsolatedStartHint.
   ///
   /// In en, this message translates to:
-  /// **'Saving channel changes…'**
-  String get channelActionPending;
+  /// **'Starting one platform while chat is stopped turns off the others.'**
+  String get channelIsolatedStartHint;
 
   /// No description provided for @channelReconnecting.
   ///

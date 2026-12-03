@@ -48,27 +48,17 @@ final _channelUrl = RegExp(r'^[^/\s]+\.[^/\s]+/');
 }
 
 extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
-  Future<void> _saveChannelSettings(SettingsModel settings) =>
-      _showChannelSaveResult(
-          ref.read(settingsProvider.notifier).update(settings));
+  Future<void> _saveChannelSettings(SettingsModel settings) => widget
+      .onChannelSave(ref.read(settingsProvider.notifier).update(settings));
 
-  Future<void> _showChannelSaveResult(Future<void> write) async {
-    final revision = ++_channelSaveRevision;
-    var failed = false;
-    try {
-      await write;
-    } catch (_) {
-      failed = true;
-    }
-    if (!mounted ||
-        revision != _channelSaveRevision ||
-        failed == _channelSaveFailed) {
-      return;
-    }
-    _channelSaveFailed = failed;
-    _tabRevisions[0].value++;
-    if (failed && _selectedTab != 0) {
-      showLiveMessage(context, AppLocalizations.of(context)!.liveSaveFailed);
+  void _showChannelRestarts(Iterable<String> ids) {
+    for (final id in ids) {
+      _restartingChannels[id]?.cancel();
+      // Fall back to the last service status if no different status arrives.
+      _restartingChannels[id] = Timer(const Duration(seconds: 5), () {
+        _restartingChannels.remove(id);
+        _tabRevisions[0].value++;
+      });
     }
   }
 
@@ -89,7 +79,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   event.logicalKey != LogicalKeyboardKey.numpadEnter)) {
             return KeyEventResult.ignored;
           }
-          if (event is KeyDownEvent) unawaited(_changeChannel(platform));
+          if (event is KeyDownEvent) _changeChannel(platform);
           return KeyEventResult.handled;
         },
         child: Semantics(
@@ -103,6 +93,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
             onSubmitted: (_) => _changeChannel(platform),
             onClear: () => _clearChannel(
                 controller,
+                platform,
                 platform == Platform.youtube && controller != _form.ytHandle
                     ? label
                     : platform.displayName),
@@ -161,14 +152,20 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
       status?.$1 == ServiceStatus.ended ||
       status?.$2 == youtubeWaitingForLiveStatus;
 
-  Future<void> _changeChannel(Platform platform,
-      {bool stop = false, String? retryId}) async {
-    if (_channelActionPending) return;
+  void _changeChannel(Platform platform, {bool stop = false, String? retryId}) {
     final s = ref.read(settingsProvider);
-    final requested = ref.read(chatConnectionProvider);
-    final keys = _channelStatusKeys(s, platform);
-    final statuses = ref.read(connectionStatusProvider).valueOrNull;
+    final connection = ref.read(chatConnectionProvider.notifier);
+    final requested = connection.state;
     final active = requested && _channelConfigured(s, platform);
+    if (stop) {
+      if (!active) return;
+      final next = _enableChannel(s, platform, false);
+      unawaited(_saveChannelSettings(next));
+      if (!hasStartableChat(next)) connection.state = false;
+      return;
+    }
+
+    final keys = _channelStatusKeys(s, platform);
     final dual = keys.length == 2;
     final field = _channelField(platform);
     final target = _channelTarget(platform, field.text);
@@ -182,82 +179,74 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
       Platform.twitch => target?.value != s.twitchChannel,
       Platform.kick => target?.value != s.kickSlug,
     };
-    if (!stop &&
-        (!valid ||
-            keys.any(_restartingChannels.contains) ||
-            (active &&
-                !edited &&
-                !keys.any((id) => _canRetryChannel(statuses?[id]))))) {
-      return;
-    }
-
-    _mutate(() => _channelActionPending = true);
-    try {
-      if (stop) {
-        await _saveChannelSettings(_enableChannel(s, platform, false));
-        if (mounted && !hasStartableChat(ref.read(settingsProvider))) {
-          ref.read(chatConnectionProvider.notifier).state = false;
-        }
-        return;
-      }
-      await _saveTextSettings(
+    if (!valid) return;
+    if (!active || edited) {
+      // The settings notifier publishes before persisting. Apply the intent
+      // now so Stop, edits and drawer dismissal can follow it immediately.
+      unawaited(_saveTextSettings(
         onlyChannel: dual ? null : field,
         startPlatform: platform,
-      );
-      if (!mounted) return;
-      if (!requested) {
-        ref.read(chatConnectionProvider.notifier).state = true;
-      } else if (active) {
-        // Changed settings already reconnect through the app controller.
-        if (_sameChannel(s, ref.read(settingsProvider), platform) &&
-            ref.read(chatConnectionProvider)) {
-          for (final id in keys.where((id) =>
-              (retryId == null || retryId == id) &&
-              _canRetryChannel(statuses?[id]))) {
-            _restartingChannels.add(id);
-            ref.read(appControllerProvider).retryChatPlatform(id);
-          }
-        }
-      }
-    } finally {
-      if (mounted) {
-        _channelActionPending = false;
-        _tabRevisions[0].value++;
-      }
+      ));
+    }
+    final next = ref.read(settingsProvider);
+    if (!requested && _channelConfigured(next, platform)) {
+      connection.state = true;
+    } else if (active && _sameChannel(s, next, platform)) {
+      _retryChannels(keys.where((id) => retryId == null || retryId == id));
     }
   }
 
-  Future<void> _startChat() async {
-    if (_channelActionPending) return;
-    _mutate(() => _channelActionPending = true);
-    try {
-      await _saveTextSettings();
-      if (!mounted) return;
-      if (ref.read(chatConnectionProvider)) {
-        ref.read(appControllerProvider).retryChatConnections();
-      } else {
-        ref.read(chatConnectionProvider.notifier).state = true;
-      }
-    } finally {
-      if (mounted) {
-        _channelActionPending = false;
-        _tabRevisions[0].value++;
-      }
+  void _retryChannels(Iterable<String> keys) {
+    final statuses = ref.read(connectionStatusProvider).valueOrNull;
+    final retry = keys.where((id) =>
+        !_restartingChannels.containsKey(id) &&
+        _canRetryChannel(statuses?[id]));
+    final ids = retry.toList();
+    if (ids.isEmpty) return;
+    _showChannelRestarts(ids);
+    final controller = ref.read(appControllerProvider);
+    for (final id in ids) {
+      controller.retryChatPlatform(id);
+    }
+    _tabRevisions[0].value++;
+  }
+
+  void _startChat({required bool retry}) {
+    final connection = ref.read(chatConnectionProvider.notifier);
+    if (connection.state != retry) return;
+    unawaited(_saveTextSettings());
+    final settings = ref.read(settingsProvider);
+    if (!hasStartableChat(settings)) return;
+    if (retry) {
+      _retryChannels([
+        for (final platform in Platform.values)
+          if (_channelConfigured(settings, platform))
+            ..._channelStatusKeys(settings, platform),
+      ]);
+    } else {
+      connection.state = true;
     }
   }
 
   Future<void> _clearChannel(
     TextEditingController controller,
+    Platform platform,
     String label,
   ) async {
     final l = AppLocalizations.of(context)!;
     final original = controller.text;
+    final normalized =
+        platform == Platform.youtube && controller != _form.ytHandle
+            ? original.trim()
+            : _channelTarget(platform, original)?.value;
     final confirmed = await confirmLiveAction(
       context,
       title: l.settingsRemoveChannel(label),
       action: l.remove,
     );
-    if (!mounted || !confirmed || controller.text != original) return;
+    if (!mounted || !confirmed) return;
+    // Losing focus to the dialog can save and normalize the same draft.
+    if (controller.text != original && controller.text != normalized) return;
     _mutate(controller.clear);
     await _saveTextSettings(onlyChannel: controller);
   }
@@ -317,7 +306,6 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
     AsyncValue<YoutubeLiveMetadataSummary> youtubeMetadata,
   ) {
     final dualYoutube = s.youtubeDualStreamEnabled;
-    final l10nPending = l.channelActionPending;
     final hasInput = Platform.values.any(
           (platform) => _channelField(platform).text.trim().isNotEmpty,
         ) ||
@@ -325,7 +313,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
         _form.ytVerticalUrl.text.trim().isNotEmpty;
 
     (ServiceStatus, String?) platformStatus(String id) =>
-        _restartingChannels.contains(id)
+        _restartingChannels.containsKey(id)
             ? (ServiceStatus.connecting, null)
             : statuses[id] ?? (ServiceStatus.connecting, null);
 
@@ -356,11 +344,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
       final retry =
           active && keys.any((id) => _canRetryChannel(platformStatus(id)));
       final stop = active && (!retry || keys.length == 2);
-      final reason = _channelActionPending
-          ? l10nPending
-          : !stop && !valid
-              ? l.channelTargetRequired
-              : null;
+      final reason = !stop && !valid ? l.channelTargetRequired : null;
       final caption = stop
           ? l.stopPlatform(label)
           : retry
@@ -383,9 +367,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
           ),
           if (retry && !stop)
             OutlinedButton(
-              onPressed: _channelActionPending
-                  ? null
-                  : () => _changeChannel(platform, stop: true),
+              onPressed: () => _changeChannel(platform, stop: true),
               style: secondarySettingsStyle(destructive: true),
               child: Text(l.stopPlatform(label)),
             ),
@@ -399,7 +381,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
             status(id, label),
             if (_canRetryChannel(platformStatus(id)))
               OutlinedButton(
-                onPressed: _channelActionPending || !_dualYoutubeUrlsAreValid
+                onPressed: !_dualYoutubeUrlsAreValid
                     ? null
                     : () => _changeChannel(Platform.youtube, retryId: id),
                 style: secondarySettingsStyle(),
@@ -437,11 +419,11 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   label: brand,
                   child: Switch(
                     value: controller.text.trim().isNotEmpty && enabled,
-                    onChanged: !_channelActionPending &&
-                            (target != null || _channelConfigured(s, platform))
-                        ? (value) => _saveChannelSettings(_enableChannel(
-                            ref.read(settingsProvider), platform, value))
-                        : null,
+                    onChanged:
+                        (target != null || _channelConfigured(s, platform))
+                            ? (value) => _saveChannelSettings(_enableChannel(
+                                ref.read(settingsProvider), platform, value))
+                            : null,
                     activeThumbColor: settingsAccentColor,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -473,16 +455,18 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
       );
     }
 
-    final enabledTargets = [
-      if (s.youtubeEnabled && !dualYoutube)
-        (Platform.youtube, _form.ytHandle.text),
-      if (s.twitchEnabled) (Platform.twitch, _form.twitch.text),
-      if (s.kickEnabled) (Platform.kick, _form.kick.text),
-    ].where((entry) => entry.$2.trim().isNotEmpty);
-    final hasChannels = (enabledTargets.isNotEmpty ||
-            (s.youtubeEnabled && dualYoutube && _dualYoutubeUrlsAreValid)) &&
-        enabledTargets
-            .every((entry) => _channelTarget(entry.$1, entry.$2) != null);
+    final hasChannels = Platform.values.any((platform) {
+      if (!_channelEnabled(s, platform)) return false;
+      if (platform == Platform.youtube && dualYoutube) {
+        return _form.ytHorizontalUrl.text.trim().isNotEmpty &&
+            _form.ytVerticalUrl.text.trim().isNotEmpty &&
+            (_dualYoutubeUrlsAreValid || _channelConfigured(s, platform));
+      }
+      final text = _channelField(platform).text.trim();
+      return text.isNotEmpty &&
+          (_channelConfigured(s, platform) ||
+              _channelTarget(platform, text) != null);
+    });
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -493,17 +477,29 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
           icon: Icons.sensors_rounded,
           children: [
             if (!hasInput) Text(l.channelEmptyHelp, style: settingsHintStyle),
-            if (_channelSaveFailed) ...[
-              Semantics(
-                  liveRegion: true,
-                  child: settingsStatus(l.liveSaveFailed, settingsErrorColor)),
-              OutlinedButton(
-                onPressed: () =>
-                    _saveChannelSettings(ref.read(settingsProvider)),
-                style: secondarySettingsStyle(),
-                child: Text(l.retry),
-              ),
-            ],
+            ValueListenableBuilder<bool>(
+              valueListenable: widget.channelSaveFailed,
+              builder: (_, failed, __) => failed
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Semantics(
+                          liveRegion: true,
+                          child: settingsStatus(
+                              l.liveSaveFailed, settingsErrorColor),
+                        ),
+                        OutlinedButton(
+                          onPressed: () =>
+                              _saveChannelSettings(ref.read(settingsProvider)),
+                          style: secondarySettingsStyle(),
+                          child: Text(l.retry),
+                        ),
+                      ],
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            if (!chatRequested && hasInput)
+              Text(l.channelIsolatedStartHint, style: settingsHintStyle),
             if (!dualYoutube)
               singleChannel(Platform.youtube, l.youtubeInputLabel,
                   l.youtubeInputHint, _form.ytFocus),
@@ -511,14 +507,12 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                 _form.twitchFocus),
             singleChannel(Platform.kick, l.kickSlug, l.channelIdentifierHint,
                 _form.kickFocus),
-            if (_channelActionPending)
-              Text(l10nPending, style: settingsHintStyle),
             if (!chatRequested ||
                 sessionPhase == ChatSessionPhase.failed ||
                 sessionPhase == ChatSessionPhase.ended) ...[
               ElevatedButton(
                 onPressed:
-                    hasChannels && !_channelActionPending ? _startChat : null,
+                    hasChannels ? () => _startChat(retry: chatRequested) : null,
                 style: primarySettingsStyle(),
                 child: Text(chatRequested ? l.retry : l.startChat),
               ),
@@ -527,10 +521,8 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
             ],
             if (chatRequested)
               OutlinedButton(
-                onPressed: _channelActionPending
-                    ? null
-                    : () =>
-                        ref.read(chatConnectionProvider.notifier).state = false,
+                onPressed: () =>
+                    ref.read(chatConnectionProvider.notifier).state = false,
                 style: secondarySettingsStyle(destructive: true),
                 child: Text(l.stop),
               ),

@@ -1693,7 +1693,7 @@
   "@channelInvalidName": { "placeholders": { "platform": { "type": "String" } } },
   "channelInclude": "Include {platform} when starting chat",
   "@channelInclude": { "placeholders": { "platform": { "type": "String" } } },
-  "channelActionPending": "Saving channel changes…",
+  "channelIsolatedStartHint": "Starting one platform while chat is stopped turns off the others.",
   "channelReconnecting": "{platform}: reconnecting automatically…",
   "@channelReconnecting": { "placeholders": { "platform": { "type": "String" } } },
   "startPlatform": "Start {platform}",

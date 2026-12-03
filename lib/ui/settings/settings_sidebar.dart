@@ -1,9 +1,16 @@
 part of 'package:airstream/ui/chat_screen.dart';
 
 class _SettingsSidebar extends ConsumerStatefulWidget {
-  const _SettingsSidebar({super.key, this.onClose});
+  const _SettingsSidebar({
+    super.key,
+    this.onClose,
+    required this.channelSaveFailed,
+    required this.onChannelSave,
+  });
 
   final VoidCallback? onClose;
+  final ValueNotifier<bool> channelSaveFailed;
+  final Future<void> Function(Future<void>) onChannelSave;
 
   @override
   ConsumerState<_SettingsSidebar> createState() => _SettingsSidebarState();
@@ -20,10 +27,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
   int _selectedTab = 0;
   bool _hasConnectedOverlay = false;
   bool _obsConnectionActionPending = false;
-  bool _channelActionPending = false;
-  bool _channelSaveFailed = false;
-  int _channelSaveRevision = 0;
-  final _restartingChannels = <String>{};
+  final _restartingChannels = <String, Timer>{};
   final _visitedTabs = <int>{0};
   final _tabPages = <int, Widget>{};
   final _tabContents = <int, Widget>{};
@@ -72,18 +76,28 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
       fireImmediately: true,
     );
     ref.listenManual(connectionStatusProvider, (previous, next) {
-      _restartingChannels.removeWhere(
-        (id) => previous?.valueOrNull?[id] != next.valueOrNull?[id],
-      );
+      for (final id in _restartingChannels.keys.toList()) {
+        if (previous?.valueOrNull?[id] != next.valueOrNull?[id]) {
+          _restartingChannels.remove(id)?.cancel();
+        }
+      }
     });
     ref.listenManual(chatConnectionProvider, (_, requested) {
-      if (!requested) _restartingChannels.clear();
+      if (!requested) _clearChannelRestarts();
     });
+  }
+
+  void _clearChannelRestarts() {
+    for (final timer in _restartingChannels.values) {
+      timer.cancel();
+    }
+    _restartingChannels.clear();
   }
 
   @override
   void dispose() {
     _textSettingsDebounce?.cancel();
+    _clearChannelRestarts();
     _highlightTimer?.cancel();
     _highlightedSection.dispose();
     _search.dispose();
@@ -114,7 +128,9 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
     _textSettingsDebounce?.cancel();
     _textSettingsDebounce = Timer(const Duration(milliseconds: 300), () {
       if (mounted) {
-        _saveTextSettings();
+        // A timer armed before Start must not commit a newer channel draft.
+        _saveTextSettings(
+            includeChannelDrafts: !ref.read(chatConnectionProvider));
       }
     });
   }
@@ -132,24 +148,46 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
   Future<void> _saveTextSettings({
     TextEditingController? onlyChannel,
     Platform? startPlatform,
+    bool includeChannelDrafts = true,
   }) async {
     if (onlyChannel == null) _textSettingsDebounce?.cancel();
     final notifier = ref.read(settingsProvider.notifier);
     final current = ref.read(settingsProvider);
 
-    String? takeEdit(TextEditingController controller) {
+    String? draft(TextEditingController controller) {
       if (onlyChannel != null && controller != onlyChannel) return null;
       final value = controller.text;
-      if (value == _lastSyncedText[controller]) return null;
-      _lastSyncedText[controller] = value;
+      return value == _lastSyncedText[controller] ? null : value;
+    }
+
+    String? takeEdit(TextEditingController controller) {
+      final value = draft(controller);
+      if (value != null) _lastSyncedText[controller] = value;
       return value;
     }
 
-    String? channelEdit(Platform platform, TextEditingController controller) {
-      final value = controller.text.trim();
+    var rejectedOnBlur = false;
+    void rejectChannelDraft(TextEditingController controller, FocusNode focus) {
+      if (focus.hasFocus) return;
+      takeEdit(controller);
+      rejectedOnBlur = true;
+    }
+
+    String? channelEdit(
+      Platform platform,
+      TextEditingController controller,
+      FocusNode focus,
+    ) {
+      if (!includeChannelDrafts) return null;
+      final value = draft(controller)?.trim();
+      if (value == null) return null;
       final target = _channelTarget(platform, value);
-      if (value.isNotEmpty && target == null) return null;
-      return takeEdit(controller) == null ? null : target?.value ?? '';
+      if (value.isNotEmpty && target == null) {
+        rejectChannelDraft(controller, focus);
+        return null;
+      }
+      takeEdit(controller);
+      return target?.value ?? '';
     }
 
     List<String>? filterList(TextEditingController controller) {
@@ -164,21 +202,41 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           : SettingsInputNormalizer.hexColor(value, fallback: fallback);
     }
 
-    String? streamEdit(TextEditingController controller) {
-      final value = controller.text.trim();
-      final other = controller == _form.ytHorizontalUrl
-          ? _form.ytVerticalUrl
-          : _form.ytHorizontalUrl;
-      final id = SettingsInputNormalizer.youtubeVideoId(value);
-      if (value.isNotEmpty &&
-          (id == null ||
-              id == SettingsInputNormalizer.youtubeVideoId(other.text))) {
+    String? streamDraft(TextEditingController controller, FocusNode focus) {
+      if (!includeChannelDrafts) return null;
+      final value = draft(controller)?.trim();
+      if (value != null &&
+          value.isNotEmpty &&
+          SettingsInputNormalizer.youtubeVideoId(value) == null) {
+        rejectChannelDraft(controller, focus);
         return null;
       }
-      return takeEdit(controller)?.trim();
+      return value;
     }
 
-    final youtube = channelEdit(Platform.youtube, _form.ytHandle);
+    var horizontal =
+        streamDraft(_form.ytHorizontalUrl, _form.ytHorizontalFocus);
+    var vertical = streamDraft(_form.ytVerticalUrl, _form.ytVerticalFocus);
+    if (horizontal != null || vertical != null) {
+      final horizontalId = SettingsInputNormalizer.youtubeVideoId(
+          horizontal ?? current.youtubeHorizontalUrl);
+      final verticalId = SettingsInputNormalizer.youtubeVideoId(
+          vertical ?? current.youtubeVerticalUrl);
+      if (horizontalId != null && horizontalId == verticalId) {
+        if (horizontal != null) {
+          rejectChannelDraft(_form.ytHorizontalUrl, _form.ytHorizontalFocus);
+        }
+        if (vertical != null) {
+          rejectChannelDraft(_form.ytVerticalUrl, _form.ytVerticalFocus);
+        }
+        horizontal = vertical = null;
+      }
+    }
+    if (horizontal != null) takeEdit(_form.ytHorizontalUrl);
+    if (vertical != null) takeEdit(_form.ytVerticalUrl);
+
+    final youtube =
+        channelEdit(Platform.youtube, _form.ytHandle, _form.ytFocus);
     final startingSession =
         startPlatform != null && !ref.read(chatConnectionProvider);
     final port = SettingsInputNormalizer.isValidOverlayPort(_form.port.text)
@@ -187,10 +245,11 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
     final next = current.copyWith(
       youtubeHandle: youtube,
       youtubeLiveId: youtube == null ? null : '',
-      youtubeHorizontalUrl: streamEdit(_form.ytHorizontalUrl),
-      youtubeVerticalUrl: streamEdit(_form.ytVerticalUrl),
-      twitchChannel: channelEdit(Platform.twitch, _form.twitch),
-      kickSlug: channelEdit(Platform.kick, _form.kick),
+      youtubeHorizontalUrl: horizontal,
+      youtubeVerticalUrl: vertical,
+      twitchChannel:
+          channelEdit(Platform.twitch, _form.twitch, _form.twitchFocus),
+      kickSlug: channelEdit(Platform.kick, _form.kick, _form.kickFocus),
       youtubeEnabled: startPlatform == Platform.youtube
           ? true
           : startingSession
@@ -261,16 +320,17 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
         current.ttsReferenceText == next.ttsReferenceText &&
         current.voiceCommandsWakeWord == next.voiceCommandsWakeWord) {
       _syncControllers(current);
+      if (rejectedOnBlur) _tabRevisions[0].value++;
       return;
     }
 
-    if (ref.read(chatConnectionProvider)) {
+    if (channelChanged && ref.read(chatConnectionProvider)) {
+      final statuses = ref.read(connectionStatusProvider).valueOrNull;
       for (final platform in Platform.values) {
         if (_channelConfigured(next, platform) &&
             (!_channelConfigured(current, platform) ||
                 !_sameChannel(current, next, platform))) {
-          final statuses = ref.read(connectionStatusProvider).valueOrNull;
-          _restartingChannels.addAll(
+          _showChannelRestarts(
             _channelStatusKeys(next, platform)
                 .where((id) => _canRetryChannel(statuses?[id])),
           );
@@ -280,7 +340,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
     final persisted = notifier.update(next);
     _syncControllers(ref.read(settingsProvider));
     if (channelChanged) {
-      await _showChannelSaveResult(persisted);
+      await widget.onChannelSave(persisted);
     } else {
       await saveLiveSettings(context, persisted);
     }
