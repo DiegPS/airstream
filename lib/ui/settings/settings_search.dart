@@ -144,6 +144,8 @@ List<SettingsSearchEntry> _index(AppLocalizations l) => [
       SettingsSearchEntry('appearance', 2, l.appearance, [
         l.settingsSearchAppearanceWords,
         l.fontSize,
+      ]),
+      SettingsSearchEntry('styleTextLayout', 2, l.styleTextLayout, [
         l.lineHeight,
         l.fontWeight,
         l.textAlignment,

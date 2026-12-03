@@ -119,7 +119,7 @@ void main() {
     expect(tester.takeException(), isNull);
 
     obs.add(const ObsState(error: 'private error'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('OBS: error de conexión'), findsOneWidget);
     expect(find.textContaining('private error'), findsNothing);
   });

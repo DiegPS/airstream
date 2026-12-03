@@ -4568,12 +4568,31 @@ class AppLocalizationsEs extends AppLocalizations {
       'Activa el servidor de superposición en los ajustes de OBS para ver la plantilla.';
 
   @override
-  String get nameColorHexFormat =>
-      'Usa #RRGGBB o #AARRGGBB. El valor alfa se ignora.';
+  String get styleTextLayout => 'Distribución del texto';
 
   @override
-  String get nameColorHexInvalid =>
-      'Escribe un color hexadecimal válido en formato #RRGGBB o #AARRGGBB.';
+  String get styleResetDefault => 'Restablecer valores';
+
+  @override
+  String get styleDefaultsRestored =>
+      'Se restauraron los valores predeterminados.';
+
+  @override
+  String get styleNeedsBubbles =>
+      'Activa las burbujas para ver su opacidad, sus esquinas y su sombra.';
+
+  @override
+  String get styleReadabilityHelp => 'Aclara los nombres con poco contraste.';
+
+  @override
+  String get styleLowContrast => 'Poco contraste con el fondo del chat.';
+
+  @override
+  String get nameColorHexFormat =>
+      'Usa #RGB o #RRGGBB, con o sin #. En #AARRGGBB se ignora el valor alfa.';
+
+  @override
+  String get nameColorHexInvalid => 'Escribe un color hexadecimal válido.';
 
   @override
   String alertTierDuplicate(String amount) {

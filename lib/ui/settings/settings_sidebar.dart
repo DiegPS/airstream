@@ -1108,7 +1108,9 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
                                     child: TickerMode(
                                       enabled:
                                           !searching && index == _selectedTab,
-                                      child: _tabPage(index),
+                                      child: index == 2
+                                          ? _stylePage()
+                                          : _tabPage(index),
                                     ),
                                   )
                                 : const SizedBox.shrink(),

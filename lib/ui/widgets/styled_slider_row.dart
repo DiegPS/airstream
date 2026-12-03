@@ -96,7 +96,6 @@ class StyledSliderRow extends StatelessWidget {
               activeTrackColor: effectiveAccent,
               inactiveTrackColor: const Color(0xFF2C2C2C),
               thumbColor: Colors.white,
-              overlayColor: effectiveAccent.withValues(alpha: 0.15),
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
               showValueIndicator: ShowValueIndicator.never,
@@ -104,6 +103,10 @@ class StyledSliderRow extends StatelessWidget {
             child: Slider(
               label: label,
               semanticFormatterCallback: _formatText,
+              overlayColor: WidgetStateProperty.fromMap({
+                WidgetState.focused: effectiveAccent.withValues(alpha: 0.48),
+                WidgetState.any: effectiveAccent.withValues(alpha: 0.15),
+              }),
               value: clampedValue,
               min: min,
               max: max,

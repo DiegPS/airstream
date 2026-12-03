@@ -481,6 +481,9 @@ Widget _settingsSwitch(
           value: value,
           onChanged: onChanged,
           activeThumbColor: settingsAccentColor,
+          overlayColor: const WidgetStateProperty.fromMap({
+            WidgetState.focused: settingsFocusColor,
+          }),
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
       ),
@@ -698,6 +701,13 @@ extension _ChatPreviewControls on _SettingsSidebarState {
   Widget _previewCard(WidgetRef ref, AppLocalizations l) => UiCard(
         title: l.chatPreview,
         icon: Icons.visibility_outlined,
-        children: [_previewSwitch(ref, l)],
+        children: [
+          _switchRow(
+            l.chatPreviewSwitch,
+            ref.watch(chatPreviewProvider),
+            (value) => ref.read(chatPreviewProvider.notifier).state = value,
+            help: l.chatPreviewDescription,
+          ),
+        ],
       );
 }

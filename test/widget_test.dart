@@ -1789,7 +1789,7 @@ void main() {
     await tester.tap(find.byTooltip('Appearance'));
     await tester.pump();
 
-    await tester.tap(find.descendant(
+    final previewSwitch = find.descendant(
       of: find
           .ancestor(
             of: find.text('Show sample messages'),
@@ -1797,7 +1797,9 @@ void main() {
           )
           .first,
       matching: find.byType(Switch),
-    ));
+    );
+    await tester.ensureVisible(previewSwitch);
+    await tester.tap(previewSwitch);
     await tester.pump();
     expect(find.textContaining('This is a long message', findRichText: true),
         findsOneWidget);

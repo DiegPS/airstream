@@ -38,6 +38,7 @@ import 'package:airstream/models/chat_message.dart'
     show
         ChatAuthor,
         ChatMessage,
+        MessageItem,
         Platform,
         PlatformDisplayName,
         YoutubeStreamOrientation;
@@ -968,6 +969,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             onFocusChange: _onChatListFocus,
             onKeyEvent: _onChatListKey,
             child: Semantics(
+              // Keep live rows out of the Windows semantics tree. The controls
+              // around the list still expose their labels.
+              excludeSemantics: io.Platform.isWindows,
               hint: l.chatMessageKeyboardHint,
               child: ListView.builder(
                 controller: _scrollController,

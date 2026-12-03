@@ -7199,16 +7199,52 @@ abstract class AppLocalizations {
   /// **'Turn on the overlay server in OBS settings to preview this template.'**
   String get templatePreviewServerOff;
 
+  /// No description provided for @styleTextLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Text layout'**
+  String get styleTextLayout;
+
+  /// No description provided for @styleResetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get styleResetDefault;
+
+  /// No description provided for @styleDefaultsRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Defaults restored.'**
+  String get styleDefaultsRestored;
+
+  /// No description provided for @styleNeedsBubbles.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on bubbles to see their opacity, corners and shadow.'**
+  String get styleNeedsBubbles;
+
+  /// No description provided for @styleReadabilityHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightens low-contrast name colors.'**
+  String get styleReadabilityHelp;
+
+  /// No description provided for @styleLowContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Low contrast against the chat background.'**
+  String get styleLowContrast;
+
   /// No description provided for @nameColorHexFormat.
   ///
   /// In en, this message translates to:
-  /// **'Use #RRGGBB or #AARRGGBB. The alpha value is ignored.'**
+  /// **'Use #RGB or #RRGGBB, with or without #. In #AARRGGBB, alpha is ignored.'**
   String get nameColorHexFormat;
 
   /// No description provided for @nameColorHexInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter a valid #RRGGBB or #AARRGGBB hex color.'**
+  /// **'Enter a valid hex color.'**
   String get nameColorHexInvalid;
 
   /// No description provided for @alertTierDuplicate.

@@ -4532,12 +4532,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn on the overlay server in OBS settings to preview this template.';
 
   @override
-  String get nameColorHexFormat =>
-      'Use #RRGGBB or #AARRGGBB. The alpha value is ignored.';
+  String get styleTextLayout => 'Text layout';
 
   @override
-  String get nameColorHexInvalid =>
-      'Enter a valid #RRGGBB or #AARRGGBB hex color.';
+  String get styleResetDefault => 'Reset to default';
+
+  @override
+  String get styleDefaultsRestored => 'Defaults restored.';
+
+  @override
+  String get styleNeedsBubbles =>
+      'Turn on bubbles to see their opacity, corners and shadow.';
+
+  @override
+  String get styleReadabilityHelp => 'Brightens low-contrast name colors.';
+
+  @override
+  String get styleLowContrast => 'Low contrast against the chat background.';
+
+  @override
+  String get nameColorHexFormat =>
+      'Use #RGB or #RRGGBB, with or without #. In #AARRGGBB, alpha is ignored.';
+
+  @override
+  String get nameColorHexInvalid => 'Enter a valid hex color.';
 
   @override
   String alertTierDuplicate(String amount) {

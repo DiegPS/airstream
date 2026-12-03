@@ -116,7 +116,8 @@ class _TextAndNamesCardState extends State<_TextAndNamesCard> {
     final color = await showDialog<String>(
       context: context,
       builder: (context) => _NameColorDialog(
-        color: widget.settings.nameColorSingle,
+        settings: widget.settings,
+        samples: _samples,
         l: l,
       ),
     );
@@ -161,6 +162,7 @@ class _TextAndNamesCardState extends State<_TextAndNamesCard> {
             key: const Key('font-family-custom'),
             controller: _customFont,
             onChanged: _editCustomFont,
+            textInputAction: TextInputAction.done,
             decoration: settingsInput(
               hint: l.chatFontOther,
               error: _invalidFont ? l.chatFontInvalid : null,
@@ -192,19 +194,28 @@ class _TextAndNamesCardState extends State<_TextAndNamesCard> {
           const SizedBox(height: 8),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              style: secondarySettingsStyle(),
-              onPressed: () => _pickColor(l),
-              icon: _nameColorSwatch(s.nameColorSingle),
-              label: Text(s.nameColorSingle),
+            child: Semantics(
+              label: l.nameColorHex,
+              child: OutlinedButton.icon(
+                style: secondarySettingsStyle(),
+                onPressed: () => _pickColor(l),
+                icon: _nameColorSwatch(s.nameColorSingle),
+                label: Text(s.nameColorSingle),
+              ),
             ),
           ),
+          if (_lowNameContrast(_nameColor(s.nameColorSingle), s, _samples))
+            settingsStatus(l.styleLowContrast, settingsWarningColor),
         ],
         const SizedBox(height: 8),
         _switchRow(l.nameRoleColors, s.nameRoleColors,
             (value) => widget.onChanged(s.copyWith(nameRoleColors: value))),
-        _switchRow(l.nameReadability, s.nameReadability,
-            (value) => widget.onChanged(s.copyWith(nameReadability: value))),
+        _switchRow(
+          l.nameReadability,
+          s.nameReadability,
+          (value) => widget.onChanged(s.copyWith(nameReadability: value)),
+          help: l.styleReadabilityHelp,
+        ),
         const SizedBox(height: 8),
         Wrap(
           key: const Key('name-color-preview'),
@@ -217,7 +228,7 @@ class _TextAndNamesCardState extends State<_TextAndNamesCard> {
                 decoration: BoxDecoration(
                   color: Color.alphaBlend(
                     chatBubbleBackground(sample, s),
-                    const Color(0xFF0D0D0D).withValues(alpha: s.bgOpacity),
+                    _namePreviewCanvas(s),
                   ),
                   borderRadius: BorderRadius.circular(6),
                 ),
@@ -252,15 +263,34 @@ class _TextAndNamesCardState extends State<_TextAndNamesCard> {
   }
 }
 
-Widget _nameColorSwatch(String hex) {
-  final color = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
-  return Icon(Icons.circle, color: Color(0xFF000000 | (color ?? 0xFFFFFF)));
+Color _nameColor(String hex) => Color(0xFF000000 |
+    (int.tryParse(hex.replaceFirst('#', ''), radix: 16) ?? 0xFFFFFF));
+
+Widget _nameColorSwatch(String hex) =>
+    Icon(Icons.circle, color: _nameColor(hex));
+
+Color _namePreviewCanvas(SettingsModel s) => Color.alphaBlend(
+      const Color(0xFF0D0D0D).withValues(alpha: s.bgOpacity),
+      const Color(0xFF393939),
+    );
+
+bool _lowNameContrast(Color color, SettingsModel s, List<ChatMessage> samples) {
+  final foreground = color.computeLuminance() + 0.05;
+  return samples.any((sample) {
+    final background =
+        Color.alphaBlend(chatBubbleBackground(sample, s), _namePreviewCanvas(s))
+                .computeLuminance() +
+            0.05;
+    return foreground / background < 4.5 && background / foreground < 4.5;
+  });
 }
 
 class _NameColorDialog extends StatefulWidget {
-  const _NameColorDialog({required this.color, required this.l});
+  const _NameColorDialog(
+      {required this.settings, required this.samples, required this.l});
 
-  final String color;
+  final SettingsModel settings;
+  final List<ChatMessage> samples;
   final AppLocalizations l;
 
   @override
@@ -268,57 +298,99 @@ class _NameColorDialog extends StatefulWidget {
 }
 
 class _NameColorDialogState extends State<_NameColorDialog> {
-  static final _argb = RegExp(r'^#?[0-9A-Fa-f]{8}$');
-  late String _hex = widget.color;
+  static final _shortRgb = RegExp(r'^[0-9A-Fa-f]{3}$');
+  static final _argb = RegExp(r'^[0-9A-Fa-f]{8}$');
+  late final _hex =
+      TextEditingController(text: widget.settings.nameColorSingle);
+
+  @override
+  void dispose() {
+    _hex.dispose();
+    super.dispose();
+  }
+
+  String get _color {
+    var input = _hex.text.trim().replaceFirst(RegExp(r'^#'), '');
+    if (_shortRgb.hasMatch(input)) {
+      input = input.split('').map((digit) => digit + digit).join();
+    } else if (_argb.hasMatch(input)) {
+      input = input.substring(2);
+    }
+    return SettingsInputNormalizer.hexColor('#$input', fallback: '');
+  }
+
+  void _apply() {
+    final color = _color;
+    if (color.isNotEmpty) Navigator.pop(context, color);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = widget.l;
-    final input = _hex.trim();
-    final color = SettingsInputNormalizer.hexColor(
-        _argb.hasMatch(input) ? input.substring(input.length - 6) : input,
-        fallback: '');
+    final color = _color;
+    final s = widget.settings.copyWith(nameColorSingle: color);
+    final sample = widget.samples.first;
     return AlertDialog(
+      scrollable: true,
       title: Text(l.nameColorSingle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Wrap(
-              children: [
-                for (final swatch in nameColorPalette)
-                  IconButton(
-                    tooltip: nameColorHex(swatch),
-                    icon: _nameColorSwatch(nameColorHex(swatch)),
-                    onPressed: () =>
-                        Navigator.pop(context, nameColorHex(swatch)),
-                  ),
-              ],
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            autofocus: true,
+            controller: _hex,
+            style: settingsFieldStyle,
+            decoration: settingsInput(
+              error: color.isEmpty ? l.nameColorHexInvalid : null,
+            ).copyWith(
+              labelText: l.nameColorHex,
+              helperText: l.nameColorHexFormat,
+              helperMaxLines: 4,
+              errorMaxLines: 3,
+              suffixIcon: color.isEmpty
+                  ? null
+                  : Semantics(
+                      image: true,
+                      label: '${l.nameColorHex} $color',
+                      child: _nameColorSwatch(color),
+                    ),
             ),
+            textInputAction: TextInputAction.done,
+            onEditingComplete: _apply,
+            onChanged: (_) => setState(() {}),
+          ),
+          if (color.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: settingsLabel(l.nameColorHex),
-            ),
-            TextFormField(
-              initialValue: _hex,
-              style: settingsFieldStyle,
-              decoration: settingsInput(
-                hint: '#RRGGBB',
-                error: color.isEmpty ? l.nameColorHexInvalid : null,
-              ).copyWith(
-                helperText: l.nameColorHexFormat,
-                helperMaxLines: 3,
-                errorMaxLines: 3,
+            ColoredBox(
+              color: Color.alphaBlend(
+                  chatBubbleBackground(sample, s), _namePreviewCanvas(s)),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(sample.author.name,
+                    key: const Key('style-name-draft'),
+                    style: settingsItemTitleStyle.copyWith(
+                        color: resolveNameColor(sample, s))),
               ),
-              textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) {
-                if (color.isNotEmpty) Navigator.pop(context, color);
-              },
-              onChanged: (value) => setState(() => _hex = value),
             ),
+            if (_lowNameContrast(_nameColor(color), s, widget.samples))
+              settingsStatus(l.styleLowContrast, settingsWarningColor),
           ],
-        ),
+          const SizedBox(height: 8),
+          Wrap(
+            children: [
+              for (final swatch in nameColorPalette)
+                IconButton(
+                  tooltip: nameColorHex(swatch),
+                  isSelected: color == nameColorHex(swatch),
+                  icon: _nameColorSwatch(nameColorHex(swatch)),
+                  selectedIcon: Icon(Icons.check_circle, color: swatch),
+                  onPressed: () =>
+                      setState(() => _hex.text = nameColorHex(swatch)),
+                ),
+            ],
+          ),
+        ],
       ),
       actions: [
         OutlinedButton(
@@ -328,7 +400,7 @@ class _NameColorDialogState extends State<_NameColorDialog> {
         ),
         ElevatedButton(
           style: dialogPrimaryStyle(),
-          onPressed: color.isEmpty ? null : () => Navigator.pop(context, color),
+          onPressed: color.isEmpty ? null : _apply,
           child: Text(l.nameColorUse),
         ),
       ],
