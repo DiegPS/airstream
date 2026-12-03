@@ -14,6 +14,10 @@ extension _SystemSettingsTabBuilder on _SettingsSidebarState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _searchSection('diagnostics', const DiagnosticsCard()),
+        _searchSection(
+          'aboutHelp',
+          AboutHelpCard(wrapShortcuts: _searchHeader('keyboard')),
+        ),
         UiCard(
           wrapHeader: _searchHeader('window'),
           title: l.desktopWindow,
@@ -56,7 +60,6 @@ extension _SystemSettingsTabBuilder on _SettingsSidebarState {
           ],
         ),
         UiCard(
-          wrapHeader: _searchHeader('keyboard'),
           title: l.keyboardShortcuts,
           icon: Icons.keyboard_rounded,
           children: [

@@ -1724,6 +1724,138 @@ abstract class AppLocalizations {
   /// **'Keyboard shortcuts'**
   String get keyboardShortcuts;
 
+  /// No description provided for @aboutHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About and help'**
+  String get aboutHelpTitle;
+
+  /// No description provided for @aboutHelpSearchWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Airstream version build support'**
+  String get aboutHelpSearchWords;
+
+  /// No description provided for @aboutDevelopmentBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Development build'**
+  String get aboutDevelopmentBuild;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutBuildNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Build {number}'**
+  String aboutBuildNumber(String number);
+
+  /// No description provided for @aboutCopyDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy diagnostics for support'**
+  String get aboutCopyDiagnostics;
+
+  /// No description provided for @shortcutReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts reference'**
+  String get shortcutReference;
+
+  /// No description provided for @shortcutChatGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get shortcutChatGroup;
+
+  /// No description provided for @shortcutSettingsGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get shortcutSettingsGroup;
+
+  /// No description provided for @shortcutArrowKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Up / Down'**
+  String get shortcutArrowKeys;
+
+  /// No description provided for @shortcutEnterKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter / Numpad Enter'**
+  String get shortcutEnterKeys;
+
+  /// No description provided for @shortcutMenuKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu key'**
+  String get shortcutMenuKey;
+
+  /// No description provided for @shortcutSelectMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a chat message'**
+  String get shortcutSelectMessage;
+
+  /// No description provided for @shortcutMessageActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Open actions for the selected message'**
+  String get shortcutMessageActions;
+
+  /// No description provided for @shortcutCloseSettingsDrawer.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the settings drawer'**
+  String get shortcutCloseSettingsDrawer;
+
+  /// No description provided for @shortcutSelectSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a settings search result'**
+  String get shortcutSelectSetting;
+
+  /// No description provided for @shortcutOpenSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the selected settings result'**
+  String get shortcutOpenSetting;
+
+  /// No description provided for @shortcutSaveTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save in the template editor'**
+  String get shortcutSaveTemplate;
+
+  /// No description provided for @shortcutCloseEditors.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the template or rule editor'**
+  String get shortcutCloseEditors;
+
+  /// No description provided for @shortcutCancelRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel shortcut recording'**
+  String get shortcutCancelRecording;
+
+  /// No description provided for @shortcutLeaveRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave recording and move focus'**
+  String get shortcutLeaveRecording;
+
+  /// No description provided for @shortcutInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid shortcut'**
+  String get shortcutInvalid;
+
   /// No description provided for @toggleTopBarShortcut.
   ///
   /// In en, this message translates to:

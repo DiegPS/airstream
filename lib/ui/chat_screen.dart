@@ -58,6 +58,7 @@ import 'package:airstream/settings/settings_input_normalizer.dart';
 import 'package:airstream/settings/settings_notifier.dart';
 import 'package:airstream/preview/sample_messages.dart';
 import 'package:airstream/ui/chat/paused_chat_view.dart';
+import 'package:airstream/ui/widgets/about_help_card.dart';
 import 'package:airstream/ui/widgets/chat_alignment.dart';
 import 'package:airstream/ui/widgets/chat_bubble.dart';
 import 'package:airstream/ui/widgets/chat_provider_event_banner.dart';

@@ -906,6 +906,82 @@ class AppLocalizationsEs extends AppLocalizations {
   String get keyboardShortcuts => 'Atajos de teclado';
 
   @override
+  String get aboutHelpTitle => 'Información y ayuda';
+
+  @override
+  String get aboutHelpSearchWords =>
+      'Acerca de Airstream versión compilación soporte';
+
+  @override
+  String get aboutDevelopmentBuild => 'Versión de desarrollo';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String aboutBuildNumber(String number) {
+    return 'Compilación $number';
+  }
+
+  @override
+  String get aboutCopyDiagnostics => 'Copiar diagnóstico para soporte';
+
+  @override
+  String get shortcutReference => 'Referencia de atajos de teclado';
+
+  @override
+  String get shortcutChatGroup => 'Chat';
+
+  @override
+  String get shortcutSettingsGroup => 'Ajustes';
+
+  @override
+  String get shortcutArrowKeys => 'Arriba / Abajo';
+
+  @override
+  String get shortcutEnterKeys => 'Enter / Enter numérico';
+
+  @override
+  String get shortcutMenuKey => 'Tecla Menú';
+
+  @override
+  String get shortcutSelectMessage => 'Seleccionar un mensaje del chat';
+
+  @override
+  String get shortcutMessageActions =>
+      'Abrir las acciones del mensaje seleccionado';
+
+  @override
+  String get shortcutCloseSettingsDrawer =>
+      'Cerrar el panel lateral de ajustes';
+
+  @override
+  String get shortcutSelectSetting =>
+      'Seleccionar un resultado de búsqueda en ajustes';
+
+  @override
+  String get shortcutOpenSetting =>
+      'Abrir el resultado seleccionado en ajustes';
+
+  @override
+  String get shortcutSaveTemplate => 'Guardar en el editor de plantillas';
+
+  @override
+  String get shortcutCloseEditors =>
+      'Cerrar el editor de plantillas o de reglas';
+
+  @override
+  String get shortcutCancelRecording => 'Cancelar la grabación del atajo';
+
+  @override
+  String get shortcutLeaveRecording => 'Salir de la grabación y mover el foco';
+
+  @override
+  String get shortcutInvalid => 'Atajo no válido';
+
+  @override
   String get toggleTopBarShortcut => 'Mostrar u ocultar la barra superior';
 
   @override

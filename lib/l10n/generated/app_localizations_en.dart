@@ -898,6 +898,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keyboardShortcuts => 'Keyboard shortcuts';
 
   @override
+  String get aboutHelpTitle => 'About and help';
+
+  @override
+  String get aboutHelpSearchWords => 'Airstream version build support';
+
+  @override
+  String get aboutDevelopmentBuild => 'Development build';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String aboutBuildNumber(String number) {
+    return 'Build $number';
+  }
+
+  @override
+  String get aboutCopyDiagnostics => 'Copy diagnostics for support';
+
+  @override
+  String get shortcutReference => 'Keyboard shortcuts reference';
+
+  @override
+  String get shortcutChatGroup => 'Chat';
+
+  @override
+  String get shortcutSettingsGroup => 'Settings';
+
+  @override
+  String get shortcutArrowKeys => 'Up / Down';
+
+  @override
+  String get shortcutEnterKeys => 'Enter / Numpad Enter';
+
+  @override
+  String get shortcutMenuKey => 'Menu key';
+
+  @override
+  String get shortcutSelectMessage => 'Select a chat message';
+
+  @override
+  String get shortcutMessageActions => 'Open actions for the selected message';
+
+  @override
+  String get shortcutCloseSettingsDrawer => 'Close the settings drawer';
+
+  @override
+  String get shortcutSelectSetting => 'Select a settings search result';
+
+  @override
+  String get shortcutOpenSetting => 'Open the selected settings result';
+
+  @override
+  String get shortcutSaveTemplate => 'Save in the template editor';
+
+  @override
+  String get shortcutCloseEditors => 'Close the template or rule editor';
+
+  @override
+  String get shortcutCancelRecording => 'Cancel shortcut recording';
+
+  @override
+  String get shortcutLeaveRecording => 'Leave recording and move focus';
+
+  @override
+  String get shortcutInvalid => 'Invalid shortcut';
+
+  @override
   String get toggleTopBarShortcut => 'Toggle top bar';
 
   @override

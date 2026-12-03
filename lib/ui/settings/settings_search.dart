@@ -341,10 +341,14 @@ List<SettingsSearchEntry> _index(AppLocalizations l) => [
           fallback: 'server'),
       SettingsSearchEntry('diagnostics', 7, l.diagnosticsTitle,
           [l.diagnosticsCopy, l.diagnosticsLogs]),
+      SettingsSearchEntry('aboutHelp', 7, l.aboutHelpTitle,
+          [l.aboutHelpSearchWords, l.aboutCopyDiagnostics]),
       SettingsSearchEntry('window', 7, l.desktopWindow,
           [l.clickThrough, l.alwaysOnTop, l.antiCapture]),
       SettingsSearchEntry('language', 7, l.language, [l.spanish, l.english]),
       SettingsSearchEntry('keyboard', 7, l.keyboardShortcuts, [
+        l.shortcutReference,
+        l.toggleSidebarShortcut,
         l.toggleTopBarShortcut,
         l.toggleAlwaysOnTopShortcut,
         l.toggleClickThroughShortcut
