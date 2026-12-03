@@ -58,7 +58,8 @@ class StyledSliderRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          ExcludeSemantics(
+              child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
@@ -88,7 +89,7 @@ class StyledSliderRow extends StatelessWidget {
                 ),
               ),
             ],
-          ),
+          )),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
               trackHeight: 3,
@@ -98,10 +99,11 @@ class StyledSliderRow extends StatelessWidget {
               overlayColor: effectiveAccent.withValues(alpha: 0.15),
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+              showValueIndicator: ShowValueIndicator.never,
             ),
             child: Slider(
-              semanticFormatterCallback: (value) =>
-                  '$label, ${_formatText(value)}',
+              label: label,
+              semanticFormatterCallback: _formatText,
               value: clampedValue,
               min: min,
               max: max,

@@ -1,5 +1,10 @@
 part of 'package:airstream/ui/chat_screen.dart';
 
+final _urlOnlyVoiceSample = RegExp(
+  r'^(?:(?:https?://|www\.)\S+(?:\s+|$))+$',
+  caseSensitive: false,
+);
+
 extension _AudioSettingsTabBuilder on _SettingsSidebarState {
   Widget _buildWhatToRead(
     AppLocalizations l,
@@ -17,13 +22,14 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
       Platform.twitch: 'Twitch',
       Platform.kick: 'Kick',
     };
+    final everyone = s.ttsRoles.contains(TtsRole.everyone);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l.ttsWhatToRead,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(l.ttsWhatToRead, style: settingsItemTitleStyle),
         const SizedBox(height: 8),
         _label(l.ttsReaderRoles),
+        Text(l.ttsRolesHelp, style: settingsHintStyle),
         Wrap(
           spacing: 6,
           children: [
@@ -31,9 +37,11 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
               FilterChip(
                 key: Key('tts-role-${role.key.name}'),
                 label: Text(role.value),
-                selected: s.ttsRoles.contains(role.key),
+                selected: everyone
+                    ? role.key == TtsRole.everyone
+                    : s.ttsRoles.contains(role.key),
                 onSelected: (selected) {
-                  final next = {...s.ttsRoles};
+                  final next = everyone ? <TtsRole>{} : {...s.ttsRoles};
                   if (selected && role.key == TtsRole.everyone) {
                     next
                       ..clear()
@@ -52,6 +60,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
         ),
         const SizedBox(height: 6),
         _label(l.ttsReaderPlatforms),
+        Text(l.ttsPlatformsHelp, style: settingsHintStyle),
         Wrap(
           spacing: 6,
           children: [
@@ -69,7 +78,16 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
           ],
         ),
         _switchRow(l.ttsAlwaysReadSupport, s.ttsAlwaysReadSupport,
-            (v) => _saveSetting(s.copyWith(ttsAlwaysReadSupport: v))),
+            (v) => _saveSetting(s.copyWith(ttsAlwaysReadSupport: v)),
+            help: l.ttsSupportHelp),
+        if (s.ttsRoles.isEmpty || s.ttsPlatforms.isEmpty)
+          Semantics(
+            liveRegion: true,
+            child: settingsStatus(
+              s.ttsAlwaysReadSupport ? l.ttsOnlySupport : l.ttsReadsNoChat,
+              settingsWarningColor,
+            ),
+          ),
         KeyedSubtree(
           key: const Key('tts-links'),
           child: _dropdownRow(
@@ -78,6 +96,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
             TtsLinks.values.map((link) => link.name).toList(),
             (v) =>
                 _saveSetting(s.copyWith(ttsLinks: TtsLinks.values.byName(v))),
+            stacked: true,
             optionLabel: (v) => switch (TtsLinks.values.byName(v)) {
               TtsLinks.read => l.ttsLinksRead,
               TtsLinks.sayLink => l.ttsLinksSay,
@@ -85,11 +104,42 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
             },
           ),
         ),
+        Text(l.ttsLinksHelp, style: settingsHintStyle),
         _switchRow(l.ttsSkipEmoteOnly, s.ttsSkipEmoteOnly,
-            (v) => _saveSetting(s.copyWith(ttsSkipEmoteOnly: v))),
+            (v) => _saveSetting(s.copyWith(ttsSkipEmoteOnly: v)),
+            help: l.ttsEmotesHelp),
+        Text(l.ttsBlockedWordsHelp, style: settingsHintStyle),
       ],
     );
   }
+
+  Widget _audioSilenceBar(BuildContext context, AppLocalizations l) =>
+      Consumer(builder: (context, ref, _) {
+        if (ref.watch(ttsBusyProvider).valueOrNull != true) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          child: SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              key: const Key('audio-silence'),
+              style: secondarySettingsStyle(destructive: true),
+              icon: const Icon(Icons.stop_rounded, size: 16),
+              label: Text(l.audioSilenceNow),
+              onPressed: () async {
+                try {
+                  await ref.read(appControllerProvider).silenceTts();
+                } catch (_) {
+                  if (context.mounted) {
+                    showLiveMessage(context, l.silenceTtsFailed);
+                  }
+                }
+              },
+            ),
+          ),
+        );
+      });
 
   Widget _buildAudioTab(
     WidgetRef ref,
@@ -98,12 +148,44 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
     SettingsModel s,
     SettingsNotifier notifier,
     AppController appController,
-    TtsLoadState? ttsLoadState,
+    AsyncValue<TtsLoadState> ttsLoad,
     bool ttsBusy,
     LiveCaptionsState captionsState,
     String captionsCopyUrl,
     bool overlayReady,
   ) {
+    final model = TtsModelCatalog.byId(s.ttsModelId);
+    final currentLoad = ttsLoad.valueOrNull;
+    final ttsLoadState = currentLoad?.modelId == model.id
+        ? currentLoad!
+        : TtsLoadState(
+            modelId: model.id,
+            phase:
+                ttsLoad.hasError ? TtsLoadPhase.error : TtsLoadPhase.checking,
+          );
+    final canPreview = ttsLoadState.isReady && !ttsBusy;
+    void preview() {
+      final draft = _form.ttsTest.text.trim();
+      final sample = draft.isEmpty ? l.ttsDefaultTestText : draft;
+      final latest = ref.read(settingsProvider);
+      final load = ref.read(ttsLoadStateProvider).valueOrNull;
+      if (!latest.ttsEnabled ||
+          load?.isReady != true ||
+          load?.modelId != model.id ||
+          latest.ttsModelId != s.ttsModelId) {
+        return;
+      }
+      if (model.needsReferenceText &&
+          latest.ttsReferenceAudioPath.isNotEmpty &&
+          latest.ttsReferenceText.trim().isEmpty) {
+        showLiveMessage(context, l.ttsNeedsTranscript);
+      } else if (_urlOnlyVoiceSample.hasMatch(sample)) {
+        showLiveMessage(context, l.ttsInvalidSample);
+      } else if (!appController.testTts(sample)) {
+        showLiveMessage(context, l.ttsPreviewBusy);
+      }
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -112,32 +194,37 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
           title: l.ttsCardTitle,
           icon: Icons.record_voice_over_rounded,
           description: l.ttsDescription,
-          trailing: Switch(
-            value: s.ttsEnabled,
-            onChanged: (v) => _saveSetting(s.copyWith(ttsEnabled: v)),
-            activeThumbColor: settingsAccentColor,
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
+          trailing: _settingsSwitch(l.ttsCardTitle, s.ttsEnabled,
+              (v) => _saveSetting(s.copyWith(ttsEnabled: v))),
           children: [
             if (s.ttsEnabled) ...[
-              if (ttsLoadState != null) ...[
-                _ttsStatusCard(
-                  l,
-                  ttsLoadState,
-                  onDownload: () async {
-                    try {
-                      await appController.downloadTtsModel();
-                    } catch (_) {
-                      if (context.mounted) {
-                        showLiveMessage(context, l.ttsStatusErrorDescription);
-                      }
+              _ttsStatusCard(
+                l,
+                ttsLoadState,
+                onDownload: () async {
+                  try {
+                    await appController.downloadTtsModel();
+                  } catch (_) {
+                    if (context.mounted) {
+                      showLiveMessage(context, l.ttsStatusErrorDescription);
                     }
-                  },
-                ),
-                const SizedBox(height: 8),
-              ],
+                  }
+                },
+              ),
+              const SizedBox(height: 8),
+              ElevatedButton.icon(
+                onPressed: canPreview ? preview : null,
+                icon: const Icon(Icons.volume_up_rounded, size: 16),
+                label: Text(l.testTts),
+                style: primarySettingsStyle(),
+              ),
+              if (ttsBusy) Text(l.ttsPreviewBusy, style: settingsHintStyle),
+              const SizedBox(height: 8),
+              _label(l.testText),
+              _field(_form.ttsTest, l.ttsTestTextHint,
+                  onSubmitted: canPreview ? (_) => preview() : null),
+              const SizedBox(height: 8),
               Builder(builder: (context) {
-                final model = TtsModelCatalog.byId(s.ttsModelId);
                 final engineId =
                     model.family == TtsModelFamily.vits ? 'piper' : model.id;
                 return Column(
@@ -169,15 +256,13 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                         ));
                       },
                       optionLabel: _ttsEngineName,
+                      stacked: true,
                     ),
                     Padding(
                       padding: const EdgeInsets.only(top: 2, bottom: 6),
                       child: Text(
                         _ttsModelDescription(l, model.id),
-                        style: const TextStyle(
-                          color: Colors.white54,
-                          fontSize: 11,
-                        ),
+                        style: settingsHintStyle,
                       ),
                     ),
                     Padding(
@@ -187,10 +272,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                           _formatByteSize(model.downloadBytes),
                           _formatByteSize(model.installedBytes),
                         ),
-                        style: const TextStyle(
-                          color: Colors.white38,
-                          fontSize: 10,
-                        ),
+                        style: settingsHintStyle,
                       ),
                     ),
                     if (model.licenseNotice != null)
@@ -207,7 +289,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                   ],
                 );
               }),
-              if (ttsLoadState?.isReady ?? false) ...[
+              if (ttsLoadState.isReady) ...[
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
@@ -227,7 +309,6 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                 const SizedBox(height: 4),
               ],
               Builder(builder: (context) {
-                final model = TtsModelCatalog.byId(s.ttsModelId);
                 final voice = model.voice(s.ttsVoice).id;
                 final languageOptions = model.family == TtsModelFamily.vits
                     ? const ['es-MX', 'es-ES']
@@ -248,6 +329,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                       model.voices.map((v) => v.id).toList(),
                       (v) => _saveSetting(s.copyWith(ttsVoice: v)),
                       optionLabel: (id) => _ttsVoiceLabel(l, model, id),
+                      stacked: true,
                     ),
                     _dropdownRow(
                       l.language,
@@ -269,25 +351,25 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                         ));
                       },
                       optionLabel: (id) => _ttsLanguageLabel(l, id),
+                      stacked: true,
                     ),
                     if (model.referenceMode != TtsReferenceMode.none) ...[
                       const SizedBox(height: 8),
-                      Row(
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          s.ttsReferenceAudioPath.isEmpty
+                              ? l.usingBundledVoice(
+                                  _ttsVoiceLabel(l, model, voice))
+                              : p.basename(s.ttsReferenceAudioPath),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: settingsHintStyle,
+                        ),
+                      ),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Expanded(
-                            child: Text(
-                              s.ttsReferenceAudioPath.isEmpty
-                                  ? l.usingBundledVoice(
-                                      _ttsVoiceLabel(l, model, voice))
-                                  : p.basename(s.ttsReferenceAudioPath),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white54,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ),
                           TextButton.icon(
                             onPressed: () async {
                               try {
@@ -302,7 +384,15 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                                 }
                                 final limit =
                                     const TemplateArchiveLimits().file;
-                                if (await selected.length() > limit) {
+                                final length = await selected.length();
+                                if (length == 0) {
+                                  if (context.mounted) {
+                                    showLiveMessage(
+                                        context, l.voiceReferenceUnreadable);
+                                  }
+                                  return;
+                                }
+                                if (length > limit) {
                                   if (context.mounted) {
                                     showLiveMessage(
                                         context,
@@ -364,44 +454,32 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                         const ['3', '4', '5', '6', '8', '12'],
                         (v) => _saveSetting(s.copyWith(ttsSteps: int.parse(v))),
                         optionLabel: (v) => l.ttsInferenceSteps(int.parse(v)),
+                        stacked: true,
                       ),
                     StyledSliderRow(
                       label: l.speed,
+                      wrapLabel: true,
                       value: s.ttsSpeed,
                       min: 0.6,
                       max: 1.6,
                       divisions: 20,
-                      unit: 'x',
+                      formatValue: (value) =>
+                          '${NumberFormat('0.00', l.localeName).format(value)}×',
                       onChanged: (v) => _saveSetting(s.copyWith(ttsSpeed: v)),
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: s.ttsSpeed == const SettingsModel().ttsSpeed
+                            ? null
+                            : () => _saveSetting(s.copyWith(
+                                ttsSpeed: const SettingsModel().ttsSpeed)),
+                        child: Text(l.ttsResetSpeed),
+                      ),
                     ),
                   ],
                 );
               }),
-              const SizedBox(height: 8),
-              _label(l.testText),
-              _field(_form.ttsTest, l.ttsTestTextHint),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: (ttsBusy || (ttsLoadState?.isLoading ?? false))
-                      ? null
-                      : () => appController.testTts(
-                            _form.ttsTest.text.trim().isEmpty
-                                ? l.ttsDefaultTestText
-                                : _form.ttsTest.text,
-                          ),
-                  icon: const Icon(Icons.volume_up_rounded, size: 16),
-                  label: Text(
-                    ttsBusy
-                        ? l.playingTts
-                        : (ttsLoadState?.isLoading ?? false)
-                            ? l.loadingTts
-                            : l.testTts,
-                  ),
-                  style: primarySettingsStyle(),
-                ),
-              ),
               const SizedBox(height: 12),
               _buildWhatToRead(l, s),
               const SizedBox(height: 8),
@@ -419,7 +497,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
               ),
               Text(
                 l.ttsUserCooldownHelp,
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: settingsHintStyle,
               ),
               const SizedBox(height: 8),
               StyledSliderRow(
@@ -434,6 +512,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                 ),
               ),
               const SizedBox(height: 8),
+              Text(l.ttsMaxCharactersHelp, style: settingsHintStyle),
               _label(l.ttsIgnoredUsers),
               _field(
                 _form.ttsIgnoredUsers,
@@ -454,6 +533,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                 l.commandMode,
                 s.ttsCommandMode,
                 (v) => _saveSetting(s.copyWith(ttsCommandMode: v)),
+                help: l.ttsCommandModeHelp,
               ),
               if (s.ttsCommandMode) ...[
                 const SizedBox(height: 8),
@@ -483,7 +563,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
             ] else ...[
               Text(
                 l.ttsDisabledHelp,
-                style: const TextStyle(color: Colors.white38, fontSize: 11),
+                style: settingsHintStyle,
               ),
             ],
           ],
@@ -493,16 +573,17 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
           title: l.localCaptions,
           icon: Icons.subtitles_rounded,
           description: l.captionsDescription,
-          trailing: Switch(
-            value: s.liveCaptionsEnabled,
-            onChanged: (v) => unawaited(_saveSetting(
+          trailing: _settingsSwitch(
+            l.localCaptions,
+            s.liveCaptionsEnabled,
+            (v) => _saveSetting(
               s.copyWith(liveCaptionsEnabled: v),
-            )),
-            activeThumbColor: settingsAccentColor,
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
           ),
           children: [
             if (s.liveCaptionsEnabled) ...[
+              _buildCaptionStatus(context, l, captionsState, appController),
+              const SizedBox(height: 8),
               Builder(builder: (context) {
                 final model = SpeechModelCatalog.byId(s.liveCaptionsModelId);
                 final source =
@@ -522,6 +603,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                         liveCaptionsTargetLanguage: value,
                       )),
                       optionLabel: (value) => _languageLabel(l, value),
+                      stacked: true,
                     ),
                     _dropdownRow(
                       l.captionOutput,
@@ -534,6 +616,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                         liveCaptionsTargetLanguage: value,
                       )),
                       optionLabel: (value) => _languageLabel(l, value),
+                      stacked: true,
                     ),
                   ],
                 );
@@ -572,7 +655,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                 const SizedBox(height: 4),
                 Text(
                   l.voiceCommandsExamples,
-                  style: const TextStyle(color: Colors.white38, fontSize: 10),
+                  style: settingsHintStyle,
                 ),
                 if (s.liveCaptionsSourceLanguage !=
                     s.liveCaptionsTargetLanguage) ...[
@@ -586,70 +669,6 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                     ),
                   ),
                 ],
-              ],
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                padding: settingsInsetCardPadding,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF222222),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFF333333)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _captionStatusDescription(l, captionsState.phase),
-                      style:
-                          const TextStyle(color: Colors.white70, fontSize: 11),
-                    ),
-                    if (captionsState.caption.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        captionsState.caption,
-                        style: const TextStyle(
-                          color: settingsAccentColor,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                    if (captionsState.progress case final progress?) ...[
-                      const SizedBox(height: 8),
-                      LinearProgressIndicator(
-                        value: progress,
-                        backgroundColor: const Color(0xFF333333),
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          settingsAccentColor,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (captionsState.phase == LiveCaptionsPhase.missingModel ||
-                  captionsState.phase == LiveCaptionsPhase.error) ...[
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
-                      try {
-                        await appController.downloadLiveCaptionsModel();
-                      } catch (_) {
-                        if (context.mounted) {
-                          showLiveMessage(context, l.captionStatusError);
-                        }
-                      }
-                    },
-                    icon: const Icon(Icons.download_rounded, size: 16),
-                    label: Text(
-                      '${l.downloadCaptionModel} (${_formatByteSize(SpeechModelCatalog.canary.package.downloadBytes)})',
-                    ),
-                    style: secondarySettingsStyle(),
-                  ),
-                ),
               ],
               if (s.liveCaptionsOverlayEnabled && overlayReady) ...[
                 const SizedBox(height: 8),
@@ -665,6 +684,60 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
             ],
           ],
         ),
+      ],
+    );
+  }
+
+  Widget _buildCaptionStatus(
+    BuildContext context,
+    AppLocalizations l,
+    LiveCaptionsState state,
+    AppController appController,
+  ) {
+    final phase = state.phase;
+    final color = switch (phase) {
+      LiveCaptionsPhase.error => settingsErrorColor,
+      LiveCaptionsPhase.listening ||
+      LiveCaptionsPhase.transcribing =>
+        settingsSuccessColor,
+      _ => settingsWarningColor,
+    };
+    final needsModel = phase == LiveCaptionsPhase.missingModel;
+    final failed = phase == LiveCaptionsPhase.error;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: settingsStatus(_captionStatusDescription(l, phase), color),
+        ),
+        if (failed) Text(l.captionRecoveryHelp, style: settingsHintStyle),
+        if (state.caption.isNotEmpty)
+          Text(state.caption, style: settingsItemTitleStyle),
+        if ((phase == LiveCaptionsPhase.downloading ||
+                phase == LiveCaptionsPhase.loading) &&
+            state.progress != null)
+          LinearProgressIndicator(value: state.progress, color: color),
+        if (needsModel || failed) ...[
+          const SizedBox(height: 6),
+          OutlinedButton.icon(
+            onPressed: () async {
+              try {
+                await appController.downloadLiveCaptionsModel();
+              } catch (_) {
+                if (context.mounted) {
+                  showLiveMessage(context, l.captionStatusError);
+                }
+              }
+            },
+            icon: Icon(failed ? Icons.refresh_rounded : Icons.download_rounded,
+                size: 16),
+            label: Text(failed
+                ? l.retry
+                : '${l.downloadCaptionModel} (${_formatByteSize(SpeechModelCatalog.canary.package.downloadBytes)})'),
+            style: secondarySettingsStyle(),
+          ),
+        ],
       ],
     );
   }

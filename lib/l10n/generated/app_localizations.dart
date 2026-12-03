@@ -725,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @testTts.
   ///
   /// In en, this message translates to:
-  /// **'Test TTS'**
+  /// **'Test voice'**
   String get testTts;
 
   /// No description provided for @ttsDisabledHelp.
@@ -1607,7 +1607,7 @@ abstract class AppLocalizations {
   /// No description provided for @captionStatusIdle.
   ///
   /// In en, this message translates to:
-  /// **'Offline captions are off.'**
+  /// **'Checking offline speech recognition…'**
   String get captionStatusIdle;
 
   /// No description provided for @captionStatusMissingModel.
@@ -2130,7 +2130,7 @@ abstract class AppLocalizations {
   /// No description provided for @ttsStatusIdleDescription.
   ///
   /// In en, this message translates to:
-  /// **'Download this model to use it.'**
+  /// **'This model has no voices installed yet. Download it to use its voices.'**
   String get ttsStatusIdleDescription;
 
   /// No description provided for @ttsStatusCheckingDescription.
@@ -2154,13 +2154,13 @@ abstract class AppLocalizations {
   /// No description provided for @ttsStatusReadyDescription.
   ///
   /// In en, this message translates to:
-  /// **'Ready for local synthesis.'**
+  /// **'This voice model is ready to use.'**
   String get ttsStatusReadyDescription;
 
   /// No description provided for @ttsStatusErrorDescription.
   ///
   /// In en, this message translates to:
-  /// **'The selected model could not be prepared.'**
+  /// **'Couldn’t prepare this voice model. Check your connection and free disk space, then retry or choose another model.'**
   String get ttsStatusErrorDescription;
 
   /// No description provided for @ttsInferenceSteps.
@@ -2172,7 +2172,7 @@ abstract class AppLocalizations {
   /// No description provided for @ttsTestTextHint.
   ///
   /// In en, this message translates to:
-  /// **'Type something to test the selected voice…'**
+  /// **'Leave blank to use the sample text.'**
   String get ttsTestTextHint;
 
   /// No description provided for @ttsDefaultTestText.
@@ -5937,6 +5937,102 @@ abstract class AppLocalizations {
   /// **'Keep visible until removed'**
   String get featuredKeepVisible;
 
+  /// No description provided for @audioSilenceNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Silence now'**
+  String get audioSilenceNow;
+
+  /// No description provided for @ttsPreviewBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice audio is active. Wait for it to finish or select Silence now.'**
+  String get ttsPreviewBusy;
+
+  /// No description provided for @ttsInvalidSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter some words to read. A URL by itself can’t be played.'**
+  String get ttsInvalidSample;
+
+  /// No description provided for @ttsNeedsTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the transcript for your WAV below, or switch back to the included sample.'**
+  String get ttsNeedsTranscript;
+
+  /// No description provided for @ttsResetSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset speed'**
+  String get ttsResetSpeed;
+
+  /// No description provided for @ttsRolesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose everyone or select the roles you want to hear.'**
+  String get ttsRolesHelp;
+
+  /// No description provided for @ttsPlatformsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which chats the voice reader can read.'**
+  String get ttsPlatformsHelp;
+
+  /// No description provided for @ttsSupportHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Skips role, platform and command filters for paid support. Content filters still apply.'**
+  String get ttsSupportHelp;
+
+  /// No description provided for @ttsOnlySupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Only eligible paid support messages will be read.'**
+  String get ttsOnlySupport;
+
+  /// No description provided for @ttsReadsNoChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one role and platform to read chat.'**
+  String get ttsReadsNoChat;
+
+  /// No description provided for @ttsLinksHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the URL, say “link”, or skip the entire message.'**
+  String get ttsLinksHelp;
+
+  /// No description provided for @ttsEmotesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Skips messages made up entirely of emotes or emoji.'**
+  String get ttsEmotesHelp;
+
+  /// No description provided for @ttsBlockedWordsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked words and phrases from your chat filters also apply to the voice reader.'**
+  String get ttsBlockedWordsHelp;
+
+  /// No description provided for @ttsMaxCharactersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer messages are shortened before they’re read.'**
+  String get ttsMaxCharactersHelp;
+
+  /// No description provided for @ttsCommandModeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Read chat messages that start with your command prefix.'**
+  String get ttsCommandModeHelp;
+
+  /// No description provided for @captionRecoveryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check microphone access and the default input in system settings. If the model didn’t download, check your connection and free disk space. Then retry.'**
+  String get captionRecoveryHelp;
+
   /// No description provided for @ttsWhatToRead.
   ///
   /// In en, this message translates to:
@@ -6000,7 +6096,7 @@ abstract class AppLocalizations {
   /// No description provided for @ttsLinksRead.
   ///
   /// In en, this message translates to:
-  /// **'Read the message'**
+  /// **'Read text without the URL'**
   String get ttsLinksRead;
 
   /// No description provided for @ttsLinksSay.

@@ -343,7 +343,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingTts => 'Loading TTS…';
 
   @override
-  String get testTts => 'Test TTS';
+  String get testTts => 'Test voice';
 
   @override
   String get ttsDisabledHelp =>
@@ -833,7 +833,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadCaptionModel => 'Download caption model';
 
   @override
-  String get captionStatusIdle => 'Offline captions are off.';
+  String get captionStatusIdle => 'Checking offline speech recognition…';
 
   @override
   String get captionStatusMissingModel =>
@@ -1127,7 +1127,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spanishSpain => 'Spanish (Spain)';
 
   @override
-  String get ttsStatusIdleDescription => 'Download this model to use it.';
+  String get ttsStatusIdleDescription =>
+      'This model has no voices installed yet. Download it to use its voices.';
 
   @override
   String get ttsStatusCheckingDescription =>
@@ -1142,11 +1143,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Loading the selected model into memory…';
 
   @override
-  String get ttsStatusReadyDescription => 'Ready for local synthesis.';
+  String get ttsStatusReadyDescription => 'This voice model is ready to use.';
 
   @override
   String get ttsStatusErrorDescription =>
-      'The selected model could not be prepared.';
+      'Couldn’t prepare this voice model. Check your connection and free disk space, then retry or choose another model.';
 
   @override
   String ttsInferenceSteps(int count) {
@@ -1154,7 +1155,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ttsTestTextHint => 'Type something to test the selected voice…';
+  String get ttsTestTextHint => 'Leave blank to use the sample text.';
 
   @override
   String get ttsDefaultTestText =>
@@ -3757,6 +3758,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featuredKeepVisible => 'Keep visible until removed';
 
   @override
+  String get audioSilenceNow => 'Silence now';
+
+  @override
+  String get ttsPreviewBusy =>
+      'Voice audio is active. Wait for it to finish or select Silence now.';
+
+  @override
+  String get ttsInvalidSample =>
+      'Enter some words to read. A URL by itself can’t be played.';
+
+  @override
+  String get ttsNeedsTranscript =>
+      'Enter the transcript for your WAV below, or switch back to the included sample.';
+
+  @override
+  String get ttsResetSpeed => 'Reset speed';
+
+  @override
+  String get ttsRolesHelp =>
+      'Choose everyone or select the roles you want to hear.';
+
+  @override
+  String get ttsPlatformsHelp =>
+      'Choose which chats the voice reader can read.';
+
+  @override
+  String get ttsSupportHelp =>
+      'Skips role, platform and command filters for paid support. Content filters still apply.';
+
+  @override
+  String get ttsOnlySupport =>
+      'Only eligible paid support messages will be read.';
+
+  @override
+  String get ttsReadsNoChat =>
+      'Select at least one role and platform to read chat.';
+
+  @override
+  String get ttsLinksHelp =>
+      'Skip the URL, say “link”, or skip the entire message.';
+
+  @override
+  String get ttsEmotesHelp =>
+      'Skips messages made up entirely of emotes or emoji.';
+
+  @override
+  String get ttsBlockedWordsHelp =>
+      'Blocked words and phrases from your chat filters also apply to the voice reader.';
+
+  @override
+  String get ttsMaxCharactersHelp =>
+      'Longer messages are shortened before they’re read.';
+
+  @override
+  String get ttsCommandModeHelp =>
+      'Read chat messages that start with your command prefix.';
+
+  @override
+  String get captionRecoveryHelp =>
+      'Check microphone access and the default input in system settings. If the model didn’t download, check your connection and free disk space. Then retry.';
+
+  @override
   String get ttsWhatToRead => 'What to read';
 
   @override
@@ -3787,7 +3850,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ttsLinks => 'Links';
 
   @override
-  String get ttsLinksRead => 'Read the message';
+  String get ttsLinksRead => 'Read text without the URL';
 
   @override
   String get ttsLinksSay => 'Say “link”';

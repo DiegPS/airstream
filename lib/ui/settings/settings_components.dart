@@ -290,11 +290,14 @@ Widget _ttsStatusCard(
           ],
         ),
         const SizedBox(height: 3),
-        Text(
-          _ttsStatusDescription(l, state.phase),
-          style: settingsHintStyle.copyWith(color: Colors.white70),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            _ttsStatusDescription(l, state.phase),
+            style: settingsHintStyle.copyWith(color: Colors.white70),
+          ),
         ),
-        if (isBusy) ...[
+        if (isBusy && state.progress != null) ...[
           const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
@@ -323,7 +326,9 @@ Widget _ttsStatusCard(
           OutlinedButton.icon(
             onPressed: onDownload,
             icon: const Icon(Icons.download_rounded, size: 15),
-            label: Text(l.downloadTtsModel),
+            label: Text(state.phase == TtsLoadPhase.error
+                ? l.retry
+                : l.downloadTtsModel),
             style: secondarySettingsStyle(),
           ),
         ],
@@ -441,8 +446,9 @@ Widget _platformStatusBadge(
 Widget _switchRow(
   String label,
   bool value,
-  ValueChanged<bool> onChanged,
-) =>
+  ValueChanged<bool> onChanged, {
+  String? help,
+}) =>
     Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -450,18 +456,33 @@ Widget _switchRow(
         children: [
           Expanded(
             flex: 2,
-            child: Text(
-              label,
-              style: settingsBodyStyle,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(child: Text(label, style: settingsBodyStyle)),
+                if (help != null) Text(help, style: settingsHintStyle),
+              ],
             ),
           ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeThumbColor: settingsAccentColor,
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
+          _settingsSwitch(label, value, onChanged),
         ],
+      ),
+    );
+
+Widget _settingsSwitch(
+  String label,
+  bool value,
+  ValueChanged<bool> onChanged,
+) =>
+    MergeSemantics(
+      child: Semantics(
+        label: label,
+        child: Switch(
+          value: value,
+          onChanged: onChanged,
+          activeThumbColor: settingsAccentColor,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
       ),
     );
 
@@ -471,48 +492,59 @@ Widget _dropdownRow(
   List<String> options,
   ValueChanged<String> onChanged, {
   String Function(String value)? optionLabel,
-}) =>
-    Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            flex: 3,
-            child: Text(
-              label,
-              style: settingsBodyStyle,
-            ),
+  bool stacked = false,
+}) {
+  final dropdown = Semantics(
+    label: label,
+    child: settingsDropdown<String>(
+      value: value,
+      items: [
+        for (final option in options)
+          DropdownMenuItem(
+            value: option,
+            child: Text(optionLabel?.call(option) ?? option,
+                maxLines: 2, overflow: TextOverflow.ellipsis),
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            flex: 2,
-            child: settingsDropdown<String>(
-              value: value,
-              items: options
-                  .map((e) => DropdownMenuItem(
-                        value: e,
-                        child: Text(optionLabel?.call(e) ?? e,
-                            maxLines: 2, overflow: TextOverflow.ellipsis),
-                      ))
-                  .toList(),
-              selectedItemBuilder: (context) => options
-                  .map((e) => Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          optionLabel?.call(e) ?? e,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ))
-                  .toList(),
-              onChanged: (v) {
-                if (v != null) onChanged(v);
-              },
-            ),
+      ],
+      selectedItemBuilder: (context) => [
+        for (final option in options)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(optionLabel?.call(option) ?? option,
+                maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
-        ],
-      ),
-    );
+      ],
+      onChanged: (v) {
+        if (v != null) onChanged(v);
+      },
+    ),
+  );
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: stacked
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [_label(label), dropdown],
+          )
+        : Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                flex: 3,
+                child: Text(
+                  label,
+                  style: settingsBodyStyle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                flex: 2,
+                child: dropdown,
+              ),
+            ],
+          ),
+  );
+}
 
 Widget _statusMessage(
   String message, {

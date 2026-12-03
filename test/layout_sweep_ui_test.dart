@@ -42,7 +42,10 @@ void main() {
                 return controller;
               }),
               ttsLoadStateProvider.overrideWith((_) => Stream.value(
-                    const TtsLoadState(phase: TtsLoadPhase.error),
+                    const TtsLoadState(
+                      modelId: 'pocket-tts-int8',
+                      phase: TtsLoadPhase.error,
+                    ),
                   )),
               templateLibraryProvider.overrideWith((ref) {
                 final library = _EmptyTemplates();

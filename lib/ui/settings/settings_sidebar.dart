@@ -781,6 +781,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           youtubeMetadata,
         );
       case 1:
+        final captions = ref.watch(liveCaptionsStateProvider);
         final overlayUrl = ref.watch(overlayUrlProvider);
         final overlayState =
             ref.watch(overlayServerStateProvider).valueOrNull ??
@@ -794,10 +795,14 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           s,
           notifier,
           ref.read(appControllerProvider),
-          ref.watch(ttsLoadStateProvider).valueOrNull,
+          ref.watch(ttsLoadStateProvider),
           ref.watch(ttsBusyProvider).valueOrNull ?? false,
-          ref.watch(liveCaptionsStateProvider).valueOrNull ??
-              const LiveCaptionsState(),
+          captions.valueOrNull ??
+              LiveCaptionsState(
+                phase: captions.hasError
+                    ? LiveCaptionsPhase.error
+                    : LiveCaptionsPhase.idle,
+              ),
           '$overlayCopyUrl/captions',
           overlayState.phase == OverlayServerPhase.ready,
         );
@@ -1081,6 +1086,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
                 ],
               ),
             ),
+            if (!searching && _selectedTab == 1) _audioSilenceBar(context, l),
             const Divider(height: 1, color: Color(0xFF242424)),
             Expanded(
               child: SettingsPanelTheme(

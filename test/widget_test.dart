@@ -969,7 +969,7 @@ void main() {
     await tester.tap(find.byTooltip('TTS and voice'));
     await tester.pump();
     expect(find.text('Voice reader (TTS)'), findsOneWidget);
-    expect(find.text('Lector de voz (TTS)'), findsNothing);
+    expect(find.text('Lector de voz'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -1331,9 +1331,9 @@ void main() {
     expect(find.text('Dashboard'), findsNothing);
     expect(find.text('Connections'), findsNothing);
 
-    await tester.tap(find.byTooltip('TTS y voz'));
+    await tester.tap(find.byTooltip('Lector de voz'));
     await tester.pump();
-    expect(find.text('Lector de voz (TTS)'), findsOneWidget);
+    expect(find.text('Lector de voz'), findsOneWidget);
     expect(find.text('Voice reader (TTS)'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());

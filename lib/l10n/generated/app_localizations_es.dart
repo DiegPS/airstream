@@ -320,7 +320,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String removeTtsModelConfirmationNamed(String model) {
-    return '$model se eliminará de este dispositivo y el TTS se desactivará. Podrás volver a descargarlo.';
+    return 'Se eliminará $model de este dispositivo y se desactivará el lector de voz. Podrás volver a descargar el modelo.';
   }
 
   @override
@@ -330,26 +330,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cancel => 'Cancelar';
 
   @override
-  String get ttsModelRemoved => 'El modelo TTS se eliminó.';
+  String get ttsModelRemoved => 'Se eliminó el modelo de voz.';
 
   @override
-  String get ttsModelRemovalFailed => 'No se pudo eliminar el modelo TTS.';
+  String get ttsModelRemovalFailed => 'No se pudo eliminar el modelo de voz.';
 
   @override
   String get testText => 'Texto de prueba';
 
   @override
-  String get playingTts => 'Reproduciendo TTS…';
+  String get playingTts => 'Leyendo en voz alta…';
 
   @override
-  String get loadingTts => 'Cargando TTS…';
+  String get loadingTts => 'Cargando la voz…';
 
   @override
-  String get testTts => 'Probar TTS';
+  String get testTts => 'Probar voz';
 
   @override
   String get ttsDisabledHelp =>
-      'Activa el TTS para elegir la voz y el idioma, y probar la reproducción.';
+      'Activa el lector de voz para elegir una voz y probarla.';
 
   @override
   String get obsIntegration => 'Integración con OBS';
@@ -840,7 +840,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get captionStatusIdle =>
-      'Los subtítulos sin conexión están desactivados.';
+      'Comprobando el reconocimiento de voz sin conexión…';
 
   @override
   String get captionStatusMissingModel =>
@@ -871,7 +871,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Fuente de navegador independiente para subtítulos y traducción en vivo.';
 
   @override
-  String get ttsAndVoice => 'TTS y voz';
+  String get ttsAndVoice => 'Lector de voz';
 
   @override
   String get obsAndOverlay => 'OBS y superposición';
@@ -1070,7 +1070,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get obsRecordingActive => 'Grabación: activa';
 
   @override
-  String get ttsCardTitle => 'Lector de voz (TTS)';
+  String get ttsCardTitle => 'Lector de voz';
 
   @override
   String voiceStatusBadge(String status) {
@@ -1143,7 +1143,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get spanishSpain => 'Español (España)';
 
   @override
-  String get ttsStatusIdleDescription => 'Descarga este modelo para usarlo.';
+  String get ttsStatusIdleDescription =>
+      'Este modelo aún no tiene voces instaladas. Descárgalo para usarlas.';
 
   @override
   String get ttsStatusCheckingDescription =>
@@ -1158,11 +1159,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cargando el modelo seleccionado en memoria…';
 
   @override
-  String get ttsStatusReadyDescription => 'Listo para leer en voz alta.';
+  String get ttsStatusReadyDescription => 'Ya puedes usar este modelo de voz.';
 
   @override
   String get ttsStatusErrorDescription =>
-      'No se pudo preparar el modelo seleccionado.';
+      'No se pudo preparar el modelo de voz. Revisa tu conexión y el espacio en disco, y vuelve a intentarlo o elige otro modelo.';
 
   @override
   String ttsInferenceSteps(int count) {
@@ -1170,7 +1171,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get ttsTestTextHint => 'Escribe algo para probar la voz seleccionada…';
+  String get ttsTestTextHint => 'Déjalo vacío para usar el texto de ejemplo.';
 
   @override
   String get ttsDefaultTestText =>
@@ -1571,7 +1572,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get silenceTts =>
-      'Silenciar TTS (omite la lectura actual y las pendientes)';
+      'Silenciar el lector de voz (detiene la lectura actual y borra la cola)';
 
   @override
   String get youtubeWaitingForLive => 'Esperando la transmisión de YouTube…';
@@ -3783,6 +3784,68 @@ class AppLocalizationsEs extends AppLocalizations {
   String get featuredKeepVisible => 'Mantener visible hasta quitarlo';
 
   @override
+  String get audioSilenceNow => 'Silenciar ahora';
+
+  @override
+  String get ttsPreviewBusy =>
+      'Hay una lectura en curso. Espera a que termine o selecciona «Silenciar ahora».';
+
+  @override
+  String get ttsInvalidSample =>
+      'Escribe algunas palabras para leer. Una URL por sí sola no se puede reproducir.';
+
+  @override
+  String get ttsNeedsTranscript =>
+      'Escribe la transcripción de tu WAV más abajo o vuelve a usar la muestra incluida.';
+
+  @override
+  String get ttsResetSpeed => 'Restablecer velocidad';
+
+  @override
+  String get ttsRolesHelp =>
+      'Elige «Todos» o selecciona los roles que quieres escuchar.';
+
+  @override
+  String get ttsPlatformsHelp =>
+      'Elige de qué chats puede leer el lector de voz.';
+
+  @override
+  String get ttsSupportHelp =>
+      'Los apoyos con monto omiten los filtros de rol, plataforma y comando. Los filtros de contenido siguen activos.';
+
+  @override
+  String get ttsOnlySupport =>
+      'Solo se leerán los apoyos con monto que cumplan los filtros de contenido.';
+
+  @override
+  String get ttsReadsNoChat =>
+      'Selecciona al menos un rol y una plataforma para leer el chat.';
+
+  @override
+  String get ttsLinksHelp =>
+      'Omite la URL, di «enlace» u omite el mensaje completo.';
+
+  @override
+  String get ttsEmotesHelp =>
+      'Omite mensajes que solo contienen emotes o emojis.';
+
+  @override
+  String get ttsBlockedWordsHelp =>
+      'Las palabras y frases bloqueadas en los filtros del chat también se aplican al lector de voz.';
+
+  @override
+  String get ttsMaxCharactersHelp =>
+      'Los mensajes más largos se recortan antes de leerlos.';
+
+  @override
+  String get ttsCommandModeHelp =>
+      'Lee los mensajes del chat que empiezan con tu prefijo de comando.';
+
+  @override
+  String get captionRecoveryHelp =>
+      'Revisa el permiso del micrófono y la entrada predeterminada en los ajustes del sistema. Si falló la descarga, revisa tu conexión y el espacio en disco. Luego vuelve a intentarlo.';
+
+  @override
   String get ttsWhatToRead => 'Qué leer';
 
   @override
@@ -3813,7 +3876,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ttsLinks => 'Enlaces';
 
   @override
-  String get ttsLinksRead => 'Leer el mensaje';
+  String get ttsLinksRead => 'Leer el texto sin la URL';
 
   @override
   String get ttsLinksSay => 'Decir «enlace»';
