@@ -1,5 +1,15 @@
 part of 'package:airstream/ui/chat_screen.dart';
 
+String _channelConnectingText(
+    AppLocalizations l, String label, String? detail) {
+  if (detail == youtubeWaitingForLiveStatus) {
+    return l.youtubeWaitingForLiveDetail;
+  }
+  return detail == null || detail.isEmpty
+      ? l.platformStatusConnecting(label)
+      : l.channelReconnecting(label);
+}
+
 class _ConnectionDots extends ConsumerWidget {
   const _ConnectionDots();
 
@@ -83,9 +93,8 @@ class _ConnectionDots extends ConsumerWidget {
                   _ => l.youtubePartiallyConnected,
                 },
               ServiceStatus.connected => l.platformStatusConnected(p.$4),
-              ServiceStatus.connecting => s?.$2 == youtubeWaitingForLiveStatus
-                  ? l.youtubeWaitingForLive
-                  : l.platformStatusConnecting(p.$4),
+              ServiceStatus.connecting =>
+                _channelConnectingText(l, p.$4, s?.$2),
               ServiceStatus.error => l.platformConnectionFailed(p.$4),
               ServiceStatus.idle => l.platformStatusIdle(p.$4),
               ServiceStatus.ended => l.youtubeBroadcastEnded,

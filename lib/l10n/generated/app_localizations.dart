@@ -7144,6 +7144,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fill in this field to enable the connection.'**
   String get settingsEnableChannelHelp;
+
+  /// No description provided for @channelEmptyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a channel name or link.'**
+  String get channelEmptyHelp;
+
+  /// No description provided for @channelTargetRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid channel or link first.'**
+  String get channelTargetRequired;
+
+  /// No description provided for @channelInvalidYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a YouTube @handle, channel ID, video ID, or YouTube link.'**
+  String get channelInvalidYoutube;
+
+  /// No description provided for @channelInvalidName.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a {platform} channel name or a link to its channel page.'**
+  String channelInvalidName(String platform);
+
+  /// No description provided for @channelInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Include {platform} when starting chat'**
+  String channelInclude(String platform);
+
+  /// No description provided for @channelActionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving channel changes…'**
+  String get channelActionPending;
+
+  /// No description provided for @channelReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'{platform}: reconnecting automatically…'**
+  String channelReconnecting(String platform);
+
+  /// No description provided for @startPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {platform}'**
+  String startPlatform(String platform);
+
+  /// No description provided for @stopPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop {platform}'**
+  String stopPlatform(String platform);
 }
 
 class _AppLocalizationsDelegate

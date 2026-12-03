@@ -139,6 +139,12 @@ void main() {
     expect(settings.state.twitchChannel, 'canal');
     expect(tester.widget<Switch>(toggle('Twitch')).onChanged, isNotNull);
     expect(help, findsNWidgets(2));
+    // Enter in a valid channel field starts that platform.
+    final container = ProviderScope.containerOf(
+        tester.element(find.byType(AirstreamApp)));
+    expect(container.read(chatConnectionProvider), isTrue);
+    container.read(chatConnectionProvider.notifier).state = false;
+    await tester.pump(const Duration(seconds: 11));
     expect(tester.takeException(), isNull);
   });
 

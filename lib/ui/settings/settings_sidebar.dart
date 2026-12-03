@@ -20,6 +20,10 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
   int _selectedTab = 0;
   bool _hasConnectedOverlay = false;
   bool _obsConnectionActionPending = false;
+  bool _channelActionPending = false;
+  bool _channelSaveFailed = false;
+  int _channelSaveRevision = 0;
+  final _restartingChannels = <String>{};
   final _visitedTabs = <int>{0};
   final _tabPages = <int, Widget>{};
   final _tabContents = <int, Widget>{};
@@ -67,6 +71,14 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
       (_, next) => _syncControllers(next),
       fireImmediately: true,
     );
+    ref.listenManual(connectionStatusProvider, (previous, next) {
+      _restartingChannels.removeWhere(
+        (id) => previous?.valueOrNull?[id] != next.valueOrNull?[id],
+      );
+    });
+    ref.listenManual(chatConnectionProvider, (_, requested) {
+      if (!requested) _restartingChannels.clear();
+    });
   }
 
   @override
@@ -117,7 +129,10 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
   Future<void> _saveSetting(SettingsModel settings) => saveLiveSettings(
       context, ref.read(settingsProvider.notifier).update(settings));
 
-  Future<void> _saveTextSettings({TextEditingController? onlyChannel}) async {
+  Future<void> _saveTextSettings({
+    TextEditingController? onlyChannel,
+    Platform? startPlatform,
+  }) async {
     if (onlyChannel == null) _textSettingsDebounce?.cancel();
     final notifier = ref.read(settingsProvider.notifier);
     final current = ref.read(settingsProvider);
@@ -130,11 +145,11 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
       return value;
     }
 
-    String? platformChannel(TextEditingController controller) {
-      final value = takeEdit(controller);
-      return value == null
-          ? null
-          : SettingsInputNormalizer.platformChannel(value);
+    String? channelEdit(Platform platform, TextEditingController controller) {
+      final value = controller.text.trim();
+      final target = _channelTarget(platform, value);
+      if (value.isNotEmpty && target == null) return null;
+      return takeEdit(controller) == null ? null : target?.value ?? '';
     }
 
     List<String>? filterList(TextEditingController controller) {
@@ -149,17 +164,48 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           : SettingsInputNormalizer.hexColor(value, fallback: fallback);
     }
 
-    final youtube = takeEdit(_form.ytHandle);
+    String? streamEdit(TextEditingController controller) {
+      final value = controller.text.trim();
+      final other = controller == _form.ytHorizontalUrl
+          ? _form.ytVerticalUrl
+          : _form.ytHorizontalUrl;
+      final id = SettingsInputNormalizer.youtubeVideoId(value);
+      if (value.isNotEmpty &&
+          (id == null ||
+              id == SettingsInputNormalizer.youtubeVideoId(other.text))) {
+        return null;
+      }
+      return takeEdit(controller)?.trim();
+    }
+
+    final youtube = channelEdit(Platform.youtube, _form.ytHandle);
+    final startingSession =
+        startPlatform != null && !ref.read(chatConnectionProvider);
     final port = SettingsInputNormalizer.isValidOverlayPort(_form.port.text)
         ? takeEdit(_form.port)
         : null;
     final next = current.copyWith(
-      youtubeHandle: youtube?.trim(),
+      youtubeHandle: youtube,
       youtubeLiveId: youtube == null ? null : '',
-      youtubeHorizontalUrl: takeEdit(_form.ytHorizontalUrl)?.trim(),
-      youtubeVerticalUrl: takeEdit(_form.ytVerticalUrl)?.trim(),
-      twitchChannel: platformChannel(_form.twitch),
-      kickSlug: platformChannel(_form.kick),
+      youtubeHorizontalUrl: streamEdit(_form.ytHorizontalUrl),
+      youtubeVerticalUrl: streamEdit(_form.ytVerticalUrl),
+      twitchChannel: channelEdit(Platform.twitch, _form.twitch),
+      kickSlug: channelEdit(Platform.kick, _form.kick),
+      youtubeEnabled: startPlatform == Platform.youtube
+          ? true
+          : startingSession
+              ? false
+              : null,
+      twitchEnabled: startPlatform == Platform.twitch
+          ? true
+          : startingSession
+              ? false
+              : null,
+      kickEnabled: startPlatform == Platform.kick
+          ? true
+          : startingSession
+              ? false
+              : null,
       blockedUsers: filterList(_form.blockedUsers),
       blockedWords: filterList(_form.blockedWords),
       highlightWords: filterList(_form.highlightWords),
@@ -182,12 +228,16 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
       voiceCommandsWakeWord: takeEdit(_form.voiceWakeWord)?.trim(),
     );
 
-    if (current.youtubeHandle == next.youtubeHandle &&
-        current.youtubeLiveId == next.youtubeLiveId &&
-        current.youtubeHorizontalUrl == next.youtubeHorizontalUrl &&
-        current.youtubeVerticalUrl == next.youtubeVerticalUrl &&
-        current.twitchChannel == next.twitchChannel &&
-        current.kickSlug == next.kickSlug &&
+    final channelChanged = current.youtubeEnabled != next.youtubeEnabled ||
+        current.twitchEnabled != next.twitchEnabled ||
+        current.kickEnabled != next.kickEnabled ||
+        current.youtubeHandle != next.youtubeHandle ||
+        current.youtubeLiveId != next.youtubeLiveId ||
+        current.youtubeHorizontalUrl != next.youtubeHorizontalUrl ||
+        current.youtubeVerticalUrl != next.youtubeVerticalUrl ||
+        current.twitchChannel != next.twitchChannel ||
+        current.kickSlug != next.kickSlug;
+    if (!channelChanged &&
         SettingsInputNormalizer.listsEqual(
           current.blockedUsers,
           next.blockedUsers,
@@ -214,23 +264,26 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
       return;
     }
 
+    if (ref.read(chatConnectionProvider)) {
+      for (final platform in Platform.values) {
+        if (_channelConfigured(next, platform) &&
+            (!_channelConfigured(current, platform) ||
+                !_sameChannel(current, next, platform))) {
+          final statuses = ref.read(connectionStatusProvider).valueOrNull;
+          _restartingChannels.addAll(
+            _channelStatusKeys(next, platform)
+                .where((id) => _canRetryChannel(statuses?[id])),
+          );
+        }
+      }
+    }
     final persisted = notifier.update(next);
     _syncControllers(ref.read(settingsProvider));
-    await saveLiveSettings(context, persisted);
-  }
-
-  Future<void> _startChat() async {
-    await _saveTextSettings();
-    if (!mounted) return;
-    if (ref.read(chatConnectionProvider)) {
-      ref.read(appControllerProvider).retryChatConnections();
+    if (channelChanged) {
+      await _showChannelSaveResult(persisted);
     } else {
-      ref.read(chatConnectionProvider.notifier).state = true;
+      await saveLiveSettings(context, persisted);
     }
-  }
-
-  Future<void> _stopChat() async {
-    ref.read(chatConnectionProvider.notifier).state = false;
   }
 
   void _syncController(
@@ -374,14 +427,13 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _label(label),
-              _field(
+              _channelInput(
+                Platform.youtube,
                 controller,
+                focusNode,
+                label,
                 AppLocalizations.of(context)!.youtubeStreamUrlHint,
-                focusNode: focusNode,
-                errorText: errorText,
-                onChanged: (_) => _mutate(() {}),
-                onSubmitted: (_) => _saveTextSettings(onlyChannel: controller),
-                onClear: () => _clearChannel(controller, label),
+                error: errorText,
               ),
             ],
           ),
@@ -654,26 +706,17 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
     switch (index) {
       case 0:
         final sessionPhase = ref.watch(chatSessionPhaseProvider);
-        final isRunning = sessionPhase == ChatSessionPhase.connecting ||
-            sessionPhase == ChatSessionPhase.connected ||
-            sessionPhase == ChatSessionPhase.partiallyConnected;
+        final requested = ref.watch(chatConnectionProvider);
         final connectionStatus =
             ref.watch(connectionStatusProvider).valueOrNull ?? {};
         final youtubeMetadata = ref.watch(youtubeMetadataProvider);
-        final hasChannels = (s.youtubeEnabled &&
-                (s.youtubeDualStreamEnabled
-                    ? _dualYoutubeUrlsAreValid
-                    : _form.ytHandle.text.trim().isNotEmpty)) ||
-            (s.twitchEnabled && _form.twitch.text.trim().isNotEmpty) ||
-            (s.kickEnabled && _form.kick.text.trim().isNotEmpty);
         return _buildChannelsTab(
           ref,
           context,
           l,
           s,
-          isRunning,
+          requested || sessionPhase != ChatSessionPhase.idle,
           sessionPhase,
-          hasChannels,
           connectionStatus,
           youtubeMetadata,
         );

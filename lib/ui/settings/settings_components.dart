@@ -514,62 +514,6 @@ Widget _dropdownRow(
       ),
     );
 
-Widget _inlineErrorMessage(
-  AppLocalizations l,
-  String platform, {
-  required VoidCallback onRetry,
-}) {
-  return Container(
-    width: double.infinity,
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-    decoration: BoxDecoration(
-      color: const Color(0xFFB3261E).withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(
-        color: settingsErrorColor.withValues(alpha: 0.4),
-      ),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 1),
-          child: Icon(
-            Icons.error_outline_rounded,
-            size: 15,
-            color: Color(0xFFFF8A80),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            l.platformConnectionFailed(platform),
-            style: const TextStyle(
-              color: settingsErrorColor,
-              fontSize: 11,
-              height: 1.3,
-            ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        TextButton(
-          onPressed: onRetry,
-          style: TextButton.styleFrom(
-            foregroundColor: settingsErrorColor,
-            visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            minimumSize: const Size(0, 28),
-          ),
-          child: Text(
-            l.retryPlatform(platform),
-            style: const TextStyle(fontSize: 10),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 Widget _statusMessage(
   String message, {
   required Color color,

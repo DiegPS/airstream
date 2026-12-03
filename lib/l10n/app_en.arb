@@ -1685,5 +1685,19 @@
   "sidebarStatusConnected": "Connected",
   "sidebarStatusPartial": "Partially connected",
   "sidebarStatusFailed": "Connection failed",
-  "settingsEnableChannelHelp": "Fill in this field to enable the connection."
+  "settingsEnableChannelHelp": "Fill in this field to enable the connection.",
+  "channelEmptyHelp": "Paste a channel name or link.",
+  "channelTargetRequired": "Enter a valid channel or link first.",
+  "channelInvalidYoutube": "Use a YouTube @handle, channel ID, video ID, or YouTube link.",
+  "channelInvalidName": "Use a {platform} channel name or a link to its channel page.",
+  "@channelInvalidName": { "placeholders": { "platform": { "type": "String" } } },
+  "channelInclude": "Include {platform} when starting chat",
+  "@channelInclude": { "placeholders": { "platform": { "type": "String" } } },
+  "channelActionPending": "Saving channel changes…",
+  "channelReconnecting": "{platform}: reconnecting automatically…",
+  "@channelReconnecting": { "placeholders": { "platform": { "type": "String" } } },
+  "startPlatform": "Start {platform}",
+  "@startPlatform": { "placeholders": { "platform": { "type": "String" } } },
+  "stopPlatform": "Stop {platform}",
+  "@stopPlatform": { "placeholders": { "platform": { "type": "String" } } }
 }

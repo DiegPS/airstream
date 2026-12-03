@@ -4493,4 +4493,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsEnableChannelHelp =>
       'Fill in this field to enable the connection.';
+
+  @override
+  String get channelEmptyHelp => 'Paste a channel name or link.';
+
+  @override
+  String get channelTargetRequired => 'Enter a valid channel or link first.';
+
+  @override
+  String get channelInvalidYoutube =>
+      'Use a YouTube @handle, channel ID, video ID, or YouTube link.';
+
+  @override
+  String channelInvalidName(String platform) {
+    return 'Use a $platform channel name or a link to its channel page.';
+  }
+
+  @override
+  String channelInclude(String platform) {
+    return 'Include $platform when starting chat';
+  }
+
+  @override
+  String get channelActionPending => 'Saving channel changes…';
+
+  @override
+  String channelReconnecting(String platform) {
+    return '$platform: reconnecting automatically…';
+  }
+
+  @override
+  String startPlatform(String platform) {
+    return 'Start $platform';
+  }
+
+  @override
+  String stopPlatform(String platform) {
+    return 'Stop $platform';
+  }
 }

@@ -1390,5 +1390,14 @@
   "sidebarStatusConnected": "Conexión activa",
   "sidebarStatusPartial": "Conexión parcial",
   "sidebarStatusFailed": "Error de conexión",
-  "settingsEnableChannelHelp": "Completa este campo para activar la conexión."
+  "settingsEnableChannelHelp": "Completa este campo para activar la conexión.",
+  "channelEmptyHelp": "Pega un nombre de canal o enlace.",
+  "channelTargetRequired": "Primero escribe un canal o enlace válido.",
+  "channelInvalidYoutube": "Usa un @usuario, ID de canal o video, o un enlace de YouTube.",
+  "channelInvalidName": "Usa un nombre de canal de {platform} o un enlace a su página.",
+  "channelInclude": "Incluye {platform} al iniciar el chat",
+  "channelActionPending": "Guardando cambios de los canales…",
+  "channelReconnecting": "{platform}: reconectando automáticamente…",
+  "startPlatform": "Iniciar {platform}",
+  "stopPlatform": "Detener {platform}"
 }

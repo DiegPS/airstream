@@ -4529,4 +4529,43 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsEnableChannelHelp =>
       'Completa este campo para activar la conexión.';
+
+  @override
+  String get channelEmptyHelp => 'Pega un nombre de canal o enlace.';
+
+  @override
+  String get channelTargetRequired =>
+      'Primero escribe un canal o enlace válido.';
+
+  @override
+  String get channelInvalidYoutube =>
+      'Usa un @usuario, ID de canal o video, o un enlace de YouTube.';
+
+  @override
+  String channelInvalidName(String platform) {
+    return 'Usa un nombre de canal de $platform o un enlace a su página.';
+  }
+
+  @override
+  String channelInclude(String platform) {
+    return 'Incluye $platform al iniciar el chat';
+  }
+
+  @override
+  String get channelActionPending => 'Guardando cambios de los canales…';
+
+  @override
+  String channelReconnecting(String platform) {
+    return '$platform: reconectando automáticamente…';
+  }
+
+  @override
+  String startPlatform(String platform) {
+    return 'Iniciar $platform';
+  }
+
+  @override
+  String stopPlatform(String platform) {
+    return 'Detener $platform';
+  }
 }
