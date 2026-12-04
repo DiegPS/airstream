@@ -79,7 +79,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                   event.logicalKey != LogicalKeyboardKey.numpadEnter)) {
             return KeyEventResult.ignored;
           }
-          if (event is KeyDownEvent) _changeChannel(platform);
+          if (event is KeyDownEvent) _saveTextSettings(onlyChannel: controller);
           return KeyEventResult.handled;
         },
         child: Semantics(
@@ -89,8 +89,8 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
             hint,
             focusNode: focus,
             errorText: error,
-            onChanged: (_) => _channelEdited(),
-            onSubmitted: (_) => _changeChannel(platform),
+            onChanged: (_) => _mutate(() {}),
+            onSubmitted: (_) => _saveTextSettings(onlyChannel: controller),
             onClear: () => _clearChannel(
                 controller,
                 platform,
@@ -122,13 +122,36 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
         Platform.kick => _form.kick,
       };
 
-  bool _channelConfigured(SettingsModel s, Platform platform) =>
-      _channelEnabled(s, platform) &&
+  String _savedChannel(SettingsModel s, Platform platform) =>
       switch (platform) {
-        Platform.youtube => hasConfiguredYoutubeChat(s),
-        Platform.twitch => s.twitchChannel.trim().isNotEmpty,
-        Platform.kick => s.kickSlug.trim().isNotEmpty,
+        Platform.youtube => _SettingsSidebarState._youtubeInputValue(s),
+        Platform.twitch => s.twitchChannel,
+        Platform.kick => s.kickSlug,
       };
+
+  bool _hasValidChannel(SettingsModel s, Platform platform) =>
+      platform == Platform.youtube && s.youtubeDualStreamEnabled
+          ? SettingsInputNormalizer.distinctYoutubeVideoUrls(
+              s.youtubeHorizontalUrl, s.youtubeVerticalUrl)
+          : _channelTarget(platform, _savedChannel(s, platform)) != null;
+
+  bool _channelConfigured(SettingsModel s, Platform platform) =>
+      _channelEnabled(s, platform) && _hasValidChannel(s, platform);
+
+  void _setChannelIncluded(Platform platform, bool included) {
+    final current = ref.read(settingsProvider);
+    final dual =
+        platform == Platform.youtube && current.youtubeDualStreamEnabled;
+    unawaited(
+        _saveTextSettings(onlyChannel: dual ? null : _channelField(platform)));
+    final settings = ref.read(settingsProvider);
+    if (_channelEnabled(settings, platform) == included ||
+        (included && !_hasValidChannel(settings, platform))) {
+      return;
+    }
+    unawaited(
+        _saveChannelSettings(_enableChannel(settings, platform, included)));
+  }
 
   List<String> _channelStatusKeys(SettingsModel s, Platform platform) =>
       platform == Platform.youtube && s.youtubeDualStreamEnabled
@@ -148,84 +171,32 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
       };
 
   bool _canRetryChannel((ServiceStatus, String?)? status) =>
-      status?.$1 == ServiceStatus.error ||
-      status?.$1 == ServiceStatus.ended ||
-      status?.$2 == youtubeWaitingForLiveStatus;
+      status?.$1 == ServiceStatus.error || status?.$1 == ServiceStatus.ended;
 
-  void _changeChannel(Platform platform, {bool stop = false, String? retryId}) {
-    final s = ref.read(settingsProvider);
-    final connection = ref.read(chatConnectionProvider.notifier);
-    final requested = connection.state;
-    final active = requested && _channelConfigured(s, platform);
-    if (stop) {
-      if (!active) return;
-      final next = _enableChannel(s, platform, false);
-      unawaited(_saveChannelSettings(next));
-      if (!hasStartableChat(next)) connection.state = false;
+  void _retryChannel(String id) {
+    final statuses = ref.read(connectionStatusProvider).valueOrNull;
+    if (!ref.read(chatConnectionProvider) ||
+        _restartingChannels.containsKey(id) ||
+        !_canRetryChannel(statuses?[id])) {
       return;
     }
-
-    final keys = _channelStatusKeys(s, platform);
-    final dual = keys.length == 2;
-    final field = _channelField(platform);
-    final target = _channelTarget(platform, field.text);
-    final valid = dual ? _dualYoutubeUrlsAreValid : target != null;
-    final edited = switch (platform) {
-      Platform.youtube when dual =>
-        _form.ytHorizontalUrl.text.trim() != s.youtubeHorizontalUrl ||
-            _form.ytVerticalUrl.text.trim() != s.youtubeVerticalUrl,
-      Platform.youtube =>
-        target?.value != _SettingsSidebarState._youtubeInputValue(s),
-      Platform.twitch => target?.value != s.twitchChannel,
-      Platform.kick => target?.value != s.kickSlug,
-    };
-    if (!valid) return;
-    if (!active || edited) {
-      // The settings notifier publishes before persisting. Apply the intent
-      // now so Stop, edits and drawer dismissal can follow it immediately.
-      unawaited(_saveTextSettings(
-        onlyChannel: dual ? null : field,
-        startPlatform: platform,
-      ));
-    }
-    final next = ref.read(settingsProvider);
-    if (!requested && _channelConfigured(next, platform)) {
-      connection.state = true;
-    } else if (active && _sameChannel(s, next, platform)) {
-      _retryChannels(keys.where((id) => retryId == null || retryId == id));
-    }
-  }
-
-  void _retryChannels(Iterable<String> keys) {
-    final statuses = ref.read(connectionStatusProvider).valueOrNull;
-    final retry = keys.where((id) =>
-        !_restartingChannels.containsKey(id) &&
-        _canRetryChannel(statuses?[id]));
-    final ids = retry.toList();
-    if (ids.isEmpty) return;
-    _showChannelRestarts(ids);
-    final controller = ref.read(appControllerProvider);
-    for (final id in ids) {
-      controller.retryChatPlatform(id);
-    }
+    _showChannelRestarts([id]);
+    ref.read(appControllerProvider).retryChatPlatform(id);
     _tabRevisions[0].value++;
   }
 
-  void _startChat({required bool retry}) {
+  void _setChatRequested(bool requested) {
     final connection = ref.read(chatConnectionProvider.notifier);
-    if (connection.state != retry) return;
-    unawaited(_saveTextSettings());
-    final settings = ref.read(settingsProvider);
-    if (!hasStartableChat(settings)) return;
-    if (retry) {
-      _retryChannels([
-        for (final platform in Platform.values)
-          if (_channelConfigured(settings, platform))
-            ..._channelStatusKeys(settings, platform),
-      ]);
-    } else {
-      connection.state = true;
+    if (connection.state == requested) return;
+    if (requested) {
+      unawaited(_saveTextSettings());
+      final settings = ref.read(settingsProvider);
+      if (!Platform.values
+          .any((platform) => _channelConfigured(settings, platform))) {
+        return;
+      }
     }
+    connection.state = requested;
   }
 
   Future<void> _clearChannel(
@@ -301,23 +272,27 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
     AppLocalizations l,
     SettingsModel s,
     bool chatRequested,
-    ChatSessionPhase sessionPhase,
     Map<String, (ServiceStatus, String?)> statuses,
     AsyncValue<YoutubeLiveMetadataSummary> youtubeMetadata,
   ) {
     final dualYoutube = s.youtubeDualStreamEnabled;
-    final hasInput = Platform.values.any(
+    final singlePlatforms = [
+      for (final platform in Platform.values)
+        if (platform != Platform.youtube || !dualYoutube) platform,
+    ];
+    final hasInput = singlePlatforms.any(
           (platform) => _channelField(platform).text.trim().isNotEmpty,
         ) ||
-        _form.ytHorizontalUrl.text.trim().isNotEmpty ||
-        _form.ytVerticalUrl.text.trim().isNotEmpty;
+        (dualYoutube &&
+            (_form.ytHorizontalUrl.text.trim().isNotEmpty ||
+                _form.ytVerticalUrl.text.trim().isNotEmpty));
 
     (ServiceStatus, String?) platformStatus(String id) =>
         _restartingChannels.containsKey(id)
             ? (ServiceStatus.connecting, null)
             : statuses[id] ?? (ServiceStatus.connecting, null);
 
-    Widget status(String id, String label) {
+    Widget platformStatusRow(String id, String label) {
       final (phase, detail) = platformStatus(id);
       final (message, color) = switch (phase) {
         ServiceStatus.error => (
@@ -334,61 +309,23 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
             settingsWarningColor
           ),
       };
-      return Semantics(liveRegion: true, child: settingsStatus(message, color));
-    }
-
-    Widget action(Platform platform, {required bool valid}) {
-      final label = platform.displayName;
-      final active = chatRequested && _channelConfigured(s, platform);
-      final keys = _channelStatusKeys(s, platform);
-      final retry =
-          active && keys.any((id) => _canRetryChannel(platformStatus(id)));
-      final stop = active && (!retry || keys.length == 2);
-      final reason = !stop && !valid ? l.channelTargetRequired : null;
-      final caption = stop
-          ? l.stopPlatform(label)
-          : retry
-              ? l.retryPlatform(label)
-              : l.startPlatform(label);
-      return Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Wrap(spacing: 8, children: [
-          Tooltip(
-            message: reason ?? caption,
-            excludeFromSemantics: reason == null,
-            child: OutlinedButton(
-              key: Key('channel-action-${platform.name}'),
-              onPressed: reason == null
-                  ? () => _changeChannel(platform, stop: stop)
-                  : null,
-              style: secondarySettingsStyle(destructive: stop),
-              child: Text(caption),
-            ),
-          ),
-          if (retry && !stop)
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(liveRegion: true, child: settingsStatus(message, color)),
+          if (_canRetryChannel((phase, detail)))
             OutlinedButton(
-              onPressed: () => _changeChannel(platform, stop: true),
-              style: secondarySettingsStyle(destructive: true),
-              child: Text(l.stopPlatform(label)),
+              key: Key('channel-retry-$id'),
+              onPressed: () => _retryChannel(id),
+              style: secondarySettingsStyle(),
+              child: Semantics(
+                  label: l.retryPlatform(label),
+                  excludeSemantics: true,
+                  child: Text(l.retry)),
             ),
-        ]),
+        ],
       );
     }
-
-    Widget streamStatus(String id, String label) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            status(id, label),
-            if (_canRetryChannel(platformStatus(id)))
-              OutlinedButton(
-                onPressed: !_dualYoutubeUrlsAreValid
-                    ? null
-                    : () => _changeChannel(Platform.youtube, retryId: id),
-                style: secondarySettingsStyle(),
-                child: Text(l.retryPlatform(label)),
-              ),
-          ],
-        );
 
     Widget singleChannel(
         Platform platform, String label, String hint, FocusNode focus) {
@@ -400,7 +337,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
               ? l.channelInvalidYoutube
               : l.channelInvalidName(brand)
           : null;
-      final enabled = _channelEnabled(s, platform);
+      final included = _channelConfigured(s, platform);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -418,12 +355,10 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                 child: Semantics(
                   label: brand,
                   child: Switch(
-                    value: controller.text.trim().isNotEmpty && enabled,
-                    onChanged:
-                        (target != null || _channelConfigured(s, platform))
-                            ? (value) => _saveChannelSettings(_enableChannel(
-                                ref.read(settingsProvider), platform, value))
-                            : null,
+                    value: included,
+                    onChanged: target != null || _hasValidChannel(s, platform)
+                        ? (value) => _setChannelIncluded(platform, value)
+                        : null,
                     activeThumbColor: settingsAccentColor,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -439,34 +374,34 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
             Text('$brand: ${target.preview}',
                 style: settingsHintStyle,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis)
-          else
-            // Visible (not only a tooltip) so keyboard and touch users know
-            // why the switch is disabled.
-            Text(l.settingsEnableChannelHelp, style: settingsHintStyle),
-          if (chatRequested && _channelConfigured(s, platform))
-            status(platform.name, brand),
-          // An empty field has nothing to start; its hint above explains why.
-          if (controller.text.trim().isNotEmpty ||
-              _channelConfigured(s, platform))
-            action(platform, valid: target != null),
+                overflow: TextOverflow.ellipsis),
+          if (chatRequested && included)
+            platformStatusRow(platform.name, brand),
           const SizedBox(height: 10),
         ],
       );
     }
 
-    final hasChannels = Platform.values.any((platform) {
-      if (!_channelEnabled(s, platform)) return false;
-      if (platform == Platform.youtube && dualYoutube) {
-        return _form.ytHorizontalUrl.text.trim().isNotEmpty &&
-            _form.ytVerticalUrl.text.trim().isNotEmpty &&
-            (_dualYoutubeUrlsAreValid || _channelConfigured(s, platform));
-      }
-      final text = _channelField(platform).text.trim();
-      return text.isNotEmpty &&
-          (_channelConfigured(s, platform) ||
-              _channelTarget(platform, text) != null);
-    });
+    final hasChannels = Platform.values.any(
+          (platform) => _channelConfigured(s, platform),
+        ) ||
+        singlePlatforms.any((platform) {
+          final target = _channelTarget(platform, _channelField(platform).text);
+          return target != null && target.value != _savedChannel(s, platform);
+        }) ||
+        (dualYoutube &&
+            _dualYoutubeUrlsAreValid &&
+            (_form.ytHorizontalUrl.text.trim() != s.youtubeHorizontalUrl ||
+                _form.ytVerticalUrl.text.trim() != s.youtubeVerticalUrl));
+    final hasValidChannel =
+        Platform.values.any((platform) => _hasValidChannel(s, platform));
+    final dualModeRow = _youtubeDualModeRow(
+      l: l,
+      enabled: dualYoutube,
+      onChanged: (enabled) => _saveChannelSettings(
+        ref.read(settingsProvider).copyWith(youtubeDualStreamEnabled: enabled),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -476,7 +411,6 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
           title: l.connections,
           icon: Icons.sensors_rounded,
           children: [
-            if (!hasInput) Text(l.channelEmptyHelp, style: settingsHintStyle),
             ValueListenableBuilder<bool>(
               valueListenable: widget.channelSaveFailed,
               builder: (_, failed, __) => failed
@@ -498,8 +432,6 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                     )
                   : const SizedBox.shrink(),
             ),
-            if (!chatRequested && hasInput)
-              Text(l.channelIsolatedStartHint, style: settingsHintStyle),
             if (!dualYoutube)
               singleChannel(Platform.youtube, l.youtubeInputLabel,
                   l.youtubeInputHint, _form.ytFocus),
@@ -507,24 +439,79 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                 _form.twitchFocus),
             singleChannel(Platform.kick, l.kickSlug, l.channelIdentifierHint,
                 _form.kickFocus),
-            if (!chatRequested ||
-                sessionPhase == ChatSessionPhase.failed ||
-                sessionPhase == ChatSessionPhase.ended) ...[
-              ElevatedButton(
-                onPressed:
-                    hasChannels ? () => _startChat(retry: chatRequested) : null,
-                style: primarySettingsStyle(),
-                child: Text(chatRequested ? l.retry : l.startChat),
+            if (dualYoutube) ...[
+              dualModeRow,
+              const SizedBox(height: 12),
+              _youtubeStreamField(
+                label: l.youtubeHorizontalUrl,
+                orientation: YoutubeStreamOrientation.horizontal,
+                controller: _form.ytHorizontalUrl,
+                focusNode: _form.ytHorizontalFocus,
+                errorText: _youtubeStreamUrlError(
+                  l,
+                  _form.ytHorizontalUrl.text,
+                ),
               ),
-              if (!hasChannels && hasInput)
-                Text(l.settingsStartChatHelp, style: settingsHintStyle),
+              if (chatRequested && _channelConfigured(s, Platform.youtube))
+                platformStatusRow('youtubeHorizontal', l.youtubeHorizontal),
+              const SizedBox(height: 10),
+              _youtubeStreamField(
+                label: l.youtubeVerticalUrl,
+                orientation: YoutubeStreamOrientation.vertical,
+                controller: _form.ytVerticalUrl,
+                focusNode: _form.ytVerticalFocus,
+                errorText: _youtubeStreamUrlError(
+                  l,
+                  _form.ytVerticalUrl.text,
+                  otherUrl: _form.ytHorizontalUrl.text,
+                ),
+              ),
+              if (chatRequested && _channelConfigured(s, Platform.youtube))
+                platformStatusRow('youtubeVertical', l.youtubeVertical),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'YouTube',
+                      style: settingsBodyStyle,
+                    ),
+                  ),
+                  Switch(
+                    value: _channelConfigured(s, Platform.youtube),
+                    onChanged: _hasValidChannel(s, Platform.youtube) ||
+                            _dualYoutubeUrlsAreValid
+                        ? (value) =>
+                            _setChannelIncluded(Platform.youtube, value)
+                        : null,
+                    activeThumbColor: settingsAccentColor,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ],
+              ),
+              if (!s.youtubeEnabled && !_dualYoutubeUrlsAreValid)
+                Text(l.settingsDualYoutubeHelp, style: settingsHintStyle),
             ],
-            if (chatRequested)
-              OutlinedButton(
-                onPressed: () =>
-                    ref.read(chatConnectionProvider.notifier).state = false,
-                style: secondarySettingsStyle(destructive: true),
-                child: Text(l.stop),
+            if (dualYoutube) const SizedBox(height: 12),
+            ElevatedButton.icon(
+              key: const Key('channels-chat-action'),
+              onPressed: chatRequested || hasChannels
+                  ? () => _setChatRequested(!chatRequested)
+                  : null,
+              style: primarySettingsStyle(destructive: chatRequested),
+              icon: Icon(chatRequested
+                  ? Icons.stop_circle_rounded
+                  : Icons.play_arrow_rounded),
+              label: Text(chatRequested ? l.stopChat : l.startChat),
+            ),
+            if (!chatRequested && !hasChannels)
+              Text(
+                !hasInput
+                    ? l.channelEmptyHelp
+                    : hasValidChannel
+                        ? l.settingsStartChatHelp
+                        : l.channelTargetRequired,
+                style: settingsHintStyle,
               ),
             _switchRow(
               l.connectChatOnLaunch,
@@ -543,69 +530,7 @@ extension _ChannelsSettingsTabBuilder on _SettingsSidebarState {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
-            const Divider(height: 1, color: Color(0xFF2A2A2A)),
-            const SizedBox(height: 14),
-            _youtubeDualModeRow(
-              l: l,
-              enabled: dualYoutube,
-              onChanged: (enabled) => _saveChannelSettings(
-                s.copyWith(youtubeDualStreamEnabled: enabled),
-              ),
-            ),
-            if (dualYoutube) ...[
-              const SizedBox(height: 12),
-              _youtubeStreamField(
-                label: l.youtubeHorizontalUrl,
-                orientation: YoutubeStreamOrientation.horizontal,
-                controller: _form.ytHorizontalUrl,
-                focusNode: _form.ytHorizontalFocus,
-                errorText: _youtubeStreamUrlError(
-                  l,
-                  _form.ytHorizontalUrl.text,
-                ),
-              ),
-              if (chatRequested && _channelConfigured(s, Platform.youtube))
-                streamStatus('youtubeHorizontal', l.youtubeHorizontal),
-              const SizedBox(height: 10),
-              _youtubeStreamField(
-                label: l.youtubeVerticalUrl,
-                orientation: YoutubeStreamOrientation.vertical,
-                controller: _form.ytVerticalUrl,
-                focusNode: _form.ytVerticalFocus,
-                errorText: _youtubeStreamUrlError(
-                  l,
-                  _form.ytVerticalUrl.text,
-                  otherUrl: _form.ytHorizontalUrl.text,
-                ),
-              ),
-              if (chatRequested && _channelConfigured(s, Platform.youtube))
-                streamStatus('youtubeVertical', l.youtubeVertical),
-              action(Platform.youtube, valid: _dualYoutubeUrlsAreValid),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'YouTube',
-                      style: settingsBodyStyle,
-                    ),
-                  ),
-                  Switch(
-                    value: s.youtubeEnabled,
-                    onChanged: s.youtubeEnabled || _dualYoutubeUrlsAreValid
-                        ? (value) => _saveChannelSettings(
-                              s.copyWith(youtubeEnabled: value),
-                            )
-                        : null,
-                    activeThumbColor: settingsAccentColor,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ],
-              ),
-              if (!s.youtubeEnabled && !_dualYoutubeUrlsAreValid)
-                Text(l.settingsDualYoutubeHelp, style: settingsHintStyle),
-            ],
+            if (!dualYoutube) dualModeRow,
             if (hasConfiguredYoutubeChat(s) &&
                 (chatRequested ||
                     youtubeMetadata.hasError ||

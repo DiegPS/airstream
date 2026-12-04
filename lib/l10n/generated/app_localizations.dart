@@ -434,6 +434,12 @@ abstract class AppLocalizations {
   /// **'Start chat'**
   String get startChat;
 
+  /// No description provided for @stopChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop chat'**
+  String get stopChat;
+
   /// No description provided for @appearance.
   ///
   /// In en, this message translates to:
@@ -6985,7 +6991,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsStartChatHelp.
   ///
   /// In en, this message translates to:
-  /// **'Enter and enable at least one channel to start chat.'**
+  /// **'Enable at least one platform.'**
   String get settingsStartChatHelp;
 
   /// No description provided for @settingsDualYoutubeHelp.
@@ -7271,16 +7277,10 @@ abstract class AppLocalizations {
   /// **'Connection failed'**
   String get sidebarStatusFailed;
 
-  /// No description provided for @settingsEnableChannelHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill in this field to enable the connection.'**
-  String get settingsEnableChannelHelp;
-
   /// No description provided for @channelEmptyHelp.
   ///
   /// In en, this message translates to:
-  /// **'Paste a channel name or link.'**
+  /// **'Enter a channel to start.'**
   String get channelEmptyHelp;
 
   /// No description provided for @channelTargetRequired.
@@ -7307,29 +7307,11 @@ abstract class AppLocalizations {
   /// **'Include {platform} when starting chat'**
   String channelInclude(String platform);
 
-  /// No description provided for @channelIsolatedStartHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Starting one platform while chat is stopped turns off the others.'**
-  String get channelIsolatedStartHint;
-
   /// No description provided for @channelReconnecting.
   ///
   /// In en, this message translates to:
   /// **'{platform}: reconnecting automatically…'**
   String channelReconnecting(String platform);
-
-  /// No description provided for @startPlatform.
-  ///
-  /// In en, this message translates to:
-  /// **'Start {platform}'**
-  String startPlatform(String platform);
-
-  /// No description provided for @stopPlatform.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop {platform}'**
-  String stopPlatform(String platform);
 }
 
 class _AppLocalizationsDelegate

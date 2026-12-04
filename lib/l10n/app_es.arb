@@ -57,6 +57,7 @@
   "twitchChannel": "Canal de Twitch",
   "kickSlug": "Canal de Kick",
   "startChat": "Iniciar chat",
+  "stopChat": "Detener chat",
   "appearance": "Apariencia",
   "fontSize": "Tamaño de fuente",
   "backgroundOpacity": "Opacidad del fondo",
@@ -1364,7 +1365,7 @@
   "overlayStyleReplaceConfirm": "¿Reemplazar el estilo actual del chat y las alertas por «{name}»?",
   "overlayStyleReplace": "Reemplazar estilo",
   "settingsRemoveChannel": "¿Quitar el canal o la transmisión guardada de {channel}?",
-  "settingsStartChatHelp": "Agrega y activa al menos un canal para iniciar el chat.",
+  "settingsStartChatHelp": "Activa al menos una plataforma.",
   "settingsDualYoutubeHelp": "Escribe dos URL de videos o transmisiones distintas de YouTube para activar la conexión.",
   "settingsDisconnectObs": "¿Desconectar de OBS?",
   "settingsOverlayReady": "El servidor de superposición está activo",
@@ -1412,14 +1413,10 @@
   "sidebarStatusConnected": "Conexión activa",
   "sidebarStatusPartial": "Conexión parcial",
   "sidebarStatusFailed": "Error de conexión",
-  "settingsEnableChannelHelp": "Completa este campo para activar la conexión.",
-  "channelEmptyHelp": "Pega un nombre de canal o enlace.",
+  "channelEmptyHelp": "Escribe un canal para empezar.",
   "channelTargetRequired": "Primero escribe un canal o enlace válido.",
   "channelInvalidYoutube": "Usa un @usuario, ID de canal o video, o un enlace de YouTube.",
   "channelInvalidName": "Usa un nombre de canal de {platform} o un enlace a su página.",
   "channelInclude": "Incluye {platform} al iniciar el chat",
-  "channelIsolatedStartHint": "Al iniciar una plataforma con el chat detenido, se desactivan las demás.",
-  "channelReconnecting": "{platform}: reconectando automáticamente…",
-  "startPlatform": "Iniciar {platform}",
-  "stopPlatform": "Detener {platform}"
+  "channelReconnecting": "{platform}: reconectando automáticamente…"
 }

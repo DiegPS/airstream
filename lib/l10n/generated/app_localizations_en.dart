@@ -191,6 +191,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startChat => 'Start chat';
 
   @override
+  String get stopChat => 'Stop chat';
+
+  @override
   String get appearance => 'Appearance';
 
   @override
@@ -4386,8 +4389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsStartChatHelp =>
-      'Enter and enable at least one channel to start chat.';
+  String get settingsStartChatHelp => 'Enable at least one platform.';
 
   @override
   String get settingsDualYoutubeHelp =>
@@ -4572,11 +4574,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidebarStatusFailed => 'Connection failed';
 
   @override
-  String get settingsEnableChannelHelp =>
-      'Fill in this field to enable the connection.';
-
-  @override
-  String get channelEmptyHelp => 'Paste a channel name or link.';
+  String get channelEmptyHelp => 'Enter a channel to start.';
 
   @override
   String get channelTargetRequired => 'Enter a valid channel or link first.';
@@ -4596,21 +4594,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get channelIsolatedStartHint =>
-      'Starting one platform while chat is stopped turns off the others.';
-
-  @override
   String channelReconnecting(String platform) {
     return '$platform: reconnecting automatically…';
-  }
-
-  @override
-  String startPlatform(String platform) {
-    return 'Start $platform';
-  }
-
-  @override
-  String stopPlatform(String platform) {
-    return 'Stop $platform';
   }
 }

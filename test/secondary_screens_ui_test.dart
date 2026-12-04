@@ -111,7 +111,8 @@ void main() {
     await tester.tap(find.byTooltip('Mostrar menú lateral (Ctrl+B)'));
     await tester.pumpAndSettle();
 
-    final help = find.text('Completa este campo para activar la conexión.');
+    final help = find.text('Escribe un canal para empezar.');
+    final start = find.byKey(const Key('channels-chat-action'));
     Finder toggle(String platform) => find.descendant(
           of: find.byWidgetPredicate(
             (widget) =>
@@ -120,7 +121,9 @@ void main() {
           matching: find.byType(Switch),
         );
 
-    expect(help.hitTestable(), findsNWidgets(3));
+    await tester.ensureVisible(start);
+    expect(help, findsOneWidget);
+    expect(tester.widget<ElevatedButton>(start).onPressed, isNull);
     for (final platform in ['YouTube', 'Twitch', 'Kick']) {
       expect(tester.widget<Switch>(toggle(platform)).onChanged, isNull);
     }
@@ -129,22 +132,23 @@ void main() {
           widget is TextField &&
           widget.decoration?.hintText == 'nombre_del_canal',
     );
+    await tester.ensureVisible(twitch);
     await tester.enterText(twitch, '   ');
     await tester.pump();
     expect(tester.widget<Switch>(toggle('Twitch')).onChanged, isNull);
-    expect(help, findsNWidgets(3));
+    expect(help, findsOneWidget);
 
     await tester.enterText(twitch, 'canal');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(settings.state.twitchChannel, 'canal');
     expect(tester.widget<Switch>(toggle('Twitch')).onChanged, isNotNull);
-    expect(help, findsNWidgets(2));
-    // Enter in a valid channel field starts that platform.
+    expect(tester.widget<Switch>(toggle('Twitch')).value, isTrue);
+    expect(help, findsNothing);
+    expect(tester.widget<ElevatedButton>(start).onPressed, isNotNull);
     final container =
         ProviderScope.containerOf(tester.element(find.byType(AirstreamApp)));
-    expect(container.read(chatConnectionProvider), isTrue);
-    container.read(chatConnectionProvider.notifier).state = false;
+    expect(container.read(chatConnectionProvider), isFalse);
     await tester.pump(const Duration(seconds: 11));
     expect(tester.takeException(), isNull);
   });
@@ -377,7 +381,7 @@ void main() {
     final twitch = find.widgetWithText(TextField, 'canal');
     await tester.ensureVisible(twitch);
     await tester.enterText(twitch, 'nuevo');
-    // Invoke Start before the field's debounce or focus-loss save runs.
+    // Invoke Start before the focus-loss save runs.
     final write = settings.pending = Completer<void>();
     tester.widget<ElevatedButton>(start).onPressed!();
     expect(settings.state.twitchChannel, 'nuevo');

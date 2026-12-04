@@ -132,18 +132,9 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
     _textSettingsDebounce?.cancel();
     _textSettingsDebounce = Timer(const Duration(milliseconds: 300), () {
       if (mounted) {
-        // A timer armed before Start must not commit a newer channel draft.
-        _saveTextSettings(
-            includeChannelDrafts: !ref.read(chatConnectionProvider));
+        _saveTextSettings(includeChannelDrafts: false);
       }
     });
-  }
-
-  void _channelEdited() {
-    _mutate(() {});
-    // A running chat reconnects on every saved change, so it only picks up
-    // the channel on Enter or when the field loses focus.
-    if (!ref.read(chatConnectionProvider)) _queueTextSettingsSave();
   }
 
   Future<void> _saveSetting(SettingsModel settings) => saveLiveSettings(
@@ -151,7 +142,6 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
 
   Future<void> _saveTextSettings({
     TextEditingController? onlyChannel,
-    Platform? startPlatform,
     bool includeChannelDrafts = true,
   }) async {
     if (onlyChannel == null) _textSettingsDebounce?.cancel();
@@ -241,8 +231,23 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
 
     final youtube =
         channelEdit(Platform.youtube, _form.ytHandle, _form.ytFocus);
-    final startingSession =
-        startPlatform != null && !ref.read(chatConnectionProvider);
+    final twitch =
+        channelEdit(Platform.twitch, _form.twitch, _form.twitchFocus);
+    final kick = channelEdit(Platform.kick, _form.kick, _form.kickFocus);
+    final horizontalUrl = horizontal ?? current.youtubeHorizontalUrl;
+    final verticalUrl = vertical ?? current.youtubeVerticalUrl;
+
+    // Reformatting the same channel must respect a manually disabled switch.
+    bool? enabledAfterEdit(String? edit, String saved) =>
+        edit == null || edit == saved ? null : edit.isNotEmpty;
+
+    final youtubeEnabled = current.youtubeDualStreamEnabled
+        ? horizontalUrl != current.youtubeHorizontalUrl ||
+                verticalUrl != current.youtubeVerticalUrl
+            ? SettingsInputNormalizer.distinctYoutubeVideoUrls(
+                horizontalUrl, verticalUrl)
+            : null
+        : enabledAfterEdit(youtube, _youtubeInputValue(current));
     final port = SettingsInputNormalizer.isValidOverlayPort(_form.port.text)
         ? takeEdit(_form.port)
         : null;
@@ -251,24 +256,11 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
       youtubeLiveId: youtube == null ? null : '',
       youtubeHorizontalUrl: horizontal,
       youtubeVerticalUrl: vertical,
-      twitchChannel:
-          channelEdit(Platform.twitch, _form.twitch, _form.twitchFocus),
-      kickSlug: channelEdit(Platform.kick, _form.kick, _form.kickFocus),
-      youtubeEnabled: startPlatform == Platform.youtube
-          ? true
-          : startingSession
-              ? false
-              : null,
-      twitchEnabled: startPlatform == Platform.twitch
-          ? true
-          : startingSession
-              ? false
-              : null,
-      kickEnabled: startPlatform == Platform.kick
-          ? true
-          : startingSession
-              ? false
-              : null,
+      twitchChannel: twitch,
+      kickSlug: kick,
+      youtubeEnabled: youtubeEnabled,
+      twitchEnabled: enabledAfterEdit(twitch, current.twitchChannel),
+      kickEnabled: enabledAfterEdit(kick, current.kickSlug),
       blockedUsers: filterList(_form.blockedUsers),
       blockedWords: filterList(_form.blockedWords),
       highlightWords: filterList(_form.highlightWords),
@@ -769,7 +761,6 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
     final notifier = ref.read(settingsProvider.notifier);
     switch (index) {
       case 0:
-        final sessionPhase = ref.watch(chatSessionPhaseProvider);
         final requested = ref.watch(chatConnectionProvider);
         final connectionStatus =
             ref.watch(connectionStatusProvider).valueOrNull ?? {};
@@ -779,8 +770,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
           context,
           l,
           s,
-          requested || sessionPhase != ChatSessionPhase.idle,
-          sessionPhase,
+          requested,
           connectionStatus,
           youtubeMetadata,
         );

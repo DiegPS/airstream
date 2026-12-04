@@ -1350,6 +1350,8 @@ void main() {
           chatSessionPhaseProvider.overrideWith(
             (ref) => ChatSessionPhase.failed,
           ),
+          chatConnectionProvider.overrideWith((ref) => true),
+          _offlineApp,
           connectionStatusProvider.overrideWith(
             (ref) => Stream.value(
               const {
@@ -1366,8 +1368,15 @@ void main() {
     expect(find.text('Retry'), findsWidgets);
     expect(find.textContaining('Could not connect'), findsNWidgets(2));
     expect(find.textContaining('Could not connect to YouTube'), findsOneWidget);
-    expect(find.text('Stop'), findsOneWidget);
-    expect(find.text('Retry YouTube'), findsOneWidget);
+    expect(find.byTooltip('Stop'), findsOneWidget);
+    expect(find.text('Stop chat'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('channel-retry-youtube')),
+        matching: find.text('Retry'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -1553,9 +1562,11 @@ void main() {
       find.widgetWithText(TextField, 'channel_name'),
       'creator',
     );
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
 
     expect(settings.state.twitchChannel, 'creator');
+    expect(find.byTooltip('Start'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -1573,7 +1584,8 @@ void main() {
     await tester.pump();
     await tester.enterText(
         find.widgetWithText(TextField, 'channel_name'), 'creator');
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
     expect(settings.state.twitchChannel, 'creator');
     expect(settings.state.youtubeHandle, isEmpty);
     expect(settings.state.youtubeLiveId, 'abcdefghijk');
@@ -1962,8 +1974,8 @@ void main() {
     );
     final tabs = tester.getRect(find.byType(SidebarTabBar));
     final search = tester.getRect(find.byKey(const Key('settings-search')));
-    // The title bar and its platform status row precede the 12 px margin.
-    expect(search.top, 38 + 24 + 12);
+    // The platform statuses fit in the 38 px title bar above the margin.
+    expect(search.top, 38 + 12);
     expect(badges.top - search.bottom, 10);
     expect(tabs.top - badges.bottom, 10);
 
