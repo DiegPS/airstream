@@ -7,41 +7,112 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
     required this.sidebarButtonFocus,
     required this.onSilenceTts,
     required this.onSearch,
+    required this.compact,
+    required this.showActionLabel,
+    required this.actionLabel,
+    required this.isRunning,
+    required this.hasFailed,
+    required this.ttsSpeaking,
+    required this.statusWidth,
     required this.separateStatuses,
   });
 
+  factory _DesktopTopBar.fit({
+    required BuildContext context,
+    required WidgetRef ref,
+    required double width,
+    required bool sidebarVisible,
+    required VoidCallback onToggleSidebar,
+    required FocusNode sidebarButtonFocus,
+    required Future<void> Function() onSilenceTts,
+    required VoidCallback onSearch,
+  }) {
+    final l = AppLocalizations.of(context)!;
+    final phase = ref.watch(chatSessionPhaseProvider);
+    final isRunning = phase == ChatSessionPhase.connecting ||
+        phase == ChatSessionPhase.connected ||
+        phase == ChatSessionPhase.partiallyConnected;
+    final hasFailed = phase == ChatSessionPhase.failed;
+    final ttsSpeaking = ref.watch(ttsBusyProvider).valueOrNull ?? false;
+    final actionLabel = isRunning ? l.stop : (hasFailed ? l.retry : l.start);
+    final compact = width < 460;
+    final safeWidth = width - MediaQuery.paddingOf(context).horizontal;
+    final iconCount = 2 + (hasFailed ? 1 : 0) + (ttsSpeaking ? 1 : 0);
+    final gap = _actionGap(compact);
+    // WindowControlBar has three toggles and, on desktop, three native
+    // buttons separated from the toggles by a 9 px divider and gaps.
+    final windowControlsWidth = 3 * (compact ? 24 : 28) +
+        (io.Platform.isWindows || io.Platform.isMacOS || io.Platform.isLinux
+            ? 9 + 3 * (compact ? 24 : 32)
+            : 0);
+    final controlsWidth = _leadingSpace(compact) +
+        _captionGap +
+        _TopBarActionButton.iconOnlyWidth +
+        iconCount * (_TopBarIconButton.width + gap) +
+        gap +
+        windowControlsWidth +
+        _trailingSpace(compact);
+    final labelWidth = _TopBarActionButton.labelGap +
+        _topBarTextWidth(context, actionLabel, _TopBarActionButton.labelStyle);
+    final showActionLabel =
+        (!compact || (width >= 380 && !ttsSpeaking && !hasFailed)) &&
+            controlsWidth + labelWidth <= safeWidth;
+    final captionWidth =
+        safeWidth - controlsWidth - (showActionLabel ? labelWidth : 0);
+    final statusWidth = _platformStatusWidth(context, ref);
+
+    return _DesktopTopBar(
+      sidebarVisible: sidebarVisible,
+      onToggleSidebar: onToggleSidebar,
+      sidebarButtonFocus: sidebarButtonFocus,
+      onSilenceTts: onSilenceTts,
+      onSearch: onSearch,
+      compact: compact,
+      showActionLabel: showActionLabel,
+      actionLabel: actionLabel,
+      isRunning: isRunning,
+      hasFailed: hasFailed,
+      ttsSpeaking: ttsSpeaking,
+      statusWidth: statusWidth,
+      separateStatuses: statusWidth > 0 &&
+          _TitleBarCaption.markWidth + statusWidth > captionWidth,
+    );
+  }
+
   static const _barHeight = 38.0;
-  static const inlineStatusMinWidth = 900.0;
+  static const _statusRowHeight = 23.0;
   static const _accent = settingsAccentColor;
+  static const _captionGap = 8.0;
+
+  static double _leadingSpace(bool compact) => compact ? 8 : 12;
+  static double _trailingSpace(bool compact) => compact ? 4 : 8;
+  static double _actionGap(bool compact) => compact ? 4 : 6;
 
   final bool sidebarVisible;
   final VoidCallback onToggleSidebar;
   final FocusNode sidebarButtonFocus;
   final Future<void> Function() onSilenceTts;
   final VoidCallback onSearch;
+  final bool compact;
+  final bool showActionLabel;
+  final String actionLabel;
+  final bool isRunning;
+  final bool hasFailed;
+  final bool ttsSpeaking;
+  final double statusWidth;
   final bool separateStatuses;
 
   @override
   Size get preferredSize => Size.fromHeight(
-        _barHeight + (separateStatuses ? 24 : 0),
+        _barHeight + (separateStatuses ? _statusRowHeight + 1 : 0),
       );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final overlayUrl = ref.watch(overlayUrlProvider);
     final l = AppLocalizations.of(context)!;
-    final chatRequested = ref.watch(chatConnectionProvider);
-    final sessionPhase = ref.watch(chatSessionPhaseProvider);
-    final isRunning = sessionPhase == ChatSessionPhase.connecting ||
-        sessionPhase == ChatSessionPhase.connected ||
-        sessionPhase == ChatSessionPhase.partiallyConnected;
-    // Only whether a chat can start matters here, not every setting.
-    final hasChannels = ref.watch(settingsProvider.select(hasStartableChat));
-    final ttsSpeaking = ref.watch(ttsBusyProvider).valueOrNull ?? false;
-    final width = MediaQuery.sizeOf(context).width;
-    final compact = width < 460;
-    final canToggle = hasChannels || isRunning;
-    final actionGap = compact ? 4.0 : 6.0;
+    final canToggle = statusWidth > 0 || isRunning;
+    final actionGap = _actionGap(compact);
 
     final controls = SizedBox(
       height: _barHeight,
@@ -55,40 +126,38 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
           Positioned.fill(
             child: Row(
               children: [
-                SizedBox(width: compact ? 8 : 12),
+                SizedBox(width: _leadingSpace(compact)),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      if (constraints.maxWidth < 28) {
+                      if (constraints.maxWidth < _TitleBarCaption.markWidth) {
                         return const SizedBox.shrink();
                       }
+                      final inlineStatusWidth =
+                          separateStatuses ? 0.0 : statusWidth;
+                      final showAppName = sidebarVisible &&
+                          constraints.maxWidth >=
+                              _TitleBarCaption.markWidth +
+                                  _TitleBarCaption.appNameWidth(context) +
+                                  inlineStatusWidth;
                       return Align(
                         alignment: Alignment.centerLeft,
                         child: DragToMoveArea(
                           child: _TitleBarCaption(
                             overlayUrl: overlayUrl,
                             showStatuses: !separateStatuses,
-                            showAppName: sidebarVisible &&
-                                (separateStatuses ||
-                                    !hasChannels ||
-                                    constraints.maxWidth >= 400),
+                            showAppName: showAppName,
+                            statusWidth: inlineStatusWidth,
                           ),
                         ),
                       );
                     },
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: _captionGap),
                 _TopBarActionButton(
-                  showLabel: !compact ||
-                      (width >= 380 &&
-                          !ttsSpeaking &&
-                          sessionPhase != ChatSessionPhase.failed),
-                  label: isRunning
-                      ? l.stop
-                      : sessionPhase == ChatSessionPhase.failed
-                          ? l.retry
-                          : l.start,
+                  showLabel: showActionLabel,
+                  label: actionLabel,
                   icon: isRunning
                       ? Icons.stop_circle_rounded
                       : Icons.play_arrow_rounded,
@@ -106,7 +175,7 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
                           if (isRunning) {
                             ref.read(chatConnectionProvider.notifier).state =
                                 false;
-                          } else if (chatRequested) {
+                          } else if (ref.read(chatConnectionProvider)) {
                             ref
                                 .read(appControllerProvider)
                                 .retryChatConnections();
@@ -117,7 +186,7 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
                         }
                       : null,
                 ),
-                if (sessionPhase == ChatSessionPhase.failed) ...[
+                if (hasFailed) ...[
                   SizedBox(width: actionGap),
                   _TopBarIconButton(
                     tooltip: l.stop,
@@ -153,7 +222,7 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
                 ),
                 SizedBox(width: actionGap),
                 WindowControlBar(compact: compact),
-                SizedBox(width: compact ? 4 : 8),
+                SizedBox(width: _trailingSpace(compact)),
               ],
             ),
           ),
@@ -177,7 +246,7 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
               Expanded(child: FocusTraversalGroup(child: controls)),
               if (separateStatuses)
                 const SizedBox(
-                  height: 23,
+                  height: _statusRowHeight,
                   width: double.infinity,
                   child: Center(
                     child: SingleChildScrollView(
@@ -194,16 +263,119 @@ class _DesktopTopBar extends ConsumerWidget implements PreferredSizeWidget {
   }
 }
 
+double _topBarTextWidth(BuildContext context, String text, TextStyle style) {
+  // The bar and its buttons use Material's bodyMedium default text style.
+  final defaultStyle = Theme.of(context).textTheme.bodyMedium!;
+  final effectiveStyle = defaultStyle.merge(style);
+  return TextPainter.computeWidth(
+    text: TextSpan(
+      text: text,
+      style: MediaQuery.boldTextOf(context)
+          ? effectiveStyle.merge(const TextStyle(fontWeight: FontWeight.bold))
+          : effectiveStyle,
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+    maxLines: 1,
+  );
+}
+
+double _platformStatusWidth(BuildContext context, WidgetRef ref) {
+  final channels = ref.watch(settingsProvider.select((s) => (
+        youtube: hasConfiguredYoutubeChat(s),
+        dualYoutube: s.youtubeDualStreamEnabled,
+        twitch: s.twitchEnabled && s.twitchChannel.trim().isNotEmpty,
+        kick: s.kickEnabled && s.kickSlug.trim().isNotEmpty,
+      )));
+  if (!channels.youtube && !channels.twitch && !channels.kick) return 0;
+
+  // Match the padding, icons and labels in _ConnectionDots.
+  const labelStyle = TextStyle(fontSize: 10, fontWeight: FontWeight.w700);
+  double chipWidth(String label) =>
+      6 + 10 + 2 + _topBarTextWidth(context, label, labelStyle);
+
+  var width = 8.0;
+  if (channels.youtube) {
+    width += chipWidth('YT');
+    // This runs in ChatScreen.build: select only what changes the width so
+    // viewer polling and unrelated status updates do not rebuild the chat.
+    final youtubeActive = ref.watch(connectionStatusProvider.select((async) {
+      final status = async.valueOrNull;
+      final youtubeStatus = channels.dualYoutube
+          ? combineYoutubeChatStatuses(
+              status?['youtubeHorizontal'], status?['youtubeVertical'])
+          : status?['youtube'];
+      return youtubeStatus?.$1 == ServiceStatus.connecting ||
+          youtubeStatus?.$1 == ServiceStatus.connected;
+    }));
+    final label = ref.watch(youtubeMetadataProvider.select((metadata) {
+      if (!metadata.hasError &&
+          metadata.valueOrNull?.hasData != true &&
+          !youtubeActive) {
+        return null;
+      }
+      final total = metadata.valueOrNull?.totalViewerCount;
+      return metadata.hasError
+          ? '!'
+          : metadata.isLoading
+              ? '…'
+              : total == null
+                  ? '—'
+                  : compactViewerCount(context, total);
+    }));
+    if (label != null) {
+      width += 4 +
+          11 +
+          3 +
+          _topBarTextWidth(
+            context,
+            label,
+            settingsItemTitleStyle.copyWith(fontSize: 9),
+          );
+    }
+  }
+  if (channels.twitch) width += chipWidth('TW');
+  if (channels.kick) {
+    width += chipWidth('KK');
+    final viewers = ref.watch(platformMetadataProvider.select((metadata) {
+      final count = metadata.valueOrNull?[Platform.kick]?.viewerCount;
+      return count == null ? null : compactViewerCount(context, count);
+    }));
+    if (viewers != null) {
+      width += 4 + 11 + 2 + _topBarTextWidth(context, viewers, labelStyle);
+    }
+  }
+  return width;
+}
+
 class _TitleBarCaption extends StatelessWidget {
   const _TitleBarCaption({
     required this.overlayUrl,
     required this.showAppName,
     required this.showStatuses,
+    required this.statusWidth,
   });
+
+  static const _markSize = 20.0;
+  static const _markGap = 8.0;
+  static const markWidth = _markSize + _markGap;
+  static const _appName = 'AIRSTREAM';
+  static const _appNameGap = 12.0;
+  static const _appNameStyle = TextStyle(
+    color: Colors.white,
+    fontSize: 11,
+    fontWeight: FontWeight.w800,
+    letterSpacing: 1.3,
+  );
+
+  static double appNameWidth(BuildContext context) =>
+      _topBarTextWidth(context, _appName, _appNameStyle) + _appNameGap;
 
   final String? overlayUrl;
   final bool showAppName;
   final bool showStatuses;
+  final double statusWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -211,8 +383,8 @@ class _TitleBarCaption extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 20,
-          height: 20,
+          width: _markSize,
+          height: _markSize,
           decoration: BoxDecoration(
             color: settingsAccentColor.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(5),
@@ -229,36 +401,37 @@ class _TitleBarCaption extends StatelessWidget {
             ),
           ),
         ),
-        if (showAppName) ...[
-          const SizedBox(width: 8),
-          const Text(
-            'AIRSTREAM',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.3,
+        const SizedBox(width: _markGap),
+        if (showAppName) ...const [
+          Text(_appName, style: _appNameStyle),
+          SizedBox(width: _appNameGap),
+        ],
+        if (showStatuses)
+          Flexible(
+            child: _TitleBarCenterStatus(
+              overlayUrl: overlayUrl,
+              statusWidth: statusWidth,
             ),
           ),
-          const SizedBox(width: 12),
-        ] else
-          const SizedBox(width: 8),
-        if (showStatuses)
-          Flexible(child: _TitleBarCenterStatus(overlayUrl: overlayUrl)),
       ],
     );
   }
 }
 
-class _TitleBarCenterStatus extends ConsumerWidget {
-  const _TitleBarCenterStatus({required this.overlayUrl});
+class _TitleBarCenterStatus extends StatelessWidget {
+  const _TitleBarCenterStatus({
+    required this.overlayUrl,
+    required this.statusWidth,
+  });
 
   final String? overlayUrl;
+  final double statusWidth;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
+      constraints:
+          BoxConstraints(maxWidth: statusWidth > 420 ? statusWidth : 420),
       child: LayoutBuilder(
         // Platform status comes first: the overlay URL (also shown and
         // copied in the OBS tab) only appears when there is room left, so
@@ -266,14 +439,10 @@ class _TitleBarCenterStatus extends ConsumerWidget {
         builder: (context, constraints) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Flexible(
-              flex: 3,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: _ConnectionDots(),
-              ),
-            ),
-            if (overlayUrl != null && constraints.maxWidth >= 340) ...[
+            if (statusWidth > 0) const _ConnectionDots(),
+            if (overlayUrl != null &&
+                constraints.maxWidth >= 340 &&
+                constraints.maxWidth >= statusWidth + 40) ...[
               const SizedBox(width: 8),
               const Text(
                 '•',
@@ -315,6 +484,14 @@ class _TopBarActionButton extends StatelessWidget {
     this.onTap,
   });
 
+  static const _iconSize = 15.0;
+  static const _horizontalPadding = 10.0;
+  static const _border = 1.0;
+  static const iconOnlyWidth = _iconSize + 2 * (_horizontalPadding + _border);
+  static const labelGap = 5.0;
+  static const labelStyle =
+      TextStyle(fontSize: 11, fontWeight: FontWeight.w700);
+
   final String label;
   final IconData icon;
   final bool enabled;
@@ -347,28 +524,28 @@ class _TopBarActionButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             onTap: onTap,
             child: Ink(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: _horizontalPadding,
+                vertical: 5,
+              ),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: enabled
                       ? accentColor.withValues(alpha: 0.3)
                       : Colors.transparent,
+                  width: _border,
                 ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 15, color: foregroundColor),
+                  Icon(icon, size: _iconSize, color: foregroundColor),
                   if (showLabel) ...[
-                    const SizedBox(width: 5),
+                    const SizedBox(width: labelGap),
                     Text(
                       label,
-                      style: TextStyle(
-                        color: foregroundColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: labelStyle.copyWith(color: foregroundColor),
                     ),
                   ],
                 ],
@@ -390,6 +567,8 @@ class _TopBarIconButton extends StatelessWidget {
     required this.onTap,
     this.focusNode,
   });
+
+  static const width = 28.0;
 
   final String tooltip;
   final IconData icon;
@@ -416,8 +595,8 @@ class _TopBarIconButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           onTap: onTap,
           child: Ink(
-            width: 28,
-            height: 28,
+            width: width,
+            height: width,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
               border: Border.all(

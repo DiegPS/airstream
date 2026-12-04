@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:airstream/application/app_providers.dart';
+import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/main.dart';
 import 'package:airstream/models/chat_message.dart';
 import 'package:airstream/models/chat_provider_event.dart';
@@ -20,6 +21,90 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('three configured platforms fit inline at 600x400',
+      (tester) async {
+    await _pumpChat(
+      tester,
+      const SettingsModel(
+        appLanguageCode: 'en',
+        overlayEnabled: false,
+        youtubeHandle: '@creator',
+        twitchChannel: 'creator',
+        kickSlug: 'creator',
+      ),
+      [],
+      size: const Size(600, 400),
+    );
+    final start = find.byTooltip('Start');
+    _expectPlatformStatusRow(tester, height: 38, action: start);
+
+    var startedDragging = false;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('window_manager'),
+      (call) async {
+        if (call.method == 'startDragging') startedDragging = true;
+        return false;
+      },
+    );
+    final emptyCaption = Offset(
+      (tester.getTopRight(find.text('KK')).dx + tester.getTopLeft(start).dx) /
+          2,
+      tester.getCenter(start).dy,
+    );
+    await tester.dragFrom(emptyCaption, const Offset(30, 0));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(startedDragging, isTrue);
+  });
+
+  for (final language in ['en', 'es']) {
+    testWidgets('title bar fits all controls across widths in $language',
+        (tester) async {
+      await _pumpChat(
+        tester,
+        SettingsModel(
+          appLanguageCode: language,
+          overlayEnabled: false,
+          youtubeHandle: '@creator',
+          twitchChannel: 'creator',
+          kickSlug: 'creator',
+        ),
+        [
+          chatSessionPhaseProvider.overrideWith((_) => ChatSessionPhase.failed),
+          ttsBusyProvider.overrideWith((_) => Stream.value(true)),
+        ],
+        size: const Size(360, 400),
+      );
+
+      final scaffold = find.byType(Scaffold).first;
+      final context = tester.element(scaffold);
+      final l = AppLocalizations.of(context)!;
+      expect(Localizations.localeOf(context).languageCode, language);
+      final retry = find.byTooltip(l.retry);
+      final actions = [
+        retry,
+        find.byTooltip(l.stop),
+        find.byKey(const Key('silence-tts-button')),
+        find.byTooltip(l.close),
+      ];
+      _expectPlatformStatusRow(tester, height: 62, action: retry);
+
+      for (final width in [360.0, 480.0, 600.0, 900.0, 1280.0]) {
+        tester.view.physicalSize = Size(width, 400);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$width px');
+        for (final action in actions) {
+          expect(action.hitTestable(), findsOneWidget, reason: '$width px');
+          final bounds = tester.getRect(action);
+          expect(bounds.left, greaterThanOrEqualTo(0), reason: '$width px');
+          expect(bounds.right, lessThanOrEqualTo(width), reason: '$width px');
+        }
+        if (width >= 900) {
+          _expectPlatformStatusRow(tester, height: 38, action: retry);
+        }
+      }
+    });
+  }
 
   testWidgets('Spanish title bar keeps statuses and actions visible on resize',
       (tester) async {
@@ -74,7 +159,16 @@ void main() {
       ]) {
         expect(action.hitTestable(), findsOneWidget);
       }
-      expect(tester.takeException(), isNull);
+      expect(tester.takeException(), isNull, reason: '$width px');
+      if (width == 800) {
+        _expectPlatformStatusRow(
+          tester,
+          height: 38,
+          action: find.byTooltip('Reintentar'),
+        );
+        expect(find.text('AIRSTREAM'), findsNothing);
+      }
+      if (width == 1200) expect(find.text('AIRSTREAM'), findsOneWidget);
     }
   });
 
@@ -426,10 +520,38 @@ void main() {
   });
 }
 
+void _expectPlatformStatusRow(
+  WidgetTester tester, {
+  required double height,
+  required Finder action,
+}) {
+  final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+  final appBar = scaffold.appBar!;
+  expect(appBar.preferredSize.height, height);
+  expect(tester.getSize(find.byWidget(appBar)).height, height);
+  final actionCenter = tester.getCenter(action);
+  for (final label in ['YT', 'TW', 'KK']) {
+    final chip = find.text(label);
+    expect(chip.hitTestable(), findsOneWidget);
+    if (height == 38) {
+      expect(tester.getCenter(chip).dy, closeTo(actionCenter.dy, 1));
+      expect(
+          tester.getTopRight(chip).dx, lessThan(tester.getTopLeft(action).dx));
+    } else {
+      expect(tester.getTopLeft(chip).dy, greaterThan(38));
+    }
+  }
+  expect(tester.takeException(), isNull);
+}
+
 Future<void> _pumpChat(
-    WidgetTester tester, SettingsModel model, List<Override> overrides) async {
+  WidgetTester tester,
+  SettingsModel model,
+  List<Override> overrides, {
+  Size size = const Size(360, 600),
+}) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = const Size(360, 600);
+  tester.view.physicalSize = size;
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   const channel = MethodChannel('window_manager');

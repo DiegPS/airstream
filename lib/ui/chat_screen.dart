@@ -511,11 +511,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final scaffoldBg = const Color(0xFF0D0D0D).withValues(alpha: bgOpacity);
     final availableWidth = MediaQuery.sizeOf(context).width;
     final usesSidebarDrawer = _usesSidebarDrawer(availableWidth);
-    // Leave enough room for all platform indicators even when Retry,
-    // Stop, and Silence TTS are present together.
-    final separateStatuses = _topBarVisible &&
-        availableWidth < _DesktopTopBar.inlineStatusMinWidth &&
-        ref.watch(settingsProvider.select(hasStartableChat));
     final scaffold = Focus(
       autofocus: true,
       child: Scaffold(
@@ -554,14 +549,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             : null,
         drawerEnableOpenDragGesture: usesSidebarDrawer,
         appBar: _topBarVisible
-            ? _DesktopTopBar(
+            ? _DesktopTopBar.fit(
+                context: context,
+                ref: ref,
+                width: availableWidth,
                 sidebarVisible: usesSidebarDrawer ? false : _sidebarVisible,
                 sidebarButtonFocus: _sidebarButtonFocus,
                 onToggleSidebar: () =>
                     _toggleSidebarVisibility(opener: _sidebarButtonFocus),
                 onSilenceTts: _silenceTts,
                 onSearch: _openChatSearch,
-                separateStatuses: separateStatuses,
               )
             : null,
         body: LayoutBuilder(
