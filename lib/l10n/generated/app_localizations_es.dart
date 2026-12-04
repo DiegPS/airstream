@@ -3803,7 +3803,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ttsRolesHelp =>
-      'Elige «Todos» o selecciona los roles que quieres escuchar.';
+      'Desactiva «Todos» para leer solo los roles seleccionados.';
 
   @override
   String get ttsPlatformsHelp =>
@@ -3819,7 +3819,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ttsReadsNoChat =>
-      'Selecciona al menos un rol y una plataforma para leer el chat.';
+      'Ningún mensaje de chat coincide con los roles y plataformas seleccionados.';
 
   @override
   String get ttsLinksHelp =>

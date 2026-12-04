@@ -35,6 +35,12 @@ class _MemorySettings extends SettingsNotifier {
 
   @override
   Future<void> update(SettingsModel settings) async => state = settings;
+
+  // This fake never loads from disk, so apply latest-state edits directly.
+  @override
+  Future<void> updateLatest(
+          SettingsModel Function(SettingsModel) change) async =>
+      state = change(state);
 }
 
 void main() {
@@ -87,6 +93,10 @@ void main() {
           findsOneWidget);
       await tapVisible(find.byKey(const Key('tts-role-member')));
       await tapVisible(find.byKey(const Key('tts-role-vip')));
+      // Everyone stays on and keeps the narrower roles until it is turned off.
+      expect(settings.current.ttsRoles,
+          {TtsRole.everyone, TtsRole.member, TtsRole.vip});
+      await tapVisible(find.byKey(const Key('tts-role-everyone')));
       expect(settings.current.ttsRoles, {TtsRole.member, TtsRole.vip});
       await tapVisible(find.byKey(const Key('tts-platform-kick')));
       expect(

@@ -22,7 +22,11 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
       Platform.twitch: 'Twitch',
       Platform.kick: 'Kick',
     };
-    final everyone = s.ttsRoles.contains(TtsRole.everyone);
+    final readsChat = s.ttsPlatforms.isNotEmpty &&
+        s.ttsRoles.any((role) =>
+            role != TtsRole.vip ||
+            s.ttsPlatforms.contains(Platform.twitch) ||
+            s.ttsPlatforms.contains(Platform.kick));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -37,24 +41,15 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
               FilterChip(
                 key: Key('tts-role-${role.key.name}'),
                 label: Text(role.value),
-                selected: everyone
-                    ? role.key == TtsRole.everyone
-                    : s.ttsRoles.contains(role.key),
-                onSelected: (selected) {
-                  final next = everyone ? <TtsRole>{} : {...s.ttsRoles};
-                  if (selected && role.key == TtsRole.everyone) {
-                    next
-                      ..clear()
-                      ..add(TtsRole.everyone);
-                  } else if (selected) {
-                    next
-                      ..remove(TtsRole.everyone)
-                      ..add(role.key);
-                  } else {
-                    next.remove(role.key);
-                  }
-                  _saveSetting(s.copyWith(ttsRoles: next));
-                },
+                selected: s.ttsRoles.contains(role.key),
+                onSelected: (selected) => saveLiveSettings(
+                  context,
+                  ref.read(settingsProvider.notifier).updateLatest((current) {
+                    final next = {...current.ttsRoles};
+                    selected ? next.add(role.key) : next.remove(role.key);
+                    return current.copyWith(ttsRoles: next);
+                  }),
+                ),
               ),
           ],
         ),
@@ -80,7 +75,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
         _switchRow(l.ttsAlwaysReadSupport, s.ttsAlwaysReadSupport,
             (v) => _saveSetting(s.copyWith(ttsAlwaysReadSupport: v)),
             help: l.ttsSupportHelp),
-        if (s.ttsRoles.isEmpty || s.ttsPlatforms.isEmpty)
+        if (!readsChat)
           Semantics(
             liveRegion: true,
             child: settingsStatus(
@@ -113,7 +108,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
     );
   }
 
-  Widget _audioSilenceBar(BuildContext context, AppLocalizations l) =>
+  Widget _audioSilenceBar(AppLocalizations l) =>
       Consumer(builder: (context, ref, _) {
         if (ref.watch(ttsBusyProvider).valueOrNull != true) {
           return const SizedBox.shrink();
@@ -127,15 +122,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
               style: secondarySettingsStyle(destructive: true),
               icon: const Icon(Icons.stop_rounded, size: 16),
               label: Text(l.audioSilenceNow),
-              onPressed: () async {
-                try {
-                  await ref.read(appControllerProvider).silenceTts();
-                } catch (_) {
-                  if (context.mounted) {
-                    showLiveMessage(context, l.silenceTtsFailed);
-                  }
-                }
-              },
+              onPressed: widget.onSilenceTts,
             ),
           ),
         );
@@ -465,7 +452,8 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
                       divisions: 20,
                       formatValue: (value) =>
                           '${NumberFormat('0.00', l.localeName).format(value)}×',
-                      onChanged: (v) => _saveSetting(s.copyWith(ttsSpeed: v)),
+                      onChanged: (v) => _saveSetting(
+                          s.copyWith(ttsSpeed: (v * 100).round() / 100)),
                     ),
                     Align(
                       alignment: Alignment.centerLeft,

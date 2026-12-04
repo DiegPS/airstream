@@ -302,6 +302,7 @@ class _NameColorDialogState extends State<_NameColorDialog> {
   static final _argb = RegExp(r'^[0-9A-Fa-f]{8}$');
   late final _hex =
       TextEditingController(text: widget.settings.nameColorSingle);
+  bool _submitted = false;
 
   @override
   void dispose() {
@@ -321,7 +322,13 @@ class _NameColorDialogState extends State<_NameColorDialog> {
 
   void _apply() {
     final color = _color;
-    if (color.isNotEmpty) Navigator.pop(context, color);
+    if (color.isNotEmpty) _close(color);
+  }
+
+  void _close([String? color]) {
+    if (_submitted || ModalRoute.of(context)?.isCurrent != true) return;
+    _submitted = true;
+    Navigator.pop(context, color);
   }
 
   @override
@@ -395,7 +402,7 @@ class _NameColorDialogState extends State<_NameColorDialog> {
       actions: [
         OutlinedButton(
           style: dialogSecondaryStyle(),
-          onPressed: () => Navigator.pop(context),
+          onPressed: _close,
           child: Text(l.cancel),
         ),
         ElevatedButton(

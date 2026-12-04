@@ -304,13 +304,21 @@ Future<bool> confirmLiveAction(
           OutlinedButton(
             autofocus: true,
             style: dialogSecondaryStyle(),
-            onPressed: () => Navigator.pop(dialog),
+            onPressed: () {
+              if (ModalRoute.of(dialog)?.isCurrent == true) {
+                Navigator.pop(dialog);
+              }
+            },
             child: Text(AppLocalizations.of(dialog)!.cancel),
           ),
           OutlinedButton(
             key: actionKey,
             style: dialogSecondaryStyle(destructive: true),
-            onPressed: () => Navigator.pop(dialog, true),
+            onPressed: () {
+              if (ModalRoute.of(dialog)?.isCurrent == true) {
+                Navigator.pop(dialog, true);
+              }
+            },
             child: Text(action),
           ),
         ],

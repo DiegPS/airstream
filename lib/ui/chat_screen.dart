@@ -145,6 +145,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _sidebarVisible = true;
   bool _topBarVisible = true;
   VoidCallback? _restorePersistenceWriters;
+  bool _silenceTtsPending = false;
+  final _styleChanges = <_StyleResetChange>[];
+  _StyleFeedback? _styleFeedback;
+  ScaffoldMessengerState? _styleMessenger;
+  int _styleFeedbackRevision = 0;
 
   @override
   void initState() {
@@ -155,6 +160,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _restorePersistenceWriters?.call();
       _restorePersistenceWriters = _reportLivePersistenceFailures(controller);
     }, fireImmediately: true);
+    ref.listenManual(settingsProvider, (_, next) {
+      for (final change in _styleChanges) {
+        change.observe(next);
+      }
+    });
     unawaited(_connectOnLaunch());
   }
 
@@ -269,6 +279,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _onDrawerChanged(bool open) {
+    if (_styleFeedback != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _styleFeedback != null) _showStyleFeedback();
+      });
+    }
     if (open) return;
     final opener = _drawerReturnFocus;
     _drawerReturnFocus = null;
@@ -324,17 +339,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
   }
 
+  BuildContext get _feedbackContext =>
+      _scaffoldKey.currentState?.isDrawerOpen == true
+          ? _drawerScaffoldKey.currentContext ?? context
+          : context;
+
   Future<void> _silenceTts() async {
+    if (_silenceTtsPending) return;
+    _silenceTtsPending = true;
     try {
       await ref.read(appControllerProvider).silenceTts();
     } catch (_) {
-      if (!mounted) return;
-      final target = _scaffoldKey.currentState?.isDrawerOpen == true
-          ? _drawerScaffoldKey.currentContext ?? context
-          : context;
-      if (target.mounted) {
-        showLiveMessage(target, AppLocalizations.of(target)!.silenceTtsFailed);
+      if (mounted) {
+        final target = _feedbackContext;
+        if (target.mounted) {
+          showLiveMessage(
+              target, AppLocalizations.of(target)!.silenceTtsFailed);
+        }
       }
+    } finally {
+      _silenceTtsPending = false;
     }
   }
 
@@ -471,7 +495,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           AppNoticeCode.ttsPlaybackFailed => l.ttsPlaybackFailed,
           AppNoticeCode.voiceCommandFailed => l.voiceCommandFailed,
         };
-        ScaffoldMessenger.of(context)
+        ScaffoldMessenger.of(_feedbackContext)
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
@@ -519,6 +543,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           onClose: _closeSettingsDrawer,
                           channelSaveFailed: _channelSaveFailed,
                           onChannelSave: _showChannelSaveResult,
+                          onSilenceTts: _silenceTts,
+                          onStyleReset: _resetStyle,
                         ),
                       ),
                     ),
@@ -567,6 +593,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                 key: _sidebarKey,
                                 channelSaveFailed: _channelSaveFailed,
                                 onChannelSave: _showChannelSaveResult,
+                                onSilenceTts: _silenceTts,
+                                onStyleReset: _resetStyle,
                               ),
                             ),
                           ),

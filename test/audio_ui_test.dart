@@ -5,6 +5,7 @@ import 'package:airstream/application/app_providers.dart';
 import 'package:airstream/application/audio_coordinator.dart';
 import 'package:airstream/l10n/generated/app_localizations.dart';
 import 'package:airstream/main.dart';
+import 'package:airstream/models/chat_message.dart' show Platform;
 import 'package:airstream/services/speech/live_captions_service.dart';
 import 'package:airstream/services/tts_service.dart';
 import 'package:airstream/settings/chat_reading_options.dart';
@@ -72,6 +73,89 @@ void main() {
     expect(stop, findsNothing);
   });
 
+  testWidgets('opening Test voice while chat speech is busy does not queue it',
+      (tester) async {
+    final audio = await _open(tester);
+    final start = _preview(tester, audio.l).onPressed!;
+    audio.tts.speak('Queued chat');
+    start();
+    await tester.pumpAndSettle();
+    expect(audio.tts.spoken, ['Queued chat']);
+  });
+
+  testWidgets('preview playback failures are visible above the open drawer',
+      (tester) async {
+    final audio = await _open(tester);
+    await _tap(tester, find.text(audio.l.testTts));
+    audio.tts.errorController.add(StateError('Playback unavailable'));
+    await tester.pumpAndSettle();
+    expect(find.text(audio.l.ttsPlaybackFailed).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('Silence submits once and reports failure after closing Audio',
+      (tester) async {
+    final audio = await _open(tester);
+    await _tap(tester, find.text(audio.l.testTts));
+    final completion = audio.tts.silenceCompletion = Completer<void>();
+    final silence = find.byKey(const Key('audio-silence'));
+    await tester.tap(silence);
+    await tester.tap(silence);
+    await _tap(tester, find.byTooltip(audio.l.closeSettings));
+    completion.completeError(StateError('Playback unavailable'));
+    await tester.pumpAndSettle();
+    expect(audio.tts.silenceCount, 1);
+    expect(find.text(audio.l.silenceTtsFailed).hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('closing Audio keeps Silence available in the chat toolbar',
+      (tester) async {
+    final audio = await _open(tester);
+    await _tap(tester, find.text(audio.l.testTts));
+    await _tap(tester, find.byTooltip(audio.l.closeSettings));
+    await _tap(tester, find.byTooltip(audio.l.silenceTts));
+    expect(audio.tts.silenceCount, 1);
+    expect(find.byTooltip(audio.l.silenceTts), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('double-confirming model removal only closes its dialog',
+      (tester) async {
+    final audio = await _open(tester);
+    await _tap(tester, find.text(audio.l.removeTtsModel));
+    final confirm = tester
+        .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, audio.l.remove))
+        .onPressed!;
+    confirm();
+    confirm();
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byTooltip(audio.l.closeSettings).hitTestable(), findsOneWidget);
+    expect(audio.tts.removeCount, 1);
+  });
+
+  testWidgets(
+      'a model switch rejects the old preview until the new model is ready',
+      (tester) async {
+    final audio = await _open(tester);
+    final start = _preview(tester, audio.l).onPressed!;
+    start();
+    await tester.pumpAndSettle();
+    await audio.settings
+        .updateLatest((s) => s.copyWith(ttsModelId: 'pocket-tts-int8'));
+    audio.tts.finishSpeech();
+    start();
+    await tester.pumpAndSettle();
+    expect(_preview(tester, audio.l).onPressed, isNull);
+    expect(audio.tts.spoken, [audio.l.ttsDefaultTestText]);
+    audio.tts.emitLoad(const TtsLoadState(
+        modelId: 'pocket-tts-int8', phase: TtsLoadPhase.ready));
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text(audio.l.testTts));
+    expect(audio.tts.spoken, List.filled(2, audio.l.ttsDefaultTestText));
+  });
+
   testWidgets('preview text submits with Enter and explains an unreadable URL',
       (tester) async {
     final audio = await _open(tester);
@@ -99,17 +183,46 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
-    expect(audio.settings.current.ttsSpeed, closeTo(1.10, .001));
+    expect(audio.settings.current.toJson()['ttsSpeed'], 1.10);
     expect(find.text('1.10×'), findsOneWidget);
     final thumb =
         tester.semantics.simulatedAccessibilityTraversal().singleWhere(
               (node) => node.label == audio.l.speed,
             );
     expect(thumb.value, '1.10×');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(audio.settings.current.toJson()['ttsSpeed'], 1.05);
+    expect(
+        tester
+            .widget<TextButton>(
+                find.widgetWithText(TextButton, audio.l.ttsResetSpeed))
+            .onPressed,
+        isNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
     await _tap(tester, find.text(audio.l.ttsResetSpeed));
     expect(audio.settings.current.ttsSpeed, const SettingsModel().ttsSpeed);
     expect(find.text('1.05×'), findsOneWidget);
   }, semanticsEnabled: true);
+
+  testWidgets('rate saves the exact decimal represented by the slider step',
+      (tester) async {
+    final audio = await _open(tester,
+        model: const SettingsModel(ttsEnabled: true, ttsSpeed: .85));
+    final slider = find.descendant(
+        of: find.widgetWithText(StyledSliderRow, audio.l.speed),
+        matching: find.byType(Slider));
+    await tester.ensureVisible(slider);
+    final focus = tester.widget<FocusableActionDetector>(find.descendant(
+        of: slider, matching: find.byType(FocusableActionDetector)));
+    focus.focusNode!.requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(find.text('0.90×'), findsOneWidget);
+    expect(audio.settings.current.toJson()['ttsSpeed'], .9);
+  });
 
   testWidgets('role selection and empty filters explain what chat can be read',
       (tester) async {
@@ -121,7 +234,10 @@ void main() {
         ));
     final l = audio.l;
     final vip = find.byKey(const Key('tts-role-vip'));
-    expect(tester.widget<FilterChip>(vip).selected, isFalse);
+    expect(tester.widget<FilterChip>(vip).selected, isTrue);
+    await _tap(tester, find.byKey(const Key('tts-role-everyone')));
+    expect(audio.settings.current.ttsRoles, {TtsRole.vip});
+    await _tap(tester, vip);
     await _tap(tester, find.byKey(const Key('tts-role-member')));
     expect(audio.settings.current.ttsRoles, {TtsRole.member});
     await _tap(tester, find.byKey(const Key('tts-role-member')));
@@ -134,6 +250,50 @@ void main() {
     expect(find.text(l.ttsLinksHelp), findsOneWidget);
     expect(find.text(l.ttsEmotesHelp), findsOneWidget);
   }, semanticsEnabled: true);
+
+  testWidgets('Everyone keeps saved narrower roles across drawer sessions',
+      (tester) async {
+    final audio = await _open(tester,
+        model: const SettingsModel(
+          ttsEnabled: true,
+          ttsRoles: {TtsRole.member, TtsRole.moderator},
+        ));
+    final everyone = find.byKey(const Key('tts-role-everyone'));
+    await _tap(tester, everyone);
+    expect(audio.settings.current.ttsRoles,
+        {TtsRole.everyone, TtsRole.member, TtsRole.moderator});
+    await _tap(tester, find.byTooltip(audio.l.closeSettings));
+    await _tap(tester, find.byTooltip(audio.l.showSidebarTooltip));
+    await _tap(
+        tester, find.byTooltip('${audio.l.ttsAndVoice} · ${audio.l.enabled}'));
+    await _tap(tester, everyone);
+    expect(
+        audio.settings.current.ttsRoles, {TtsRole.member, TtsRole.moderator});
+  });
+
+  testWidgets('chat warning accounts for platforms that have no selected role',
+      (tester) async {
+    final audio = await _open(tester);
+    for (final (roles, platforms, support, readsChat) in [
+      ({TtsRole.vip}, {Platform.youtube}, false, false),
+      ({TtsRole.vip}, {Platform.youtube}, true, false),
+      ({TtsRole.vip}, {Platform.twitch}, false, true),
+      ({TtsRole.vip}, {Platform.kick}, false, true),
+      ({TtsRole.vip, TtsRole.member}, {Platform.youtube}, false, true),
+      ({TtsRole.everyone}, <Platform>{}, false, false),
+      (<TtsRole>{}, {Platform.kick}, true, false),
+    ]) {
+      await audio.settings.updateLatest((s) => s.copyWith(
+          ttsRoles: roles,
+          ttsPlatforms: platforms,
+          ttsAlwaysReadSupport: support));
+      await tester.pumpAndSettle();
+      expect(find.text(audio.l.ttsReadsNoChat),
+          !readsChat && !support ? findsOneWidget : findsNothing);
+      expect(find.text(audio.l.ttsOnlySupport),
+          !readsChat && support ? findsOneWidget : findsNothing);
+    }
+  });
 
   testWidgets('captions offer microphone recovery and a retry', (tester) async {
     final audio = await _open(tester,
@@ -251,6 +411,8 @@ class _MemorySettings extends SettingsNotifier {
 }
 
 class _PreviewTts extends FakeTtsClient {
+  Completer<void>? silenceCompletion;
+
   void emitLoad(TtsLoadState value) {
     loadState = value;
     loadController.add(value);
@@ -266,6 +428,11 @@ class _PreviewTts extends FakeTtsClient {
   @override
   Future<void> silence() async {
     await super.silence();
+    await silenceCompletion?.future;
+    finishSpeech();
+  }
+
+  void finishSpeech() {
     busy = false;
     busyController.add(false);
   }

@@ -5970,7 +5970,7 @@ abstract class AppLocalizations {
   /// No description provided for @ttsRolesHelp.
   ///
   /// In en, this message translates to:
-  /// **'Choose everyone or select the roles you want to hear.'**
+  /// **'Turn off Everyone to read only the selected roles.'**
   String get ttsRolesHelp;
 
   /// No description provided for @ttsPlatformsHelp.
@@ -5994,7 +5994,7 @@ abstract class AppLocalizations {
   /// No description provided for @ttsReadsNoChat.
   ///
   /// In en, this message translates to:
-  /// **'Select at least one role and platform to read chat.'**
+  /// **'No chat matches the selected roles and platforms.'**
   String get ttsReadsNoChat;
 
   /// No description provided for @ttsLinksHelp.

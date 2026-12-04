@@ -6,11 +6,15 @@ class _SettingsSidebar extends ConsumerStatefulWidget {
     this.onClose,
     required this.channelSaveFailed,
     required this.onChannelSave,
+    required this.onSilenceTts,
+    required this.onStyleReset,
   });
 
   final VoidCallback? onClose;
   final ValueNotifier<bool> channelSaveFailed;
   final Future<void> Function(Future<void>) onChannelSave;
+  final VoidCallback onSilenceTts;
+  final void Function(_CopyStyleSection) onStyleReset;
 
   @override
   ConsumerState<_SettingsSidebar> createState() => _SettingsSidebarState();
@@ -1086,7 +1090,7 @@ class _SettingsSidebarState extends ConsumerState<_SettingsSidebar> {
                 ],
               ),
             ),
-            if (!searching && _selectedTab == 1) _audioSilenceBar(context, l),
+            if (!searching && _selectedTab == 1) _audioSilenceBar(l),
             const Divider(height: 1, color: Color(0xFF242424)),
             Expanded(
               child: SettingsPanelTheme(

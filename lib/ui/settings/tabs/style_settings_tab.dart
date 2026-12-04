@@ -225,49 +225,8 @@ extension _StyleSettingsTabBuilder on _SettingsSidebarState {
   Widget _styleReset(AppLocalizations l, _CopyStyleSection copy) => Align(
         alignment: AlignmentDirectional.centerStart,
         child: TextButton(
-          onPressed: () async {
-            final notifier = ref.read(settingsProvider.notifier);
-            const defaults = SettingsModel();
-            SettingsModel? before;
-            String? error;
-            try {
-              await notifier.updateLatest((current) {
-                var changed = false;
-                final next = copy(current, <T>(T Function(SettingsModel) read) {
-                  final value = read(defaults);
-                  changed |= value != read(current);
-                  return value;
-                });
-                if (!changed) return current;
-                before = current;
-                return next;
-              });
-            } catch (_) {
-              error = l.liveSaveFailed;
-            }
-            final previous = before;
-            if (!mounted || (previous == null && error == null)) return;
-            final messenger = ScaffoldMessenger.of(context);
-            messenger
-              ..removeCurrentSnackBar()
-              ..showSnackBar(SnackBar(
-                content: Text(error ?? l.styleDefaultsRestored),
-                action: previous == null
-                    ? null
-                    : SnackBarAction(
-                        label: l.overlayStyleUndo,
-                        onPressed: () => saveLiveSettings(
-                          context,
-                          notifier.updateLatest((current) => copy(
-                                current,
-                                <T>(read) => read(current) == read(defaults)
-                                    ? read(previous)
-                                    : null,
-                              )),
-                        ),
-                      ),
-              ));
-          },
+          style: destructiveSettingsTextStyle,
+          onPressed: () => widget.onStyleReset(copy),
           child: Text(l.styleResetDefault),
         ),
       );
@@ -277,6 +236,145 @@ typedef _CopyStyleSection = SettingsModel Function(
   SettingsModel current,
   T? Function<T>(T Function(SettingsModel)) field,
 );
+
+class _StyleResetChange {
+  _StyleResetChange(this.copy, this.before);
+
+  static const _defaults = SettingsModel();
+  final _CopyStyleSection copy;
+  final SettingsModel before;
+  final _untouched = <int, Object? Function(SettingsModel)>{};
+  bool saved = false;
+
+  SettingsModel reset() {
+    var index = 0;
+    final next = copy(before, <T>(T Function(SettingsModel) read) {
+      final field = index++;
+      final value = read(_defaults);
+      if (value != read(before)) _untouched[field] = read;
+      return value;
+    });
+    return _untouched.isEmpty ? before : next;
+  }
+
+  void observe(SettingsModel current) {
+    // Once a field is edited, a later edit back to its default still wins.
+    _untouched.removeWhere((_, read) => read(current) != read(_defaults));
+  }
+
+  SettingsModel restore(SettingsModel current) {
+    if (_untouched.isEmpty) return current;
+    var index = 0;
+    return copy(current, <T>(T Function(SettingsModel) read) {
+      return _untouched.containsKey(index++) ? read(before) : null;
+    });
+  }
+}
+
+typedef _StyleFeedback = ({
+  String message,
+  String? actionLabel,
+  VoidCallback? action,
+});
+
+extension _StyleResetFeedback on _ChatScreenState {
+  Future<void> _resetStyle(_CopyStyleSection copy) async {
+    final notifier = ref.read(settingsProvider.notifier);
+    _StyleResetChange? change;
+    var failed = false;
+    try {
+      await notifier.updateLatest((current) {
+        if (!mounted) return current;
+        final candidate = _StyleResetChange(copy, current);
+        final next = candidate.reset();
+        if (!identical(next, current)) {
+          change = candidate;
+          _styleChanges.add(candidate);
+        }
+        return next;
+      });
+    } catch (_) {
+      failed = true;
+      final rejected = change;
+      if (mounted && rejected != null) {
+        _styleChanges.remove(rejected);
+        // The notifier publishes before it writes. Restore untouched fields.
+        try {
+          await notifier.updateLatest(rejected.restore);
+        } catch (_) {
+          // The failure below also covers the rollback write.
+        }
+      }
+    }
+    if (!mounted || (change == null && !failed)) return;
+    if (!failed) change!.saved = true;
+    final l = AppLocalizations.of(context)!;
+    final canUndo = _styleChanges.any((change) => change.saved);
+    _styleFeedback = (
+      message: failed ? l.liveSaveFailed : l.styleDefaultsRestored,
+      actionLabel: canUndo ? l.overlayStyleUndo : null,
+      action: canUndo ? () => _undoStyle(notifier) : null,
+    );
+    _showStyleFeedback();
+  }
+
+  Future<void> _undoStyle(SettingsNotifier notifier) async {
+    final changes = _styleChanges.where((change) => change.saved).toList();
+    _styleChanges.removeWhere((change) => change.saved);
+    await _writeStyleUndo(notifier, (current) {
+      for (final change in changes.reversed) {
+        current = change.restore(current);
+      }
+      return current;
+    });
+  }
+
+  Future<void> _writeStyleUndo(
+    SettingsNotifier notifier,
+    SettingsModel Function(SettingsModel) update,
+  ) async {
+    try {
+      await notifier.updateLatest(update);
+    } catch (_) {
+      if (!mounted) return;
+      final l = AppLocalizations.of(context)!;
+      _styleFeedback = (
+        message: l.liveSaveFailed,
+        actionLabel: l.retry,
+        action: () =>
+            _writeStyleUndo(notifier, (current) => current.copyWith()),
+      );
+      _showStyleFeedback();
+    }
+  }
+
+  void _showStyleFeedback() {
+    final feedback = _styleFeedback!;
+    final revision = ++_styleFeedbackRevision;
+    final messenger = ScaffoldMessenger.of(_feedbackContext);
+    final previous = _styleMessenger;
+    if (previous != messenger && previous?.mounted == true) {
+      previous!.removeCurrentSnackBar();
+    }
+    _styleMessenger = messenger;
+    messenger.removeCurrentSnackBar();
+    final controller = messenger.showSnackBar(SnackBar(
+      content: Text(feedback.message),
+      action: feedback.action == null
+          ? null
+          : SnackBarAction(
+              label: feedback.actionLabel!,
+              onPressed: feedback.action!,
+            ),
+    ));
+    unawaited(controller.closed.then((_) {
+      if (!mounted || revision != _styleFeedbackRevision) return;
+      _styleFeedback = null;
+      _styleMessenger = null;
+      _styleChanges.removeWhere((change) => change.saved);
+    }));
+  }
+}
 
 class _StyleChatPreview extends ConsumerWidget {
   const _StyleChatPreview();
