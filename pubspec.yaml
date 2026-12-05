@@ -91,10 +91,10 @@ flutter:
 # The three identity values come from Partner Center
 # (Product management > Product identity) once the name is reserved.
 msix_config:
-  display_name: Airstream
-  publisher_display_name: PENDIENTE_PUBLISHER_DISPLAY_NAME
-  identity_name: PENDIENTE.Airstream
-  publisher: CN=PENDIENTE
+  display_name: AirStream Studio
+  publisher_display_name: DiegPS
+  identity_name: DiegPS.AirStreamStudio
+  publisher: CN=6BE6AE18-C648-4E5F-8FDA-7901A0B883EF
   msix_version: 1.0.0.0
   logo_path: windows\runner\resources\store_logo.png
   languages: es-mx, en-us
