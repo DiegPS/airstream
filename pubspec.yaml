@@ -1,7 +1,7 @@
 name: airstream
 description: Airstream - YouTube/Twitch/Kick chat viewer for streamers, with OBS overlay server.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.0.0
@@ -95,7 +95,7 @@ msix_config:
   publisher_display_name: DiegPS
   identity_name: DiegPS.AirStreamStudio
   publisher: CN=6BE6AE18-C648-4E5F-8FDA-7901A0B883EF
-  msix_version: 1.0.0.0
+  msix_version: 1.0.1.0
   logo_path: windows\runner\resources\store_logo.png
   languages: es-mx, en-us
   capabilities: internetClient,internetClientServer,privateNetworkClientServer,microphone
