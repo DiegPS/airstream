@@ -3,6 +3,7 @@ import 'dart:ffi';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:airstream/services/wave_out_player.dart';
 import 'package:ffi/ffi.dart';
 
 typedef _MciNative = Uint32 Function(
@@ -29,7 +30,11 @@ class NativeAudioPlaybackService {
   static const _sndNoDefault = 0x0002;
   static const _sndFileName = 0x00020000;
 
+  /// Device chosen in Audio settings; empty follows the Windows default.
+  static String outputDevice = '';
+
   _PlaySoundW? _playSound;
+  WaveOutPlayer? _waveOut;
   Completer<void>? _activePlayback;
   Timer? _completionTimer;
   Process? _process;
@@ -49,6 +54,11 @@ class NativeAudioPlaybackService {
     await stop();
     if (_disposed || canStart?.call() == false) return;
 
+    if (Platform.isWindows &&
+        outputDevice.isNotEmpty &&
+        await _playOnDevice(file, volume ?? 1, timeout)) {
+      return;
+    }
     if (Platform.isWindows && volume != null) {
       await _playMci(file, volume, timeout);
       return;
@@ -58,6 +68,23 @@ class NativeAudioPlaybackService {
       return;
     }
     await _playProcess(file, timeout: timeout, canStart: canStart);
+  }
+
+  /// Plays WAV files on [outputDevice]; false when it must fall back.
+  Future<bool> _playOnDevice(File file, double volume, Duration timeout) async {
+    final id = WaveOutPlayer.deviceId(outputDevice);
+    if (id == null) return false;
+    final wav = WavData.parse(await file.readAsBytes());
+    if (wav == null || _disposed) return false;
+    final player = _waveOut ??= WaveOutPlayer();
+    final playback = Completer<void>();
+    _activePlayback = playback;
+    try {
+      await player.play(wav, deviceId: id, volume: volume, timeout: timeout);
+    } finally {
+      if (identical(_activePlayback, playback)) _activePlayback = null;
+    }
+    return true;
   }
 
   _Mci? _mci;
@@ -171,6 +198,7 @@ class NativeAudioPlaybackService {
       if (Platform.isWindows && _playSound != null) {
         _windowsPlaySound(nullptr.cast<Utf16>(), 0, 0);
       }
+      _waveOut?.stop();
       _process?.kill();
       _process = null;
       final playback = _activePlayback;

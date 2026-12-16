@@ -7,6 +7,7 @@ import 'package:airstream/settings/goals.dart';
 import 'package:airstream/application/goal_tracker.dart';
 import 'package:airstream/application/twitch_gift_groups.dart';
 
+import 'package:airstream/services/native_audio_playback_service.dart';
 import 'package:airstream/services/overlay/featured_message_delivery.dart';
 
 import 'package:airstream/application/session_summary.dart';
@@ -841,6 +842,7 @@ class AppController {
     if (_disposed) return;
     final previous = _lastSettings;
     _lastSettings = settings;
+    NativeAudioPlaybackService.outputDevice = settings.audioOutputDevice;
     // Queue writes synchronously notify Riverpod. Keep the new snapshot for
     // subsequent rule writes without reapplying chat, OBS or browser settings.
     if (_publishingQueueSettings && previous != null) return;

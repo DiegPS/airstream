@@ -4635,4 +4635,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String channelReconnecting(String platform) {
     return '$platform: reconectando automáticamente…';
   }
+
+  @override
+  String get audioOutputTitle => 'Salida de audio';
+
+  @override
+  String get audioOutputDescription =>
+      'Dónde se oyen el lector de voz y los sonidos. Con SteelSeries Sonar u otro mezclador, elige su dispositivo Chat o Media para bajar AirStream sin bajar el juego.';
+
+  @override
+  String get audioOutputDevice => 'Dispositivo';
+
+  @override
+  String get audioOutputDefault => 'Predeterminado de Windows';
+
+  @override
+  String audioOutputMissing(String device) {
+    return '$device (no conectado)';
+  }
+
+  @override
+  String get audioOutputMissingHelp =>
+      'Ese dispositivo no está conectado, así que AirStream usa el predeterminado de Windows.';
+
+  @override
+  String get audioOutputFormatsHelp =>
+      'Los sonidos WAV y el lector de voz usan este dispositivo. Los archivos MP3 y OGG siguen saliendo por el predeterminado de Windows.';
 }

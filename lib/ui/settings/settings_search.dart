@@ -95,6 +95,11 @@ List<SettingsSearchEntry> _index(AppLocalizations l) => [
         l.chatEventStreamOffline,
         l.chatEventUnknown
       ]),
+      SettingsSearchEntry('audio-output', 1, l.audioOutputTitle, [
+        l.audioOutputDevice,
+        l.audioOutputDefault,
+        'Sonar',
+      ]),
       SettingsSearchEntry('voice', 1, l.ttsCardTitle, [
         l.settingsSearchVoiceWords,
         l.ttsReaderRoles,

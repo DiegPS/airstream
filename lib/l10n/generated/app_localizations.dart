@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -7312,6 +7309,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{platform}: reconnecting automatically…'**
   String channelReconnecting(String platform);
+
+  /// No description provided for @audioOutputTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio output'**
+  String get audioOutputTitle;
+
+  /// No description provided for @audioOutputDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the voice reader and sounds play. With SteelSeries Sonar or a similar mixer, choose its Chat or Media device to turn AirStream down without turning the game down.'**
+  String get audioOutputDescription;
+
+  /// No description provided for @audioOutputDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get audioOutputDevice;
+
+  /// No description provided for @audioOutputDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows default'**
+  String get audioOutputDefault;
+
+  /// No description provided for @audioOutputMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} (not connected)'**
+  String audioOutputMissing(String device);
+
+  /// No description provided for @audioOutputMissingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'That device is not connected, so AirStream is using the Windows default.'**
+  String get audioOutputMissingHelp;
+
+  /// No description provided for @audioOutputFormatsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'WAV sounds and the voice reader use this device. MP3 and OGG files still play on the Windows default.'**
+  String get audioOutputFormatsHelp;
 }
 
 class _AppLocalizationsDelegate

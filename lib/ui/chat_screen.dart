@@ -49,6 +49,7 @@ import 'package:airstream/services/speech/live_captions_service.dart';
 import 'package:airstream/services/speech/speech_model_catalog.dart';
 import 'package:airstream/services/templates/template_archive.dart';
 import 'package:airstream/services/tts/tts_model_catalog.dart';
+import 'package:airstream/services/wave_out_player.dart';
 import 'package:airstream/services/tts_service.dart'
     show TtsLoadPhase, TtsLoadState;
 import 'package:airstream/settings/settings_model.dart';

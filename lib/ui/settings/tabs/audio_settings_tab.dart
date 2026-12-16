@@ -108,6 +108,41 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
     );
   }
 
+  Widget _buildAudioOutput(AppLocalizations l, SettingsModel s) {
+    var devices = const <String>[];
+    if (io.Platform.isWindows) {
+      try {
+        devices = WaveOutPlayer.deviceNames();
+      } catch (_) {}
+    }
+    final selected = s.audioOutputDevice;
+    final missing = selected.isNotEmpty && !devices.contains(selected);
+    return UiCard(
+      wrapHeader: _searchHeader('audio-output'),
+      title: l.audioOutputTitle,
+      icon: Icons.speaker_rounded,
+      description: l.audioOutputDescription,
+      children: [
+        KeyedSubtree(
+          key: const Key('audio-output-device'),
+          child: _dropdownRow(
+            l.audioOutputDevice,
+            selected,
+            ['', if (missing) selected, ...devices.toSet()],
+            (v) => _saveSetting(s.copyWith(audioOutputDevice: v)),
+            optionLabel: (v) => v.isEmpty
+                ? l.audioOutputDefault
+                : (v == selected && missing ? l.audioOutputMissing(v) : v),
+            stacked: true,
+          ),
+        ),
+        if (missing)
+          settingsStatus(l.audioOutputMissingHelp, settingsWarningColor),
+        Text(l.audioOutputFormatsHelp, style: settingsHintStyle),
+      ],
+    );
+  }
+
   Widget _audioSilenceBar(AppLocalizations l) =>
       Consumer(builder: (context, ref, _) {
         if (ref.watch(ttsBusyProvider).valueOrNull != true) {
@@ -176,6 +211,7 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _buildAudioOutput(l, s),
         UiCard(
           wrapHeader: _searchHeader('voice'),
           title: l.ttsCardTitle,

@@ -197,6 +197,9 @@ class SettingsModel {
   final Map<String, Map<String, dynamic>> alertTypeOptions;
   final int alertSoundVolume;
 
+  /// Windows playback device name for voice and sounds; empty = system default.
+  final String audioOutputDevice;
+
   /// Starts the chat when Airstream opens.
   final bool connectChatOnLaunch;
 
@@ -370,6 +373,7 @@ class SettingsModel {
     this.ruleCounters = const {},
     this.alertTypeOptions = const {},
     this.alertSoundVolume = 70,
+    this.audioOutputDevice = '',
     this.connectChatOnLaunch = false,
     this.obsEnabled = false,
     this.obsConnectOnLaunch = false,
@@ -535,6 +539,7 @@ class SettingsModel {
     Map<String, int>? ruleCounters,
     Map<String, Map<String, dynamic>>? alertTypeOptions,
     int? alertSoundVolume,
+    String? audioOutputDevice,
     bool? connectChatOnLaunch,
     bool? obsEnabled,
     bool? obsConnectOnLaunch,
@@ -728,6 +733,7 @@ class SettingsModel {
         ruleCounters: ruleCounters ?? this.ruleCounters,
         alertTypeOptions: alertTypeOptions ?? this.alertTypeOptions,
         alertSoundVolume: alertSoundVolume ?? this.alertSoundVolume,
+        audioOutputDevice: audioOutputDevice ?? this.audioOutputDevice,
         connectChatOnLaunch: connectChatOnLaunch ?? this.connectChatOnLaunch,
         obsEnabled: obsEnabled ?? this.obsEnabled,
         obsConnectOnLaunch: obsConnectOnLaunch ?? this.obsConnectOnLaunch,

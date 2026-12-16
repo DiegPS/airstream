@@ -1716,5 +1716,13 @@
   "channelInclude": "Include {platform} when starting chat",
   "@channelInclude": { "placeholders": { "platform": { "type": "String" } } },
   "channelReconnecting": "{platform}: reconnecting automatically…",
-  "@channelReconnecting": { "placeholders": { "platform": { "type": "String" } } }
+  "@channelReconnecting": { "placeholders": { "platform": { "type": "String" } } },
+  "audioOutputTitle": "Audio output",
+  "audioOutputDescription": "Where the voice reader and sounds play. With SteelSeries Sonar or a similar mixer, choose its Chat or Media device to turn AirStream down without turning the game down.",
+  "audioOutputDevice": "Device",
+  "audioOutputDefault": "Windows default",
+  "audioOutputMissing": "{device} (not connected)",
+  "@audioOutputMissing": { "placeholders": { "device": { "type": "String" } } },
+  "audioOutputMissingHelp": "That device is not connected, so AirStream is using the Windows default.",
+  "audioOutputFormatsHelp": "WAV sounds and the voice reader use this device. MP3 and OGG files still play on the Windows default."
 }
