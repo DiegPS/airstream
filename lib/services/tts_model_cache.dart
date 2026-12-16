@@ -80,6 +80,9 @@ class TtsModelCache {
         final valid =
             await _installer.integrityVerifier.verify(directory.path, entries);
         if (!valid) return null;
+        if (entries.any((entry) => entry['modified'] is! int)) {
+          await _stampManifest(manifest, directory, entries);
+        }
         _verifiedInstallations.add(verificationKey);
       }
       return TtsModelInstallation(model, directory);
@@ -90,6 +93,29 @@ class TtsModelCache {
         stackTrace: stack,
       );
       return null;
+    }
+  }
+
+  /// Models installed before timestamps were recorded get them once, after a
+  /// full hash check passed, so later launches skip the hashing.
+  Future<void> _stampManifest(File manifest, Directory directory,
+      List<Map<String, dynamic>> entries) async {
+    try {
+      final stamped = [
+        for (final entry in entries)
+          {
+            ...entry,
+            'modified': (await File(p.joinAll([
+              directory.path,
+              ...(entry['path'] as String).split('/'),
+            ])).lastModified())
+                .millisecondsSinceEpoch,
+          },
+      ];
+      final decoded = jsonDecode(await manifest.readAsString()) as Map;
+      await manifest.writeAsString(jsonEncode({...decoded, 'files': stamped}));
+    } catch (error) {
+      AppLogger.warning('Could not record TTS model timestamps', error: error);
     }
   }
 

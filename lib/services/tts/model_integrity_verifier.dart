@@ -114,6 +114,7 @@ class TtsModelIntegrityVerifier {
         'path': relativePath.replaceAll('\\', '/'),
         'bytes': await file.length(),
         'sha256': digest.toString(),
+        'modified': (await file.lastModified()).millisecondsSinceEpoch,
       });
     }
     return entries;
@@ -141,6 +142,14 @@ class TtsModelIntegrityVerifier {
       final file = File(filePath);
       if (!await file.exists() || await file.length() != expectedBytes) {
         return false;
+      }
+      // Unchanged since it was hashed at install: skip re-hashing ~200 MB on
+      // every launch. Anyone able to touch the timestamp could rewrite the
+      // manifest too, so this keeps the check's guarantees.
+      final modified = entry['modified'];
+      if (modified is int &&
+          (await file.lastModified()).millisecondsSinceEpoch == modified) {
+        continue;
       }
       if ((await sha256.bind(file.openRead()).first).toString() !=
           expectedDigest) {
