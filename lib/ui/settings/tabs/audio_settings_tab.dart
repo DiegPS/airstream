@@ -109,33 +109,66 @@ extension _AudioSettingsTabBuilder on _SettingsSidebarState {
   }
 
   Widget _buildAudioOutput(AppLocalizations l, SettingsModel s) {
-    var devices = const <String>[];
+    var devices = const <AudioOutputDevice>[];
     if (io.Platform.isWindows) {
       try {
-        devices = WaveOutPlayer.deviceNames();
+        devices = WaveOutPlayer.devices();
       } catch (_) {}
     }
-    final selected = s.audioOutputDevice;
-    final missing = selected.isNotEmpty && !devices.contains(selected);
+    final byName = {for (final device in devices) device.fullName: device};
+    var selected = s.audioOutputDevice;
+    // A name saved before full names were read matches its short form.
+    for (final device in devices) {
+      if (device.shortName == selected) selected = device.fullName;
+    }
+    final missing = selected.isNotEmpty && !byName.containsKey(selected);
+    final options = ['', if (missing) selected, ...byName.keys];
+    String title(String value) => value.isEmpty
+        ? l.audioOutputDefault
+        : byName[value]?.name ?? l.audioOutputMissing(value);
     return UiCard(
       wrapHeader: _searchHeader('audio-output'),
       title: l.audioOutputTitle,
       icon: Icons.speaker_rounded,
       description: l.audioOutputDescription,
       children: [
-        KeyedSubtree(
-          key: const Key('audio-output-device'),
-          child: _dropdownRow(
-            l.audioOutputDevice,
-            selected,
-            ['', if (missing) selected, ...devices.toSet()],
-            (v) => _saveSetting(s.copyWith(audioOutputDevice: v)),
-            optionLabel: (v) => v.isEmpty
-                ? l.audioOutputDefault
-                : (v == selected && missing ? l.audioOutputMissing(v) : v),
-            stacked: true,
+        _label(l.audioOutputDevice),
+        Semantics(
+          label: l.audioOutputDevice,
+          child: settingsDropdown<String>(
+            key: const Key('audio-output-device'),
+            value: selected,
+            menuMaxHeight: 420,
+            selectedItemBuilder: (_) => [
+              for (final option in options)
+                Text(title(option),
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
+            ],
+            items: [
+              for (final option in options)
+                DropdownMenuItem(
+                  value: option,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title(option),
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      if ((byName[option]?.detail ?? '').isNotEmpty)
+                        Text(byName[option]!.detail,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: settingsHintStyle),
+                    ],
+                  ),
+                ),
+            ],
+            onChanged: (v) {
+              if (v != null) _saveSetting(s.copyWith(audioOutputDevice: v));
+            },
           ),
         ),
+        const SizedBox(height: 6),
         if (missing)
           settingsStatus(l.audioOutputMissingHelp, settingsWarningColor),
         Text(l.audioOutputFormatsHelp, style: settingsHintStyle),

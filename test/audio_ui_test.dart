@@ -327,6 +327,8 @@ void main() {
           liveCaptionsEnabled: true,
           voiceCommandsEnabled: true,
         ));
+    await tester.ensureVisible(find.text('Probar voz'));
+    await tester.pumpAndSettle();
     expect(find.text('Probar voz').hitTestable(), findsOneWidget);
     await _tap(tester, find.text(audio.l.removeTtsModel));
     expect(find.byType(AlertDialog), findsOneWidget);

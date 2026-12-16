@@ -34,6 +34,38 @@ typedef _Header = int Function(int, Pointer<_WaveHeader>, int);
 typedef _HandleNative = Uint32 Function(IntPtr);
 typedef _Handle = int Function(int);
 
+typedef _MessageNative = Uint32 Function(IntPtr, Uint32, IntPtr, IntPtr);
+typedef _Message = int Function(int, int, int, int);
+typedef _RegGetValueNative = Int32 Function(IntPtr, Pointer<Utf16>,
+    Pointer<Utf16>, Uint32, Pointer<Uint32>, Pointer<Uint8>, Pointer<Uint32>);
+typedef _RegGetValue = int Function(int, Pointer<Utf16>, Pointer<Utf16>, int,
+    Pointer<Uint32>, Pointer<Uint8>, Pointer<Uint32>);
+
+/// A Windows playback device as AirStream lists it.
+class AudioOutputDevice {
+  const AudioOutputDevice({
+    required this.id,
+    required this.shortName,
+    required this.name,
+    required this.detail,
+  });
+
+  /// waveOut index; changes when devices are plugged in or out.
+  final int id;
+
+  /// waveOut's own name, cut at 31 characters.
+  final String shortName;
+
+  /// Endpoint description, e.g. "SteelSeries Sonar - Chat".
+  final String name;
+
+  /// Adapter name, e.g. "SteelSeries Sonar Virtual Audio Device".
+  final String detail;
+
+  /// Saved in settings; the same text Windows shows in its sound settings.
+  String get fullName => detail.isEmpty ? name : '$name ($detail)';
+}
+
 /// Decoded RIFF/WAVE file: the raw `fmt ` chunk and the sample bytes.
 class WavData {
   WavData(this.format, this.samples);
@@ -130,26 +162,97 @@ class WaveOutPlayer {
   static final _close =
       _winmm.lookupFunction<_HandleNative, _Handle>('waveOutClose');
 
-  /// Output device names in Windows order (names are capped at 31 chars).
-  static List<String> deviceNames() {
-    final names = <String>[];
+  static final _message =
+      _winmm.lookupFunction<_MessageNative, _Message>('waveOutMessage');
+  static const _queryInstanceIdSize = 0x0800 + 18;
+  static const _queryInstanceId = 0x0800 + 17;
+
+  /// Output devices in waveOut order, with their full Windows names.
+  static List<AudioOutputDevice> devices() {
+    final result = <AudioOutputDevice>[];
     final caps = calloc<Uint8>(_capsSize);
     try {
       final count = _numDevs();
       for (var id = 0; id < count; id++) {
         if (_caps(id, caps, _capsSize) != 0) continue;
-        names.add((caps + 8).cast<Utf16>().toDartString());
+        final shortName = (caps + 8).cast<Utf16>().toDartString();
+        final names = _endpointNames(id);
+        result.add(AudioOutputDevice(
+          id: id,
+          shortName: shortName,
+          name: names?.$1 ?? shortName,
+          detail: names?.$2 ?? '',
+        ));
       }
     } finally {
       calloc.free(caps);
     }
-    return names;
+    return result;
   }
 
-  /// The waveOut id for [name], or null when that device is not present.
+  /// The waveOut id for a saved device name, or null when it is not present.
   static int? deviceId(String name) {
-    final index = deviceNames().indexOf(name);
-    return index < 0 ? null : index;
+    for (final device in devices()) {
+      if (device.fullName == name || device.shortName == name) return device.id;
+    }
+    return null;
+  }
+
+  /// waveOut names are cut at 31 characters, so read the endpoint's own
+  /// description ("SteelSeries Sonar - Chat") and adapter name from the
+  /// registry, the same strings the Windows sound settings show.
+  static (String, String)? _endpointNames(int id) {
+    final size = calloc<Uint32>();
+    Pointer<Uint16>? buffer;
+    try {
+      if (_message(id, _queryInstanceIdSize, size.address, 0) != 0 ||
+          size.value == 0) {
+        return null;
+      }
+      buffer = calloc<Uint16>(size.value ~/ 2 + 1);
+      if (_message(id, _queryInstanceId, buffer.address, size.value) != 0) {
+        return null;
+      }
+      final endpoint = buffer.cast<Utf16>().toDartString();
+      final split = endpoint.lastIndexOf('}.{');
+      if (split < 0) return null;
+      final key = r'SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio'
+          '\\Render\\${endpoint.substring(split + 2)}\\Properties';
+      final description =
+          _registryString(key, '{a45c254e-df1c-4efd-8020-67d146a850e0},2');
+      if (description == null || description.isEmpty) return null;
+      final adapter =
+          _registryString(key, '{b3f8fa53-0004-438e-9003-51a46e139bfc},6');
+      return (description, adapter ?? '');
+    } catch (_) {
+      return null;
+    } finally {
+      calloc.free(size);
+      if (buffer != null) calloc.free(buffer);
+    }
+  }
+
+  static final _advapi = DynamicLibrary.open('advapi32.dll');
+  static final _regGetValue =
+      _advapi.lookupFunction<_RegGetValueNative, _RegGetValue>('RegGetValueW');
+
+  static String? _registryString(String key, String value) {
+    const localMachine = -2147483646; // HKEY_LOCAL_MACHINE, sign-extended.
+    const stringOnly = 0x00000002;
+    final keyPtr = key.toNativeUtf16();
+    final valuePtr = value.toNativeUtf16();
+    final size = calloc<Uint32>()..value = 1024;
+    final data = calloc<Uint8>(1024);
+    try {
+      final status = _regGetValue(
+          localMachine, keyPtr, valuePtr, stringOnly, nullptr, data, size);
+      return status == 0 ? data.cast<Utf16>().toDartString() : null;
+    } finally {
+      calloc.free(keyPtr);
+      calloc.free(valuePtr);
+      calloc.free(size);
+      calloc.free(data);
+    }
   }
 
   int? _handle;
